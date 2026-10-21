@@ -10,6 +10,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "./session";
+import { hasPermission, isAdminRole, type Permission } from "./permissions";
 
 export interface AuthContext {
   userId: string;
@@ -58,4 +59,19 @@ export async function getAuthContext(): Promise<AuthContext | null> {
     // Fail closed. Do not leak the reason to the client.
     return null;
   }
+}
+
+/**
+ * Require an authenticated admin with the given permission. Returns the context
+ * or null (fail closed). Used by Server Actions and Route Handlers that perform
+ * privileged mutations.
+ */
+export async function requireAdminPermission(
+  permission: Permission,
+): Promise<AuthContext | null> {
+  const ctx = await getAuthContext();
+  if (!ctx) return null;
+  if (!isAdminRole(ctx.role)) return null;
+  if (!hasPermission(ctx.role, permission)) return null;
+  return ctx;
 }

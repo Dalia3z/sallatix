@@ -100,6 +100,7 @@ export function listSellerProducts(merchantId: string) {
         status: true,
         moderationStatus: true,
         createdAt: true,
+        inventory: { select: { id: true, onHand: true, reserved: true } },
       },
     }),
   );

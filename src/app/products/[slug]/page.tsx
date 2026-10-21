@@ -63,6 +63,18 @@ export default async function ProductDetailPage({
           {formatMinorUnits(product.priceMinor, product.currency)}
         </p>
 
+        <div className="mt-4">
+          <Link
+            href={`/checkout/${product.slug}`}
+            className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            Buy now
+          </Link>
+          <p className="mt-2 text-xs text-brand-900/60">
+            Cash on delivery. Availability is checked when you place the order.
+          </p>
+        </div>
+
         {product.description ? (
           <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-brand-900/90">
             {product.description}

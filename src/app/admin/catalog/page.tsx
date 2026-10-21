@@ -1,5 +1,5 @@
 import { guardAdminPage } from "@/lib/auth/page-guard";
-import { listCategories, listProductsPendingModeration } from "@/lib/admin/queries";
+import { listCategories, listLiveProducts, listProductsPendingModeration } from "@/lib/admin/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import {
   autoTone,
@@ -12,12 +12,21 @@ import {
   UnavailableState,
   type TableColumn,
 } from "../_components/ui";
+import { ModerationControls } from "./moderation-controls";
 
 const productColumns: TableColumn[] = [
   { key: "name", header: "Name" },
   { key: "price", header: "Price" },
   { key: "moderation", header: "Moderation" },
   { key: "created", header: "Created" },
+  { key: "actions", header: "Actions" },
+];
+
+const liveColumns: TableColumn[] = [
+  { key: "name", header: "Name" },
+  { key: "price", header: "Price" },
+  { key: "created", header: "Created" },
+  { key: "actions", header: "Actions" },
 ];
 
 const categoryColumns: TableColumn[] = [
@@ -37,8 +46,9 @@ export default async function AdminCatalogPage() {
     );
   }
 
-  const [pending, categories] = await Promise.all([
+  const [pending, live, categories] = await Promise.all([
     listProductsPendingModeration(),
+    listLiveProducts(),
     listCategories(),
   ]);
 
@@ -46,7 +56,7 @@ export default async function AdminCatalogPage() {
     <div>
       <PageHeader
         title="Catalog & Categories"
-        description="Product moderation queue and category management. Approve/reject requires admin.catalog.moderate."
+        description="Product moderation queue and category management. Moderation requires admin.catalog.moderate."
       />
       <div className="space-y-6">
         <Card title="Products awaiting moderation">
@@ -62,10 +72,40 @@ export default async function AdminCatalogPage() {
                   <StatusBadge label={p.moderationStatus} tone={autoTone(p.moderationStatus)} />
                 ),
                 created: formatDateTime(p.createdAt),
+                actions: (
+                  <ModerationControls
+                    productId={p.id}
+                    status={p.status}
+                    moderationStatus={p.moderationStatus}
+                  />
+                ),
               }))}
             />
           )}
         </Card>
+
+        <Card title="Live products (published & approved)">
+          {!live.ok ? (
+            <UnavailableState />
+          ) : (
+            <DataTable
+              columns={liveColumns}
+              rows={live.data.map((p) => ({
+                name: p.name,
+                price: formatMinorUnits(p.priceMinor, p.currency),
+                created: formatDateTime(p.createdAt),
+                actions: (
+                  <ModerationControls
+                    productId={p.id}
+                    status={p.status}
+                    moderationStatus={p.moderationStatus}
+                  />
+                ),
+              }))}
+            />
+          )}
+        </Card>
+
         <Card title="Categories">
           {!categories.ok ? (
             <UnavailableState />
@@ -84,3 +124,4 @@ export default async function AdminCatalogPage() {
     </div>
   );
 }
+

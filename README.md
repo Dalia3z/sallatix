@@ -22,12 +22,16 @@ mockup.
 | Prisma schema (PostgreSQL) | ✅ Written + validated |
 | Database migrations | ✅ Applied (PostgreSQL 16, `20261021094603_init`) |
 | Super Admin authorization model (RBAC, permissions, scrypt, session) | ✅ Implemented + unit tested |
-| Super Admin Control Center (`/admin`, 15 modules, server-side guarded) | ✅ Implemented (read-only; mutation workflows pending) |
+| Super Admin Control Center (`/admin`, 15 modules, server-side guarded) | ✅ Implemented |
 | Authentication (login / register / logout, scrypt + signed sessions) | ✅ Implemented + integration tested |
 | Seller onboarding + product creation workflow | ✅ Implemented + integration tested (tenant isolation) |
 | Public catalog + product detail pages | ✅ Implemented + verified at runtime |
-| Database-backed integration tests | ✅ 14 tests pass (isolated `sallatix_test` DB) |
-| Checkout / orders / logistics | ⬜ Not started |
+| Product moderation (approve / reject / suspend) | ✅ Implemented + integration tested |
+| Checkout → order creation (COD, server-side pricing, snapshots) | ✅ Implemented |
+| Atomic inventory reservation (concurrency-safe) | ✅ Implemented + concurrency tested |
+| Order lifecycle (confirm / fulfill / cancel / release) | ✅ Implemented |
+| Buyer + seller order views (tenant-isolated) | ✅ Implemented + integration tested |
+| Database-backed integration tests | ✅ 30 tests pass (isolated `sallatix_test` DB) |
 | Digylog integration | ⛔ Blocked (no official API docs / credentials yet) |
 | Payment provider integration | ⛔ Blocked (no provider agreement yet) |
 

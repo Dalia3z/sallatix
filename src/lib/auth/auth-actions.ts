@@ -12,6 +12,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { authenticate } from "./login";
+import { getSellerMerchant } from "./seller";
 import { hashPassword, passwordIssues } from "./password";
 import { checkRateLimit } from "./rate-limit";
 import { createSession, destroySession } from "./session-cookie";
@@ -49,7 +50,7 @@ export async function loginAction(
   if (!user) return { error: "Invalid email or password." };
 
   await createSession(user.id);
-  redirect("/dashboard");
+  redirect((await getSellerMerchant(user.id)) ? "/dashboard" : "/account/orders");
 }
 
 export async function registerAction(
@@ -85,7 +86,7 @@ export async function registerAction(
   });
 
   await createSession(created.id);
-  redirect("/dashboard");
+  redirect((await getSellerMerchant(created.id)) ? "/dashboard" : "/account/orders");
 }
 
 export async function logoutAction(): Promise<void> {

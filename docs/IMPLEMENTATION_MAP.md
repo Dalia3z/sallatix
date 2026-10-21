@@ -43,10 +43,13 @@ Legend for the "Evidence" column: `code` (source present), `test` (unit tests),
 | Seller dashboard | `src/app/dashboard/*` | VERIFIED | code + db |
 | Product creation workflow | `src/app/dashboard/products/new`, `src/lib/catalog/product-actions.ts` | VERIFIED | code + db |
 | Product ownership isolation | `src/lib/catalog/queries.ts` (merchantId filter) | VERIFIED | integration test |
-| Order creation | — | NOT STARTED | — |
-| Order state management | domain done; persistence | IN PROGRESS | test (domain) |
-| Buyer order tracking | — | NOT STARTED | — |
-| COD workflow | domain done; persistence | IN PROGRESS | test (domain) |
+| Order creation | `src/lib/commerce/order-actions.ts`, `src/app/checkout` | VERIFIED | code + integration test |
+| Order state management | `src/lib/commerce/order-actions.ts` + `order-state.ts` | VERIFIED | integration + unit test |
+| Buyer order tracking | `src/app/account/orders` | VERIFIED | code + integration test |
+| Seller order management | `src/app/dashboard/orders` | VERIFIED | code + integration test |
+| COD workflow (order placement) | checkout creates PENDING payment (not "paid") | IMPLEMENTED | code |
+| Atomic inventory reservation | `src/lib/commerce/inventory-db.ts` (conditional UPDATE) | VERIFIED | concurrency test |
+| Order cancellation + stock release | `order-actions.ts` (idempotent release) | VERIFIED | integration test |
 | Manual shipment management | — | NOT STARTED | — |
 | Carrier abstraction layer | `src/lib/domain/carrier-status.ts` | IN PROGRESS | test |
 | Mock carrier | status map only | IN PROGRESS | test |
@@ -55,12 +58,12 @@ Legend for the "Evidence" column: `code` (source present), `test` (unit tests),
 | Dispute initiation | schema | IMPLEMENTED | code |
 | Verified-purchase reviews | schema + uniqueness | IMPLEMENTED | code |
 | Basic business analytics | — | NOT STARTED | — |
-| Admin operations | — | NOT STARTED | — |
+| Admin operations (moderation) | `src/lib/catalog/moderation-*`, `src/app/admin/catalog` | VERIFIED | code + integration test |
 | Fraud-prevention controls | — | NOT STARTED | — |
 | Transactional notifications | schema | IMPLEMENTED | code |
 | SEO | schema fields (metaTitle/Description, slugs) | IMPLEMENTED | code |
 | Consent-aware analytics | schema (`consent_preferences`) | IMPLEMENTED | code |
-| Security & audit logging | schema (`audit_logs`) | IMPLEMENTED | code |
+| Security & audit logging | `audit_logs` + `writeAuditLog` | VERIFIED | integration test |
 
 ## Phase 2 — Digylog integration
 

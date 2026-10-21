@@ -40,6 +40,9 @@ export function SellerShell({
           </Link>
           {merchant ? (
             <>
+              <Link href="/dashboard/orders" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
+                Orders
+              </Link>
               <Link href="/dashboard/products" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
                 Products
               </Link>

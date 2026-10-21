@@ -10,6 +10,7 @@ import {
   formatDateTime,
   StatusBadge,
 } from "@/app/admin/_components/ui";
+import { StockForm } from "./stock-form";
 
 export default async function SellerProductsPage() {
   const ctx = await getAuthContext();
@@ -46,27 +47,34 @@ export default async function SellerProductsPage() {
                   <th className="px-4 py-2 text-start font-medium">Price</th>
                   <th className="px-4 py-2 text-start font-medium">Status</th>
                   <th className="px-4 py-2 text-start font-medium">Moderation</th>
+                  <th className="px-4 py-2 text-start font-medium">Stock (on hand)</th>
                   <th className="px-4 py-2 text-start font-medium">Created</th>
                 </tr>
               </thead>
               <tbody>
-                {result.data.map((p) => (
-                  <tr key={p.id} className="border-b border-brand-50">
-                    <td className="px-4 py-2 align-top font-medium text-brand-950">{p.name}</td>
-                    <td className="px-4 py-2 align-top text-brand-950">
-                      {formatMinorUnits(p.priceMinor, p.currency)}
-                    </td>
-                    <td className="px-4 py-2 align-top">
-                      <StatusBadge label={p.status} tone={autoTone(p.status)} />
-                    </td>
-                    <td className="px-4 py-2 align-top">
-                      <StatusBadge label={p.moderationStatus} tone={autoTone(p.moderationStatus)} />
-                    </td>
-                    <td className="px-4 py-2 align-top text-brand-900/70">
-                      {formatDateTime(p.createdAt)}
-                    </td>
-                  </tr>
-                ))}
+                {result.data.map((p) => {
+                  const onHand = p.inventory[0]?.onHand ?? 0;
+                  return (
+                    <tr key={p.id} className="border-b border-brand-50">
+                      <td className="px-4 py-2 align-top font-medium text-brand-950">{p.name}</td>
+                      <td className="px-4 py-2 align-top text-brand-950">
+                        {formatMinorUnits(p.priceMinor, p.currency)}
+                      </td>
+                      <td className="px-4 py-2 align-top">
+                        <StatusBadge label={p.status} tone={autoTone(p.status)} />
+                      </td>
+                      <td className="px-4 py-2 align-top">
+                        <StatusBadge label={p.moderationStatus} tone={autoTone(p.moderationStatus)} />
+                      </td>
+                      <td className="px-4 py-2 align-top">
+                        <StockForm productId={p.id} current={onHand} />
+                      </td>
+                      <td className="px-4 py-2 align-top text-brand-900/70">
+                        {formatDateTime(p.createdAt)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -75,3 +83,4 @@ export default async function SellerProductsPage() {
     </div>
   );
 }
+

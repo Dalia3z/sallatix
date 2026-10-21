@@ -143,6 +143,26 @@ export function listProductsPendingModeration(limit = 50) {
   );
 }
 
+export function listLiveProducts(limit = 50) {
+  return safeQuery(() =>
+    prisma.product.findMany({
+      where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+      take: limit,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        priceMinor: true,
+        currency: true,
+        status: true,
+        moderationStatus: true,
+        createdAt: true,
+      },
+    }),
+  );
+}
+
 export function listCategories() {
   return safeQuery(() =>
     prisma.category.findMany({

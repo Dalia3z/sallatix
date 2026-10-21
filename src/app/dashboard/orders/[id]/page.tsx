@@ -1,0 +1,97 @@
+import { notFound, redirect } from "next/navigation";
+import { getAuthContext } from "@/lib/auth/authorize";
+import { getSellerMerchant } from "@/lib/auth/seller";
+import { getSellerOrder } from "@/lib/commerce/order-queries";
+import { formatMinorUnits } from "@/lib/domain/money";
+import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { OrderActionButtons } from "./order-actions";
+
+export default async function SellerOrderDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const ctx = await getAuthContext();
+  if (!ctx) redirect("/login");
+  const merchant = await getSellerMerchant(ctx.userId);
+  if (!merchant) redirect("/dashboard/onboarding");
+
+  const result = await getSellerOrder(merchant.id, id);
+
+  if (!result.ok) {
+    return (
+      <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+        Could not load this order. Please try again later.
+      </div>
+    );
+  }
+  const order = result.data;
+  if (!order) notFound();
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+        Order {order.reference}
+      </h1>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-brand-900/70">
+        <StatusBadge label={order.status} tone={autoTone(order.status)} />
+        <span>· Placed {formatDateTime(order.createdAt)}</span>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+        <h2 className="text-base font-semibold text-brand-950">Items</h2>
+        <div className="mt-3 space-y-3">
+          {order.items.map((item) => (
+            <div key={item.id} className="flex items-start justify-between gap-4 text-sm">
+              <div>
+                <p className="font-medium text-brand-950">
+                  {item.quantity}× {item.nameSnapshot}
+                </p>
+                {item.skuSnapshot ? (
+                  <p className="text-brand-900/60">SKU: {item.skuSnapshot}</p>
+                ) : null}
+              </div>
+              <p className="font-semibold text-brand-950">
+                {formatMinorUnits(item.lineTotalMinor, item.currency)}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex justify-between border-t border-brand-100 pt-4 text-lg font-semibold text-brand-950">
+          <span>Total</span>
+          <span>{formatMinorUnits(order.totalMinor, order.currency)}</span>
+        </div>
+      </div>
+
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-brand-950">Shipping address</h2>
+          {order.shippingAddress ? (
+            <div className="mt-2 text-sm text-brand-900/80">
+              <p className="font-medium text-brand-950">{order.shippingAddress.recipientName}</p>
+              <p>{order.shippingAddress.line1}{order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ""}</p>
+              <p>{order.shippingAddress.city}</p>
+              <p>{order.shippingAddress.phone}</p>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-brand-900/60">—</p>
+          )}
+        </div>
+        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-brand-950">History</h2>
+          <ul className="mt-2 space-y-2 text-sm">
+            {order.events.map((e) => (
+              <li key={e.id} className="text-brand-900/80">
+                <span className="font-medium text-brand-950">{e.type}</span>
+                <span className="text-brand-900/50"> · {formatDateTime(e.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <OrderActionButtons orderId={order.id} status={order.status} />
+    </div>
+  );
+}
