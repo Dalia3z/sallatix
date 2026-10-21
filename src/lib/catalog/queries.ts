@@ -1,0 +1,137 @@
+/**
+ * Catalog data-access layer.
+ *
+ * Public queries filter to PUBLISHED + APPROVED products only. Seller queries
+ * always filter by the owned merchant id (tenant isolation is enforced here, on
+ * the server — never via client-supplied ids).
+ */
+import { prisma } from "@/lib/db";
+import { safeQuery } from "@/lib/admin/safe-query";
+
+const PUBLIC_WHERE = {
+  status: "PUBLISHED",
+  moderationStatus: "APPROVED",
+} as const;
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface PublicProduct {
+  id: string;
+  name: string;
+  slug: string;
+  priceMinor: number;
+  currency: string;
+  brand: string | null;
+  merchant: { name: string };
+  createdAt: Date;
+}
+
+export function listPublicProducts(page = 1, pageSize = 12) {
+  const safePage = Math.max(1, page);
+  const safeSize = Math.min(48, Math.max(1, pageSize));
+  return safeQuery(async (): Promise<Paginated<PublicProduct>> => {
+    const [total, items] = await Promise.all([
+      prisma.product.count({ where: PUBLIC_WHERE }),
+      prisma.product.findMany({
+        where: PUBLIC_WHERE,
+        orderBy: { createdAt: "desc" },
+        skip: (safePage - 1) * safeSize,
+        take: safeSize,
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          priceMinor: true,
+          currency: true,
+          brand: true,
+          merchant: { select: { name: true } },
+          createdAt: true,
+        },
+      }),
+    ]);
+    return {
+      items,
+      total,
+      page: safePage,
+      pageSize: safeSize,
+      totalPages: Math.max(1, Math.ceil(total / safeSize)),
+    };
+  });
+}
+
+export function getPublicProductBySlug(slug: string) {
+  return safeQuery(() =>
+    prisma.product.findFirst({
+      where: { slug, status: "PUBLISHED", moderationStatus: "APPROVED" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        brand: true,
+        priceMinor: true,
+        currency: true,
+        condition: true,
+        category: { select: { name: true, slug: true } },
+        merchant: { select: { name: true, slug: true } },
+        createdAt: true,
+      },
+    }),
+  );
+}
+
+export function listSellerProducts(merchantId: string) {
+  return safeQuery(() =>
+    prisma.product.findMany({
+      where: { merchantId },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        priceMinor: true,
+        currency: true,
+        status: true,
+        moderationStatus: true,
+        createdAt: true,
+      },
+    }),
+  );
+}
+
+export function getSellerProduct(merchantId: string, productId: string) {
+  return safeQuery(() =>
+    prisma.product.findFirst({
+      where: { id: productId, merchantId },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        brand: true,
+        priceMinor: true,
+        currency: true,
+        status: true,
+        moderationStatus: true,
+        categoryId: true,
+        createdAt: true,
+      },
+    }),
+  );
+}
+
+export function listActiveCategories() {
+  return safeQuery(() =>
+    prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { position: "asc" },
+      select: { id: true, name: true, slug: true },
+    }),
+  );
+}

@@ -20,12 +20,14 @@ mockup.
 | Project scaffold (Next.js, TS strict, Tailwind v4, Vitest) | ✅ Implemented |
 | Domain core: money, inventory, order state, carrier status, COD settlement | ✅ Implemented + unit tested |
 | Prisma schema (PostgreSQL) | ✅ Written + validated |
+| Database migrations | ✅ Applied (PostgreSQL 16, `20261021094603_init`) |
 | Super Admin authorization model (RBAC, permissions, scrypt, session) | ✅ Implemented + unit tested |
 | Super Admin Control Center (`/admin`, 15 modules, server-side guarded) | ✅ Implemented (read-only; mutation workflows pending) |
-| Database migrations / integration tests | ⚠️ Requires a PostgreSQL instance (not available in this environment) |
-| Login/account flows (issue session from credentials) | ⬜ Not started |
-| Live marketplace / checkout / seller dashboard pages | ⬜ Not started |
-| Carrier adapter + mock carrier runtime | ⬜ Not started |
+| Authentication (login / register / logout, scrypt + signed sessions) | ✅ Implemented + integration tested |
+| Seller onboarding + product creation workflow | ✅ Implemented + integration tested (tenant isolation) |
+| Public catalog + product detail pages | ✅ Implemented + verified at runtime |
+| Database-backed integration tests | ✅ 14 tests pass (isolated `sallatix_test` DB) |
+| Checkout / orders / logistics | ⬜ Not started |
 | Digylog integration | ⛔ Blocked (no official API docs / credentials yet) |
 | Payment provider integration | ⛔ Blocked (no provider agreement yet) |
 
@@ -107,6 +109,7 @@ npm run dev
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — modular monolith overview
 - [`docs/DATABASE_MODEL.md`](docs/DATABASE_MODEL.md) — data model summary
+- [`docs/DATABASE.md`](docs/DATABASE.md) — local PostgreSQL setup
 - [`docs/ADMIN.md`](docs/ADMIN.md) — Super Admin Control Center
 - [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) — environment variable reference
 - [`docs/IMPLEMENTATION_MAP.md`](docs/IMPLEMENTATION_MAP.md) — requirement status

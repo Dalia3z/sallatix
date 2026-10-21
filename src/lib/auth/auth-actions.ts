@@ -1,0 +1,94 @@
+/**
+ * Authentication Server Actions (login, register, logout).
+ *
+ * Login errors are generic ("Invalid email or password") to avoid account
+ * enumeration. Rate limiting is keyed by client IP (not email) for the same
+ * reason. Registration is a BUYER-only self-service path — it can never assign
+ * an administrative role.
+ */
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { authenticate } from "./login";
+import { hashPassword, passwordIssues } from "./password";
+import { checkRateLimit } from "./rate-limit";
+import { createSession, destroySession } from "./session-cookie";
+
+export interface AuthFormState {
+  error?: string;
+}
+
+async function getClientIp(): Promise<string> {
+  const h = await headers();
+  const forwarded = h.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return h.get("x-real-ip") ?? "unknown";
+}
+
+export async function loginAction(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+
+  const ip = await getClientIp();
+  const rl = checkRateLimit(`login:${ip}`);
+  if (!rl.allowed) {
+    return {
+      error: `Too many sign-in attempts. Try again in ${rl.retryAfterSeconds ?? 60} seconds.`,
+    };
+  }
+
+  const user = await authenticate(email, password);
+  if (!user) return { error: "Invalid email or password." };
+
+  await createSession(user.id);
+  redirect("/dashboard");
+}
+
+export async function registerAction(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+
+  if (!email || !email.includes("@")) return { error: "A valid email is required." };
+  if (!name) return { error: "Name is required." };
+  const issues = passwordIssues(password);
+  if (issues.length > 0) {
+    return { error: `Password must include ${issues.join(", ")}.` };
+  }
+
+  const ip = await getClientIp();
+  const rl = checkRateLimit(`register:${ip}`);
+  if (!rl.allowed) {
+    return { error: "Too many attempts. Try again later." };
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (existing) return { error: "An account with this email already exists." };
+
+  const passwordHash = await hashPassword(password);
+  const created = await prisma.user.create({
+    data: { email, name, passwordHash, role: "BUYER", locale: "ar" },
+  });
+
+  await createSession(created.id);
+  redirect("/dashboard");
+}
+
+export async function logoutAction(): Promise<void> {
+  await destroySession();
+  redirect("/");
+}

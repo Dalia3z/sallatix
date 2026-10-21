@@ -1,77 +1,61 @@
-const sections = [
-  {
-    title: "Domain core (implemented & tested)",
-    items: [
-      "Exact money handling (integer minor units, no floats)",
-      "Inventory reserve / release / deduct / restock with ledger movements",
-      "Order state machine with enforced transitions",
-      "Carrier status normalization (Digylog left UNVERIFIED — no fabricated mapping)",
-      "COD settlement reconciliation (delivery ≠ paid)",
-    ],
-  },
-  {
-    title: "Foundation (implemented)",
-    items: [
-      "Next.js App Router + TypeScript strict + Tailwind CSS v4",
-      "Prisma schema targeting PostgreSQL (validated)",
-      "Vitest unit-test harness",
-      "Environment configuration with documented placeholders",
-      "Docker Compose for local PostgreSQL",
-    ],
-  },
-  {
-    title: "Not yet implemented (honest status)",
-    items: [
-      "Authentication & authorization flows",
-      "Live marketplace pages (catalog, product, checkout)",
-      "Seller dashboard",
-      "Carrier adapter + mock carrier runtime",
-      "Database-backed integration tests (PostgreSQL instance required)",
-    ],
-  },
-];
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <header className="mb-10">
-        <p className="text-sm font-semibold text-brand-600">Engineering foundation</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-brand-950">
-          Sallatix
-        </h1>
-        <p className="mt-3 text-lg text-brand-900/80">
+    <main className="mx-auto max-w-5xl px-4 py-16">
+      <section className="text-center">
+        <p className="text-sm font-semibold text-brand-600">Sallatix</p>
+        <h1 className="mx-auto mt-2 max-w-2xl text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
           Sell smarter. Manage better. Deliver with confidence.
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg text-brand-900/70">
+          A marketplace for Morocco where merchants manage their business and
+          buyers shop with confidence.
         </p>
-      </header>
-
-      <p className="mb-8 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
-        This is the working engineering shell for the Sallatix platform. It
-        contains real, tested domain logic and a validated data model — not a
-        visual mock of a marketplace. Feature status below is reported honestly.
-      </p>
-
-      <div className="space-y-6">
-        {sections.map((section) => (
-          <section
-            key={section.title}
-            className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm"
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/products"
+            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
           >
-            <h2 className="text-base font-semibold text-brand-950">
-              {section.title}
-            </h2>
-            <ul className="mt-3 space-y-2">
-              {section.items.map((item) => (
-                <li key={item} className="flex gap-2 text-sm text-brand-900/90">
-                  <span aria-hidden className="text-brand-500">
-                    —
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+            Browse products
+          </Link>
+          <Link
+            href="/register"
+            className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
+          >
+            Create account
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
+          >
+            Sign in
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-16 grid gap-6 sm:grid-cols-3">
+        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+          <h2 className="font-semibold text-brand-950">For buyers</h2>
+          <p className="mt-2 text-sm text-brand-900/70">
+            Discover products, compare prices, and shop from verified merchants.
+          </p>
+        </div>
+        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+          <h2 className="font-semibold text-brand-950">For sellers</h2>
+          <p className="mt-2 text-sm text-brand-900/70">
+            List products, manage inventory, and grow your business with clear
+            tools.
+          </p>
+        </div>
+        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+          <h2 className="font-semibold text-brand-950">Trusted delivery</h2>
+          <p className="mt-2 text-sm text-brand-900/70">
+            Coordinated logistics and transparent order tracking.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }
+

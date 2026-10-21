@@ -24,10 +24,10 @@ Legend for the "Evidence" column: `code` (source present), `test` (unit tests),
 | COD settlement reconciliation | `src/lib/domain/cod-reconciliation.ts` | TESTED | test |
 | Design system tokens | `src/app/globals.css` | IMPLEMENTED | code |
 | Environment configuration | `.env.example`, `docs/ENVIRONMENT.md` | IMPLEMENTED | docs |
-| Database migrations (apply to DB) | — | BLOCKED | db |
-| Seed data (demo) | `prisma/seed.ts` | IMPLEMENTED | code (needs db) |
-| Authentication | — | NOT STARTED | — |
-| Authorization (RBAC) | — | NOT STARTED | — |
+| Database migrations (apply to DB) | `prisma/migrations/20261021094603_init` | VERIFIED | db (applied) |
+| Seed data (demo) | `prisma/seed.ts` | VERIFIED | db (seeded) |
+| Authentication | `src/lib/auth/*`, `src/app/login`, `src/app/register` | VERIFIED | test + db |
+| Authorization (RBAC) | `src/lib/auth/permissions.ts`, `seller.ts`, `page-guard.ts` | VERIFIED | test + db |
 | Internationalization foundation | — | NOT STARTED | — |
 | Logging / error handling / validation | — | NOT STARTED | — |
 | Development & deployment docs | README, docs/, docker-compose.yml | IMPLEMENTED | docs |
@@ -36,12 +36,13 @@ Legend for the "Evidence" column: `code` (source present), `test` (unit tests),
 
 | Requirement | Where | Status | Evidence |
 | --- | --- | --- | --- |
-| Public marketplace pages | — | NOT STARTED | — |
-| Product catalog / search / filters | — | NOT STARTED | — |
-| Product detail pages | — | NOT STARTED | — |
-| Merchant registration / profiles | — | NOT STARTED | — |
-| Seller dashboard | — | NOT STARTED | — |
-| Product & inventory management (UI) | — | NOT STARTED | — |
+| Public marketplace pages | `src/app/page.tsx`, `src/app/products` | VERIFIED | code + runtime |
+| Product catalog / search / filters | `src/app/products` (catalog + pagination) | VERIFIED | code + db |
+| Product detail pages | `src/app/products/[slug]` | VERIFIED | code + db |
+| Merchant registration / profiles | `src/app/dashboard/onboarding` | VERIFIED | code + db |
+| Seller dashboard | `src/app/dashboard/*` | VERIFIED | code + db |
+| Product creation workflow | `src/app/dashboard/products/new`, `src/lib/catalog/product-actions.ts` | VERIFIED | code + db |
+| Product ownership isolation | `src/lib/catalog/queries.ts` (merchantId filter) | VERIFIED | integration test |
 | Order creation | — | NOT STARTED | — |
 | Order state management | domain done; persistence | IN PROGRESS | test (domain) |
 | Buyer order tracking | — | NOT STARTED | — |
@@ -116,7 +117,8 @@ Legend for the "Evidence" column: `code` (source present), `test` (unit tests),
 
 ## External dependencies still required
 
-1. PostgreSQL instance (local or managed) for migrations/integration tests.
+1. ~~PostgreSQL instance~~ — ✅ resolved: a local PostgreSQL 16 instance now runs for
+   development (see `docs/DATABASE.md`).
 2. Digylog official API docs + credentials + commercial agreement (Phase 2).
 3. A payment provider (only COD workflow is modelled; no provider configured).
 4. Email/SMS provider for transactional notifications.
