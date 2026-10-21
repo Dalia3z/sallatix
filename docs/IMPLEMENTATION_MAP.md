@@ -94,8 +94,25 @@ Legend for the "Evidence" column: `code` (source present), `test` (unit tests),
   no provider configured (correctly not presented as operational).
 - **AI** — NOT STARTED.
 - **SEO** — IMPLEMENTED at schema level (metadata/slug fields), pages pending.
-- **Security** — IN PROGRESS (server-side authorization not yet implemented).
+- **Security** — IN PROGRESS (Super Admin authorization model implemented +
+  tested; end-to-end login flow pending).
 - **Delivery quality** — IN PROGRESS (build/typecheck/tests pending first run).
+
+## Super Admin Control Center (`/admin`)
+
+| Requirement | Where | Status | Evidence |
+| --- | --- | --- | --- |
+| Dedicated authorization model (SUPER_ADMIN/ADMIN/SUPPORT_AGENT) | `src/lib/auth/permissions.ts` | TESTED | test |
+| Privilege-escalation guard (`canAssignRole`) | `src/lib/auth/permissions.ts` | TESTED | test |
+| scrypt password hashing | `src/lib/auth/password.ts` | TESTED | test |
+| HMAC-signed session tokens (no role in token) | `src/lib/auth/session.ts` | TESTED | test |
+| Server-side guard (fails closed) | `src/lib/auth/authorize.ts`, `page-guard.ts` | IMPLEMENTED | code |
+| Append-only audit writer | `src/lib/auth/audit.ts` | IMPLEMENTED | code |
+| Owner bootstrap (server-side script) | `scripts/bootstrap-admin.ts` | IMPLEMENTED | code (needs db) |
+| Admin shell + navigation (15 modules) | `src/app/admin/*` | IMPLEMENTED | code (+build) |
+| Dashboard + 14 module pages (read-only, honest states) | `src/app/admin/*` | IMPLEMENTED | code (+build) |
+| Admin schema entities (settings, jobs, health, AI, tickets) | `prisma/schema.prisma` | IMPLEMENTED | validate |
+| Mutation workflows (role change, moderation, resolution, exports) | — | NOT STARTED | — |
 
 ## External dependencies still required
 

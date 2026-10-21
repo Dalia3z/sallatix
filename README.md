@@ -20,8 +20,10 @@ mockup.
 | Project scaffold (Next.js, TS strict, Tailwind v4, Vitest) | ✅ Implemented |
 | Domain core: money, inventory, order state, carrier status, COD settlement | ✅ Implemented + unit tested |
 | Prisma schema (PostgreSQL) | ✅ Written + validated |
+| Super Admin authorization model (RBAC, permissions, scrypt, session) | ✅ Implemented + unit tested |
+| Super Admin Control Center (`/admin`, 15 modules, server-side guarded) | ✅ Implemented (read-only; mutation workflows pending) |
 | Database migrations / integration tests | ⚠️ Requires a PostgreSQL instance (not available in this environment) |
-| Authentication & authorization flows | ⬜ Not started |
+| Login/account flows (issue session from credentials) | ⬜ Not started |
 | Live marketplace / checkout / seller dashboard pages | ⬜ Not started |
 | Carrier adapter + mock carrier runtime | ⬜ Not started |
 | Digylog integration | ⛔ Blocked (no official API docs / credentials yet) |
@@ -86,6 +88,13 @@ npm run db:migrate
 npm run db:seed
 ```
 
+### Bootstrap the Super Admin owner account (server-side, requires PostgreSQL)
+
+```bash
+# set ADMIN_EMAIL, ADMIN_PASSWORD (>= 12 chars, letter + digit), ADMIN_NAME
+npm run admin:bootstrap
+```
+
 ### Run the development server
 
 ```bash
@@ -98,6 +107,7 @@ npm run dev
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — modular monolith overview
 - [`docs/DATABASE_MODEL.md`](docs/DATABASE_MODEL.md) — data model summary
+- [`docs/ADMIN.md`](docs/ADMIN.md) — Super Admin Control Center
 - [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) — environment variable reference
 - [`docs/IMPLEMENTATION_MAP.md`](docs/IMPLEMENTATION_MAP.md) — requirement status
 - [`docs/adr/`](docs/adr/) — Architecture Decision Records

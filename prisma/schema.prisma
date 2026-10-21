@@ -859,6 +859,138 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+// ---------------------------------------------------------------------------
+// Administration & operations
+// ---------------------------------------------------------------------------
+
+enum IntegrationHealthStatus {
+  HEALTHY
+  DEGRADED
+  DOWN
+  UNKNOWN
+}
+
+enum BackgroundJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  RETRYING
+}
+
+enum AIAgentExecutionStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum SupportTicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+/// Platform settings, feature flags and localization keys.
+model SystemSetting {
+  key         String   @id
+  value       Json?
+  valueType   String?
+  description String?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+/// Point-in-time record of an external integration's health.
+model IntegrationHealthRecord {
+  id            String                  @id @default(cuid())
+  integration   String
+  status        IntegrationHealthStatus @default(UNKNOWN)
+  lastCheckedAt DateTime?
+  latencyMs     Int?
+  message       String?
+  details       Json?
+  createdAt     DateTime                @default(now())
+
+  @@index([integration, createdAt])
+  @@map("integration_health_records")
+}
+
+/// Background job registry for operational monitoring (retryable/idempotent).
+model BackgroundJob {
+  id             String              @id @default(cuid())
+  type           String
+  status         BackgroundJobStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(3)
+  payload        Json?
+  error          String?
+  idempotencyKey String?             @unique
+  scheduledFor   DateTime?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([status])
+  @@index([type, createdAt])
+  @@map("background_jobs")
+}
+
+/// AI agent execution history with usage/cost tracking (redacted summaries).
+model AIAgentExecution {
+  id            String                 @id @default(cuid())
+  agent         String
+  status        AIAgentExecutionStatus @default(RUNNING)
+  actorId       String?
+  model         String?
+  inputSummary  String?
+  outputSummary String?
+  tokensIn      Int                    @default(0)
+  tokensOut     Int                    @default(0)
+  costMinor     Int                    @default(0)
+  currency      String                 @default("MAD")
+  durationMs    Int?
+  error         String?
+  permissions   Json?
+  createdAt     DateTime               @default(now())
+  completedAt   DateTime?
+
+  @@index([agent, createdAt])
+  @@index([status])
+  @@map("ai_agent_executions")
+}
+
+/// Support tickets for operational staff.
+model SupportTicket {
+  id          String               @id @default(cuid())
+  requesterId String?
+  subject     String
+  body        String?
+  status      SupportTicketStatus  @default(OPEN)
+  priority    SupportTicketPriority @default(NORMAL)
+  category    String?
+  assigneeId  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([status])
+  @@index([requesterId])
+  @@map("support_tickets")
+}
+
 
 
 
