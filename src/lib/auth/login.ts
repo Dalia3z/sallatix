@@ -11,13 +11,13 @@ import { verifyPassword } from "./password";
 export async function authenticate(
   email: string,
   password: string,
-): Promise<{ id: string } | null> {
+): Promise<{ id: string; role: string } | null> {
   const normalized = email.trim().toLowerCase();
   if (!normalized || !password) return null;
 
   const user = await prisma.user.findUnique({
     where: { email: normalized },
-    select: { id: true, passwordHash: true, status: true },
+    select: { id: true, passwordHash: true, status: true, role: true },
   });
 
   if (!user || user.status !== "ACTIVE" || !user.passwordHash) return null;
@@ -25,5 +25,5 @@ export async function authenticate(
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) return null;
 
-  return { id: user.id };
+  return { id: user.id, role: user.role };
 }

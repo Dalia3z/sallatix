@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { authenticate } from "./login";
 import { getSellerMerchant } from "./seller";
+import { isAdminRole } from "./permissions";
 import { hashPassword, passwordIssues } from "./password";
 import { checkRateLimit } from "./rate-limit";
 import { createSession, destroySession } from "./session-cookie";
@@ -50,6 +51,7 @@ export async function loginAction(
   if (!user) return { error: "Invalid email or password." };
 
   await createSession(user.id);
+  if (isAdminRole(user.role)) redirect("/admin");
   redirect((await getSellerMerchant(user.id)) ? "/dashboard" : "/account/orders");
 }
 
