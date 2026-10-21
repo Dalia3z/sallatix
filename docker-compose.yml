@@ -1,0 +1,30 @@
+# Local development PostgreSQL for Sallatix.
+#
+# Usage:
+#   docker compose up -d
+#
+# NOTE: Docker is not available in every development environment. If you do not
+# have Docker, install PostgreSQL locally and set DATABASE_URL accordingly.
+# The application's pure domain logic and unit tests do not require a database.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sallatix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sallatix
+      POSTGRES_PASSWORD: sallatix
+      POSTGRES_DB: sallatix
+    ports:
+      - "5432:5432"
+    volumes:
+      - sallatix_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sallatix -d sallatix"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sallatix_pgdata:

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/*
+ * Sallatix design tokens (Tailwind CSS v4 theme).
+ * Single source of truth for brand, neutral and semantic colors.
+ */
+@theme {
+  /* Brand — deep teal/green: trust, commerce, growth. */
+  --color-brand-50: #eefbf5;
+  --color-brand-100: #d7f4e6;
+  --color-brand-200: #b2e8d1;
+  --color-brand-300: #81d5b6;
+  --color-brand-400: #4cba97;
+  --color-brand-500: #279e7e;
+  --color-brand-600: #187e66;
+  --color-brand-700: #126553;
+  --color-brand-800: #105143;
+  --color-brand-900: #0e4238;
+  --color-brand-950: #07251f;
+
+  /* Accent — warm amber: energy, delivery, calls to action. */
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+
+  /* Surfaces. */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f7f8;
+  --color-surface-subtle: #eef0f2;
+
+  /* Typography. */
+  --font-sans:
+    "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
+
+  /* Radii. */
+  --radius-xl: 0.875rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface-muted);
+    color: var(--color-brand-950);
+    font-family: var(--font-sans);
+  }
+
+  /* Respect reduced-motion preferences. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
