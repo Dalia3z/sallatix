@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
@@ -55,6 +56,19 @@ export default async function ProductDetailPage({
       </nav>
 
       <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+        {product.images[0]?.objectKey ? (
+          <div className="relative mb-6 aspect-square w-full overflow-hidden rounded-lg bg-brand-50">
+            <Image
+              src={product.images[0].objectKey}
+              alt={product.images[0].altText ?? product.name}
+              fill
+              sizes="(max-width: 768px) 100vw, 600px"
+              priority
+              className="object-cover"
+            />
+          </div>
+        ) : null}
+
         <h1 className="text-2xl font-bold tracking-tight text-brand-950">{product.name}</h1>
         <p className="mt-1 text-sm text-brand-900/60">
           {product.brand ? `Brand: ${product.brand}` : "No brand specified"}

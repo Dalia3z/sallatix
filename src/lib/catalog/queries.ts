@@ -32,6 +32,7 @@ export interface PublicProduct {
   condition: string;
   category: { name: string; slug: string } | null;
   merchant: { name: string };
+  images: Array<{ objectKey: string; altText: string | null }>;
   createdAt: Date;
 }
 
@@ -73,6 +74,11 @@ export function listPublicProducts(
           brand: true,
           category: { select: { name: true, slug: true } },
           merchant: { select: { name: true } },
+          images: {
+            select: { objectKey: true, altText: true },
+            orderBy: { position: "asc" },
+            take: 1,
+          },
           createdAt: true,
         },
       }),
@@ -106,6 +112,11 @@ export function getPublicProductBySlug(slug: string) {
         variants: {
           select: { id: true, name: true, priceMinor: true, currency: true },
           orderBy: { position: "asc" },
+        },
+        images: {
+          select: { objectKey: true, altText: true },
+          orderBy: { position: "asc" },
+          take: 1,
         },
         createdAt: true,
       },
