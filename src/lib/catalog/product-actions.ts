@@ -38,10 +38,15 @@ export async function createProductAction(
     description: String(formData.get("description") ?? ""),
     brand: String(formData.get("brand") ?? ""),
     price: String(formData.get("price") ?? ""),
+    salePrice: String(formData.get("salePrice") ?? ""),
     currency: String(formData.get("currency") ?? "MAD"),
     categoryId: formData.get("categoryId")
       ? String(formData.get("categoryId"))
       : null,
+    condition: String(formData.get("condition") ?? "NEW"),
+    sku: String(formData.get("sku") ?? ""),
+    stock: String(formData.get("stock") ?? ""),
+    weightGrams: String(formData.get("weightGrams") ?? ""),
     publish: formData.get("publish") === "true",
   });
 
@@ -59,21 +64,52 @@ export async function createProductAction(
     if (attempts > 5) break;
   }
 
+  const d = validation.data;
+  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+
   try {
-    const product = await prisma.product.create({
-      data: {
-        merchantId: merchant.id,
-        name: validation.data.name,
-        slug,
-        description: validation.data.description,
-        brand: validation.data.brand,
-        priceMinor: validation.data.priceMinor,
-        currency: validation.data.currency,
-        categoryId: validation.data.categoryId,
-        status: validation.data.status,
-        // New content always starts in the moderation queue, even if published.
-        moderationStatus: "PENDING",
-      },
+    const product = await prisma.$transaction(async (tx) => {
+      const p = await tx.product.create({
+        data: {
+          merchantId: merchant.id,
+          name: d.name,
+          slug,
+          description: d.description,
+          brand: d.brand,
+          priceMinor: d.priceMinor,
+          salePriceMinor: d.salePriceMinor,
+          currency: d.currency,
+          categoryId: d.categoryId,
+          condition: d.condition,
+          sku: d.sku,
+          weightGrams: d.weightGrams,
+          status: d.status,
+          // New content always starts in the moderation queue, even if published.
+          moderationStatus: "PENDING",
+        },
+      });
+
+      await tx.inventoryItem.create({
+        data: {
+          productId: p.id,
+          sku: d.sku,
+          onHand: d.stock,
+          reserved: 0,
+          lowStockThreshold: 5,
+        },
+      });
+
+      await tx.productImage.create({
+        data: {
+          productId: p.id,
+          objectKey: imageUrl || `https://picsum.photos/seed/${slug}/800/800`,
+          altText: d.name,
+          position: 0,
+          isPrimary: true,
+        },
+      });
+
+      return p;
     });
 
     await writeAuditLog({

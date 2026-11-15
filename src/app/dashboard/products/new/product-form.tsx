@@ -11,6 +11,10 @@ interface Category {
   name: string;
 }
 
+function FieldError({ message }: { message?: string }) {
+  return message ? <p className="mt-1 text-xs text-red-600">{message}</p> : null;
+}
+
 export function ProductForm({ categories }: { categories: Category[] }) {
   const [state, formAction, pending] = useActionState(createProductAction, {});
 
@@ -21,9 +25,7 @@ export function ProductForm({ categories }: { categories: Category[] }) {
           Name
         </label>
         <input id="name" name="name" type="text" required className={inputClass} />
-        {state.errors?.name ? (
-          <p className="mt-1 text-xs text-red-600">{state.errors.name}</p>
-        ) : null}
+        <FieldError message={state.errors?.name} />
       </div>
 
       <div>
@@ -31,16 +33,32 @@ export function ProductForm({ categories }: { categories: Category[] }) {
           Description
         </label>
         <textarea id="description" name="description" rows={4} className={inputClass} />
-        {state.errors?.description ? (
-          <p className="mt-1 text-xs text-red-600">{state.errors.description}</p>
-        ) : null}
+        <FieldError message={state.errors?.description} />
       </div>
 
       <div>
-        <label htmlFor="brand" className="block text-sm font-medium text-brand-900">
-          Brand (optional)
+        <label htmlFor="imageUrl" className="block text-sm font-medium text-brand-900">
+          Image URL (optional)
         </label>
-        <input id="brand" name="brand" type="text" className={inputClass} />
+        <input id="imageUrl" name="imageUrl" type="text" placeholder="https://…" className={inputClass} />
+        <p className="mt-1 text-xs text-brand-900/60">
+          Paste an image link. If empty, a placeholder image is used automatically.
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="brand" className="block text-sm font-medium text-brand-900">
+            Brand (optional)
+          </label>
+          <input id="brand" name="brand" type="text" className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="sku" className="block text-sm font-medium text-brand-900">
+            SKU (optional)
+          </label>
+          <input id="sku" name="sku" type="text" className={inputClass} />
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -57,10 +75,18 @@ export function ProductForm({ categories }: { categories: Category[] }) {
             placeholder="1499.99"
             className={inputClass}
           />
-          {state.errors?.price ? (
-            <p className="mt-1 text-xs text-red-600">{state.errors.price}</p>
-          ) : null}
+          <FieldError message={state.errors?.price} />
         </div>
+        <div>
+          <label htmlFor="salePrice" className="block text-sm font-medium text-brand-900">
+            Sale price (optional)
+          </label>
+          <input id="salePrice" name="salePrice" type="text" inputMode="decimal" placeholder="1199.99" className={inputClass} />
+          <FieldError message={state.errors?.salePrice} />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="currency" className="block text-sm font-medium text-brand-900">
             Currency
@@ -71,11 +97,38 @@ export function ProductForm({ categories }: { categories: Category[] }) {
             <option value="EUR">EUR</option>
           </select>
         </div>
+        <div>
+          <label htmlFor="condition" className="block text-sm font-medium text-brand-900">
+            Condition
+          </label>
+          <select id="condition" name="condition" className={inputClass} defaultValue="NEW">
+            <option value="NEW">New</option>
+            <option value="USED">Used</option>
+            <option value="REFURBISHED">Refurbished</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="stock" className="block text-sm font-medium text-brand-900">
+            Stock (units on hand)
+          </label>
+          <input id="stock" name="stock" type="number" min={0} placeholder="10" className={inputClass} />
+          <FieldError message={state.errors?.stock} />
+        </div>
+        <div>
+          <label htmlFor="weightGrams" className="block text-sm font-medium text-brand-900">
+            Weight in grams (optional)
+          </label>
+          <input id="weightGrams" name="weightGrams" type="number" min={0} placeholder="500" className={inputClass} />
+          <FieldError message={state.errors?.weightGrams} />
+        </div>
       </div>
 
       <div>
         <label htmlFor="categoryId" className="block text-sm font-medium text-brand-900">
-          Category (optional)
+          Category
         </label>
         <select id="categoryId" name="categoryId" className={inputClass} defaultValue="">
           <option value="">None</option>

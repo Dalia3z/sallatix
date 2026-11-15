@@ -191,6 +191,48 @@ export function listActiveCategories() {
   );
 }
 
+/** Related products ("you may also like") — same category, excluding current. */
+export function listRelatedProducts(
+  categorySlug: string | null | undefined,
+  excludeSlug: string,
+  limit = 4,
+) {
+  return safeQuery(() =>
+    prisma.product.findMany({
+      where: {
+        status: "PUBLISHED",
+        moderationStatus: "APPROVED",
+        slug: { not: excludeSlug },
+        ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+      },
+      take: limit,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        priceMinor: true,
+        salePriceMinor: true,
+        currency: true,
+        brand: true,
+        condition: true,
+        category: { select: { name: true, slug: true } },
+        merchant: { select: { name: true } },
+        images: {
+          select: { objectKey: true, altText: true },
+          orderBy: { position: "asc" },
+          take: 1,
+        },
+        reviews: {
+          where: { status: "PUBLISHED", type: "PRODUCT" },
+          select: { rating: true },
+        },
+        createdAt: true,
+      },
+    }),
+  );
+}
+
 /** Published products whose available stock is low (for the seller dashboard). */
 export function getSellerLowStock(merchantId: string) {
   return safeQuery(() =>

@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
+import { ProductCard } from "@/components/product-card";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
-import { getPublicProductBySlug } from "@/lib/catalog/queries";
+import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
@@ -46,6 +47,8 @@ export default async function ProductDetailPage({
 
   const product = result.data;
   if (!product) notFound();
+
+  const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -181,6 +184,20 @@ export default async function ProductDetailPage({
           </div>
         </div>
       </section>
+
+      {/* Related products */}
+      {related.ok && related.data.length > 0 ? (
+        <section className="mt-8">
+          <h2 className="text-lg font-bold tracking-tight text-brand-950">
+            You may also like
+          </h2>
+          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {related.data.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }
