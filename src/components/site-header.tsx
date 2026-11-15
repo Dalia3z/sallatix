@@ -13,7 +13,8 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/account")
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/livreur")
   ) {
     return null;
   }

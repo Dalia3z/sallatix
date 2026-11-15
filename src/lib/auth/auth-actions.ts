@@ -54,6 +54,7 @@ export async function loginAction(
   await createSession(user.id);
   await mergeGuestCartOnLogin(user.id);
   if (isAdminRole(user.role)) redirect("/admin");
+  if (user.role === "CARRIER_OPERATOR") redirect("/livreur");
   redirect((await getSellerMerchant(user.id)) ? "/dashboard" : "/account/orders");
 }
 
@@ -94,7 +95,7 @@ export async function registerAction(
   await createSession(created.id);
   await mergeGuestCartOnLogin(created.id);
   if (role === "SELLER") redirect("/dashboard/onboarding");
-  if (role === "CARRIER_OPERATOR") redirect("/");
+  if (role === "CARRIER_OPERATOR") redirect("/livreur");
   const next = String(formData.get("next") ?? "").trim();
   if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
   redirect((await getSellerMerchant(created.id)) ? "/dashboard" : "/account/orders");

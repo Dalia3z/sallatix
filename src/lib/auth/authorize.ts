@@ -10,7 +10,11 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "./session";
+import { refreshSession } from "./session-cookie";
 import { hasPermission, isAdminRole, type Permission } from "./permissions";
+
+/** Refresh the session cookie at most once per day of continuous activity. */
+const SESSION_REFRESH_THRESHOLD_SECONDS = 60 * 60 * 24;
 
 export interface AuthContext {
   userId: string;
@@ -53,6 +57,11 @@ export async function getAuthContext(): Promise<AuthContext | null> {
       select: { id: true, role: true, status: true },
     });
     if (!user || user.status !== "ACTIVE") return null;
+
+    // Sliding session: keep the user signed in while they are active.
+    if (Date.now() / 1000 - payload.iat > SESSION_REFRESH_THRESHOLD_SECONDS) {
+      await refreshSession(user.id, payload.sid);
+    }
 
     return { userId: user.id, role: user.role, sessionId: payload.sid };
   } catch {

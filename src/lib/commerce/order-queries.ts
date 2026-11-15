@@ -73,3 +73,69 @@ export function getSellerOrder(merchantId: string, orderId: string) {
     }),
   );
 }
+
+/** Aggregate seller dashboard stats (products, orders, pending, revenue). */
+export function getSellerStats(merchantId: string) {
+  return safeQuery(async () => {
+    const [products, orders, pending, revenue] = await Promise.all([
+      prisma.product.count({ where: { merchantId } }),
+      prisma.order.count({ where: { merchantId } }),
+      prisma.order.count({ where: { merchantId, status: "PENDING_CONFIRMATION" } }),
+      prisma.order.aggregate({
+        where: { merchantId, status: "DELIVERED" },
+        _sum: { totalMinor: true },
+      }),
+    ]);
+    return {
+      products,
+      orders,
+      pending,
+      revenueMinor: revenue._sum.totalMinor ?? 0,
+    };
+  });
+}
+
+/** Orders currently in the delivery flow (for the livreur dashboard). */
+const DELIVERY_STATES = [
+  "READY_FOR_PICKUP",
+  "SHIPMENT_REQUESTED",
+  "SHIPPED",
+  "IN_TRANSIT",
+  "DELIVERY_ATTEMPTED",
+] as const;
+
+export function listDeliveryOrders() {
+  return safeQuery(() =>
+    prisma.order.findMany({
+      where: { status: { in: [...DELIVERY_STATES] } },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        reference: true,
+        status: true,
+        totalMinor: true,
+        currency: true,
+        createdAt: true,
+        merchant: { select: { name: true } },
+        items: { select: { id: true, nameSnapshot: true, quantity: true } },
+        shippingAddress: {
+          select: { recipientName: true, city: true, line1: true, phone: true },
+        },
+      },
+    }),
+  );
+}
+
+export function getDeliveryOrder(orderId: string) {
+  return safeQuery(() =>
+    prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        items: true,
+        merchant: { select: { name: true } },
+        shippingAddress: true,
+        events: { orderBy: { createdAt: "asc" } },
+      },
+    }),
+  );
+}
