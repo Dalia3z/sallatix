@@ -2,12 +2,15 @@
 
 import { useActionState } from "react";
 import {
+  createCarrierAction,
   createCategoryAction,
   deleteCategoryAction,
   deleteUserAction,
   moderateReviewAction,
+  updateCarrierStatusAction,
   updateCategoryAction,
   updateMerchantStatusAction,
+  updateSettlementAction,
   updateUserRoleAction,
   updateUserStatusAction,
 } from "@/lib/admin/admin-actions";
@@ -31,6 +34,7 @@ const buttonClass =
 const ROLES = ["BUYER", "SELLER", "SELLER_STAFF", "CARRIER_OPERATOR", "SUPPORT_AGENT", "ADMIN", "SUPER_ADMIN"];
 const USER_STATUSES = ["ACTIVE", "SUSPENDED", "DEACTIVATED"];
 const MERCHANT_STATUSES = ["PENDING_REVIEW", "ACTIVE", "SUSPENDED", "REJECTED"];
+const CARRIER_STATUSES = ["DRAFT", "ACTIVE", "SUSPENDED", "RETIRED"];
 
 export function UserRoleControl({ userId, currentRole }: { userId: string; currentRole: string }) {
   const [state, action, pending] = useActionState(updateUserRoleAction, {});
@@ -172,6 +176,113 @@ export function ReviewModerationControls({ reviewId, status }: { reviewId: strin
         ))}
       </select>
       <button type="submit" disabled={pending} className={buttonClass}>Apply</button>
+      <ErrorMsg state={state} />
+    </form>
+  );
+}
+
+const inputClass =
+  "rounded-lg border border-brand-200 bg-surface px-2 py-1 text-xs text-brand-950 outline-none focus:border-brand-500";
+
+export function NewCarrierForm() {
+  const [state, action, pending] = useActionState(createCarrierAction, {});
+  return (
+    <form action={action} className="flex flex-wrap items-end gap-2">
+      <label className="flex flex-col gap-1 text-xs text-brand-900/70">
+        Code
+        <input
+          name="code"
+          type="text"
+          placeholder="e.g. AMANA"
+          required
+          className={inputClass}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-xs text-brand-900/70">
+        Name
+        <input
+          name="name"
+          type="text"
+          placeholder="Carrier name"
+          required
+          className={inputClass}
+        />
+      </label>
+      <label className="flex items-center gap-1 text-xs text-brand-900">
+        <input name="codSupported" type="checkbox" value="true" defaultChecked />
+        COD
+      </label>
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+      >
+        Add carrier
+      </button>
+      {state.ok ? <span className="text-xs font-medium text-green-600">Added ✓</span> : null}
+      <ErrorMsg state={state} />
+    </form>
+  );
+}
+
+export function CarrierStatusControl({
+  carrierId,
+  currentStatus,
+}: {
+  carrierId: string;
+  currentStatus: string;
+}) {
+  const [state, action, pending] = useActionState(updateCarrierStatusAction, {});
+  return (
+    <form action={action} className="flex items-center gap-1">
+      <input type="hidden" name="carrierId" value={carrierId} />
+      <select name="status" defaultValue={currentStatus} className={selectClass}>
+        {CARRIER_STATUSES.map((s) => (
+          <option key={s} value={s}>{s}</option>
+        ))}
+      </select>
+      <button type="submit" disabled={pending} className={buttonClass}>Save</button>
+      <ErrorMsg state={state} />
+    </form>
+  );
+}
+
+export function SettlementControls({
+  settlementId,
+  collectedDefault,
+  remittedDefault,
+}: {
+  settlementId: string;
+  collectedDefault: string;
+  remittedDefault: string;
+}) {
+  const [state, action, pending] = useActionState(updateSettlementAction, {});
+  return (
+    <form action={action} className="flex flex-wrap items-end gap-2">
+      <input type="hidden" name="settlementId" value={settlementId} />
+      <label className="flex flex-col gap-1 text-xs text-brand-900/70">
+        Collected
+        <input
+          name="collected"
+          type="text"
+          inputMode="decimal"
+          defaultValue={collectedDefault}
+          placeholder="0.00"
+          className={inputClass}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-xs text-brand-900/70">
+        Remitted
+        <input
+          name="remitted"
+          type="text"
+          inputMode="decimal"
+          defaultValue={remittedDefault}
+          placeholder="0.00"
+          className={inputClass}
+        />
+      </label>
+      <button type="submit" disabled={pending} className={buttonClass}>Reconcile</button>
       <ErrorMsg state={state} />
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type {
+  CarrierStatus,
   MerchantStatus,
   ReviewStatus,
   UserRole,
@@ -16,6 +17,8 @@ import {
 } from "@/lib/auth/permissions";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { slugify } from "@/lib/slug";
+import { parseDecimalToMinorUnits } from "@/lib/domain/money";
+import { evaluateCodSettlement } from "@/lib/domain/cod-reconciliation";
 
 interface AdminActionState {
   ok?: boolean;
@@ -268,6 +271,185 @@ export async function moderateReviewAction(
     metadata: { status },
   });
   revalidatePath("/admin/catalog");
+  return { ok: true };
+}
+
+// --- Carriers (admin.carriers.manage) ---
+
+const CARRIER_STATUSES: readonly string[] = [
+  "DRAFT",
+  "ACTIVE",
+  "SUSPENDED",
+  "RETIRED",
+];
+
+export async function createCarrierAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminPermission("admin.carriers.manage");
+  if (!ctx) return { error: "Not authorized." };
+
+  const code = String(formData.get("code") ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "_");
+  const name = String(formData.get("name") ?? "").trim();
+  const codSupported = formData.get("codSupported") === "true";
+
+  if (!code || !name) return { error: "Code and name are required." };
+  if (!/^[A-Z0-9_-]{2,32}$/.test(code)) {
+    return { error: "Code must be 2-32 chars: A-Z, 0-9, _ or -." };
+  }
+
+  const existing = await prisma.carrier.findUnique({ where: { code } });
+  if (existing) return { error: "A carrier with this code already exists." };
+
+  await prisma.carrier.create({
+    data: {
+      code,
+      name,
+      codSupported,
+      status: "ACTIVE",
+      regions: ["MA"],
+      capabilities: {},
+    },
+  });
+
+  await writeAuditLog({
+    actorId: ctx.userId,
+    action: "CARRIER_CREATED",
+    entityType: "Carrier",
+    entityId: code,
+    metadata: { code, name, codSupported },
+  });
+  revalidatePath("/admin/logistics");
+  return { ok: true };
+}
+
+export async function updateCarrierStatusAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminPermission("admin.carriers.manage");
+  if (!ctx) return { error: "Not authorized." };
+
+  const carrierId = String(formData.get("carrierId") ?? "");
+  const status = String(formData.get("status") ?? "").trim().toUpperCase();
+
+  if (!CARRIER_STATUSES.includes(status)) return { error: "Invalid status." };
+
+  const carrier = await prisma.carrier.findUnique({
+    where: { id: carrierId },
+    select: { id: true },
+  });
+  if (!carrier) return { error: "Carrier not found." };
+
+  await prisma.carrier.update({
+    where: { id: carrierId },
+    data: { status: status as CarrierStatus },
+  });
+
+  await writeAuditLog({
+    actorId: ctx.userId,
+    action: "CARRIER_STATUS_CHANGED",
+    entityType: "Carrier",
+    entityId: carrierId,
+    metadata: { status },
+  });
+  revalidatePath("/admin/logistics");
+  return { ok: true };
+}
+
+// --- Settlements (admin.settlements.reconcile) ---
+
+export async function updateSettlementAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminPermission("admin.settlements.reconcile");
+  if (!ctx) return { error: "Not authorized." };
+
+  const settlementId = String(formData.get("settlementId") ?? "");
+  const collectedRaw = String(formData.get("collected") ?? "").trim();
+  const remittedRaw = String(formData.get("remitted") ?? "").trim();
+
+  const settlement = await prisma.settlement.findUnique({
+    where: { id: settlementId },
+    select: {
+      id: true,
+      expectedAmountMinor: true,
+      currency: true,
+      collectedAmountMinor: true,
+      remittedAmountMinor: true,
+      orderId: true,
+    },
+  });
+  if (!settlement) return { error: "Settlement not found." };
+
+  let collectedMinor: number | null | undefined;
+  if (collectedRaw) {
+    try {
+      const parsed = parseDecimalToMinorUnits(collectedRaw, settlement.currency);
+      if (parsed < 0) return { error: "Invalid collected amount." };
+      collectedMinor = parsed;
+    } catch {
+      return { error: "Invalid collected amount." };
+    }
+  }
+
+  let remittedMinor: number | null | undefined;
+  if (remittedRaw) {
+    try {
+      const parsed = parseDecimalToMinorUnits(remittedRaw, settlement.currency);
+      if (parsed < 0) return { error: "Invalid remitted amount." };
+      remittedMinor = parsed;
+    } catch {
+      return { error: "Invalid remitted amount." };
+    }
+  }
+
+  const order = await prisma.order.findUnique({
+    where: { id: settlement.orderId },
+    select: { status: true },
+  });
+  const delivered = order?.status === "DELIVERED";
+
+  const result = evaluateCodSettlement({
+    expectedMinor: settlement.expectedAmountMinor,
+    delivered,
+    collectedReportedMinor:
+      collectedMinor === undefined
+        ? settlement.collectedAmountMinor
+        : collectedMinor,
+    remittedReceivedMinor:
+      remittedMinor === undefined ? settlement.remittedAmountMinor : remittedMinor,
+  });
+
+  await prisma.settlement.update({
+    where: { id: settlementId },
+    data: {
+      collectedAmountMinor:
+        collectedMinor === undefined
+          ? settlement.collectedAmountMinor
+          : collectedMinor,
+      remittedAmountMinor:
+        remittedMinor === undefined ? settlement.remittedAmountMinor : remittedMinor,
+      remittanceDate: remittedMinor != null ? new Date() : undefined,
+      state: result.state,
+      discrepancyMinor:
+        result.remittanceDiscrepancyMinor ?? result.collectedVsExpectedMinor,
+    },
+  });
+
+  await writeAuditLog({
+    actorId: ctx.userId,
+    action: "SETTLEMENT_UPDATED",
+    entityType: "Settlement",
+    entityId: settlementId,
+    metadata: { state: result.state },
+  });
+  revalidatePath("/admin/settlements");
   return { ok: true };
 }
 

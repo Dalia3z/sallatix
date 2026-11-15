@@ -1,5 +1,6 @@
 import { guardAdminPage } from "@/lib/auth/page-guard";
 import { listCarriers, listShipments } from "@/lib/admin/queries";
+import { CarrierStatusControl, NewCarrierForm } from "../_components/forms";
 import {
   autoTone,
   Card,
@@ -24,6 +25,7 @@ const carrierColumns: TableColumn[] = [
   { key: "name", header: "Name" },
   { key: "status", header: "Status" },
   { key: "cod", header: "COD" },
+  { key: "manage", header: "Manage" },
 ];
 
 export default async function AdminLogisticsPage() {
@@ -65,15 +67,21 @@ export default async function AdminLogisticsPage() {
           {!carriers.ok ? (
             <UnavailableState />
           ) : (
-            <DataTable
-              columns={carrierColumns}
-              rows={carriers.data.map((c) => ({
-                code: c.code,
-                name: c.name,
-                status: <StatusBadge label={c.status} tone={autoTone(c.status)} />,
-                cod: c.codSupported ? "Yes" : "No",
-              }))}
-            />
+            <div className="space-y-4">
+              <NewCarrierForm />
+              <DataTable
+                columns={carrierColumns}
+                rows={carriers.data.map((c) => ({
+                  code: c.code,
+                  name: c.name,
+                  status: <StatusBadge label={c.status} tone={autoTone(c.status)} />,
+                  cod: c.codSupported ? "Yes" : "No",
+                  manage: (
+                    <CarrierStatusControl carrierId={c.id} currentStatus={c.status} />
+                  ),
+                }))}
+              />
+            </div>
           )}
         </Card>
       </div>
