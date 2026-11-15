@@ -9,6 +9,7 @@
  * logout clears the cookie, and tokens expire (7 days).
  */
 import { cookies } from "next/headers";
+import { getServerEnv } from "../env";
 import {
   createSessionPayload,
   generateSessionId,
@@ -19,11 +20,8 @@ import {
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function getSessionSecret(): string {
-  const secret = process.env.SESSION_SECRET ?? "";
-  if (!secret) {
-    throw new Error("SESSION_SECRET is not configured. Refusing to issue a session.");
-  }
-  return secret;
+  // Validates SESSION_SECRET (>= 32 chars) and throws a clear error if invalid.
+  return getServerEnv().SESSION_SECRET;
 }
 
 export async function createSession(userId: string): Promise<void> {

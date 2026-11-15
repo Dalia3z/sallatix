@@ -1,16 +1,22 @@
 # Environment Variable Reference
 
-Copy `.env.example` to `.env` and fill in real values. **Never commit secrets.**
-The application validates required variables at startup and fails clearly when
-a mandatory value is missing. Optional providers are mocked in development so
-their absence does not block unrelated work.
+Copy `.env.example` to `.env` (and `.env.local` for local overrides) and fill in
+real values. **Never commit secrets.**
+
+The server validates its environment at the Prisma/session initialization
+boundary via `src/lib/env.ts` (Zod). Invalid configuration fails fast with a
+message that names the variable and the rule — never the value. Validated
+variables: `DATABASE_URL` (required URL), `DATABASE_URL_UNPOOLED` (optional URL,
+migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `APP_URL` | yes | — | Public application URL (no trailing slash). |
-| `APP_ENV` | yes | `development` | `development` / `test` / `production`. |
-| `SESSION_SECRET` | yes | — | Long random string used to sign sessions. |
-| `DATABASE_URL` | yes | — | PostgreSQL connection string (Prisma). |
+| `DATABASE_URL` | yes (runtime) | — | Pooled PostgreSQL connection string (Prisma Client). |
+| `DATABASE_URL_UNPOOLED` | no (migrations only) | — | Direct connection string (`directUrl`). |
+| `SESSION_SECRET` | yes | — | Long random string used to sign sessions (≥ 32 chars). |
+| `APP_URL` | no (unused) | — | Public application URL; not yet consumed by source. |
+| `APP_ENV` | no (unused) | `development` | Environment label; not yet consumed by source. |
+| `NODE_ENV` | auto | — | Set by Next.js (`development` / `test` / `production`). |
 | `SHADOW_DATABASE_URL` | no | — | Shadow DB for `prisma migrate dev` in some setups. |
 | `R2_ACCOUNT_ID` | no | — | Cloudflare R2 account id (object storage). |
 | `R2_ACCESS_KEY_ID` | no | — | R2 access key id. |
