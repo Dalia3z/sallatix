@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
+import { getCartCount } from "@/lib/cart/cart-service";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,13 +20,14 @@ export const metadata: Metadata = {
  * already uses CSS logical properties via Tailwind so RTL requires no layout
  * rework. For the current engineering shell, `lang` is a neutral default.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const cartCount = await getCartCount();
   return (
     <html lang="en" dir="ltr">
       <body className="min-h-screen antialiased">
-        <SiteHeader />
+        <SiteHeader cartCount={cartCount} />
         {children}
       </body>
     </html>

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { getAuthContext } from "@/lib/auth/authorize";
 import {
   addQuantities,
   clampQuantity,
@@ -275,5 +276,35 @@ export async function mergeGuestCartOnLogin(userId: string): Promise<void> {
   } finally {
     await clearGuestToken();
   }
+}
+
+/** Resolve the current cart id for READ (does not create a cart). */
+export async function resolveCartIdReadOnly(): Promise<string | null> {
+  const ctx = await getAuthContext();
+  if (ctx) {
+    const cart = await prisma.cart.findUnique({
+      where: { userId: ctx.userId },
+      select: { id: true },
+    });
+    return cart?.id ?? null;
+  }
+  const token = await readGuestToken();
+  if (!token) return null;
+  const cart = await prisma.cart.findUnique({
+    where: { anonymousId: hashGuestToken(token) },
+    select: { id: true },
+  });
+  return cart?.id ?? null;
+}
+
+/** Total quantity in the current cart (session or guest) — for the header badge. */
+export async function getCartCount(): Promise<number> {
+  const cartId = await resolveCartIdReadOnly();
+  if (!cartId) return 0;
+  const agg = await prisma.cartItem.aggregate({
+    where: { cartId },
+    _sum: { quantity: true },
+  });
+  return agg._sum.quantity ?? 0;
 }
 

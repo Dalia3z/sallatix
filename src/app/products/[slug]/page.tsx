@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCartForm } from "@/components/add-to-cart-form";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 
@@ -60,17 +61,30 @@ export default async function ProductDetailPage({
         </p>
 
         <p className="mt-4 text-3xl font-semibold text-brand-700">
-          {formatMinorUnits(product.priceMinor, product.currency)}
+          {formatMinorUnits(
+            product.salePriceMinor && product.salePriceMinor < product.priceMinor
+              ? product.salePriceMinor
+              : product.priceMinor,
+            product.currency,
+          )}
+          {product.salePriceMinor && product.salePriceMinor < product.priceMinor ? (
+            <span className="ml-2 text-base font-normal text-brand-900/50 line-through">
+              {formatMinorUnits(product.priceMinor, product.currency)}
+            </span>
+          ) : null}
         </p>
 
-        <div className="mt-4">
-          <Link
-            href={`/checkout/${product.slug}`}
-            className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            Buy now
-          </Link>
-          <p className="mt-2 text-xs text-brand-900/60">
+        <div className="mt-6 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/checkout/${product.slug}`}
+              className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Buy now
+            </Link>
+          </div>
+          <AddToCartForm productId={product.id} variants={product.variants} />
+          <p className="text-xs text-brand-900/60">
             Cash on delivery. Availability is checked when you place the order.
           </p>
         </div>

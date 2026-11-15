@@ -18,10 +18,11 @@ export function getCartWithItems(cartId: string) {
                 name: true,
                 slug: true,
                 priceMinor: true,
+                salePriceMinor: true,
                 currency: true,
                 status: true,
                 moderationStatus: true,
-                merchant: { select: { name: true } },
+                merchant: { select: { id: true, name: true } },
               },
             },
             variant: {

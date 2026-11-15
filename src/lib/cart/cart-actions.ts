@@ -77,6 +77,7 @@ export async function addToCartAction(
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/cart");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -101,6 +102,7 @@ export async function updateCartItemAction(
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/cart");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -118,6 +120,7 @@ export async function removeCartItemAction(
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/cart");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -129,5 +132,6 @@ export async function clearCartAction(): Promise<CartActionState> {
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/cart");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
