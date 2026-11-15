@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
+import { ReviewForm } from "@/components/review-form";
+import { StarRating } from "@/components/star-rating";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 
@@ -126,6 +128,59 @@ export default async function ProductDetailPage({
           </div>
         </dl>
       </div>
+
+      {/* Reviews */}
+      <section className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
+        <h2 className="text-lg font-bold tracking-tight text-brand-950">Reviews</h2>
+
+        {product.reviews.length > 0 ? (
+          <>
+            <div className="mt-2 flex items-center gap-2 text-sm text-brand-900/70">
+              <StarRating
+                value={
+                  product.reviews.reduce((s, r) => s + r.rating, 0) /
+                  product.reviews.length
+                }
+              />
+              <span>
+                {(
+                  product.reviews.reduce((s, r) => s + r.rating, 0) /
+                  product.reviews.length
+                ).toFixed(1)}{" "}
+                · {product.reviews.length} review{product.reviews.length === 1 ? "" : "s"}
+              </span>
+            </div>
+            <ul className="mt-4 space-y-4">
+              {product.reviews.map((r, i) => (
+                <li key={i} className="rounded-lg border border-brand-100 p-4">
+                  <div className="flex items-center gap-2">
+                    <StarRating value={r.rating} className="text-xs" />
+                    {r.title ? (
+                      <span className="text-sm font-semibold text-brand-950">{r.title}</span>
+                    ) : null}
+                  </div>
+                  <p className="mt-2 text-sm text-brand-900/80">{r.body}</p>
+                  <p className="mt-2 text-xs text-brand-900/50">
+                    {r.buyer.name ?? "Buyer"} · {r.createdAt.toLocaleDateString()}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-brand-900/60">No reviews yet.</p>
+        )}
+
+        <div className="mt-6 border-t border-brand-100 pt-4">
+          <h3 className="text-sm font-semibold text-brand-950">Write a review</h3>
+          <p className="mt-1 text-xs text-brand-900/60">
+            You can review this product after purchasing it.
+          </p>
+          <div className="mt-3">
+            <ReviewForm productId={product.id} slug={product.slug} />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

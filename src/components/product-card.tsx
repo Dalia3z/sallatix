@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { StarRating } from "@/components/star-rating";
 import type { PublicProduct } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 
@@ -76,6 +77,19 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         <p className="mt-1 truncate text-xs text-brand-900/60">
           {product.brand ?? product.category?.name ?? "—"}
         </p>
+
+        {product.reviews.length > 0 ? (
+          <div className="mt-1 flex items-center gap-1">
+            <StarRating
+              value={
+                product.reviews.reduce((s, r) => s + r.rating, 0) /
+                product.reviews.length
+              }
+              className="text-xs"
+            />
+            <span className="text-xs text-brand-900/50">({product.reviews.length})</span>
+          </div>
+        ) : null}
 
         <div className="mt-auto pt-3">
           <div className="flex items-baseline gap-2">

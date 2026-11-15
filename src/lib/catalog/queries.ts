@@ -33,6 +33,7 @@ export interface PublicProduct {
   category: { name: string; slug: string } | null;
   merchant: { name: string };
   images: Array<{ objectKey: string; altText: string | null }>;
+  reviews: Array<{ rating: number }>;
   createdAt: Date;
 }
 
@@ -79,6 +80,10 @@ export function listPublicProducts(
             orderBy: { position: "asc" },
             take: 1,
           },
+          reviews: {
+            where: { status: "PUBLISHED", type: "PRODUCT" },
+            select: { rating: true },
+          },
           createdAt: true,
         },
       }),
@@ -117,6 +122,17 @@ export function getPublicProductBySlug(slug: string) {
           select: { objectKey: true, altText: true },
           orderBy: { position: "asc" },
           take: 1,
+        },
+        reviews: {
+          where: { status: "PUBLISHED", type: "PRODUCT" },
+          select: {
+            rating: true,
+            title: true,
+            body: true,
+            createdAt: true,
+            buyer: { select: { name: true } },
+          },
+          orderBy: { createdAt: "desc" },
         },
         createdAt: true,
       },
