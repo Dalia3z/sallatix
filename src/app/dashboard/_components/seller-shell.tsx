@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { logoutAction } from "@/lib/auth/auth-actions";
 import type { SellerMerchant } from "@/lib/auth/seller";
 
@@ -18,8 +19,9 @@ export function SellerShell({
       <header className="border-b border-brand-100 bg-surface">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div>
-            <Link href="/dashboard" className="text-lg font-bold text-brand-950">
-              Sallatix <span className="text-brand-500">Seller</span>
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <Logo className="h-8 w-auto" />
+              <span className="text-lg font-bold text-brand-500">Seller</span>
             </Link>
             {merchant ? (
               <p className="text-xs text-brand-900/60">{merchant.name}</p>

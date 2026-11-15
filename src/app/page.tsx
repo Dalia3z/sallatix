@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
 export default function Home() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-16">
       <section className="text-center">
-        <p className="text-sm font-semibold text-brand-600">Sallatix</p>
+        <Logo className="mx-auto h-16 w-auto" priority />
         <h1 className="mx-auto mt-2 max-w-2xl text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
           Sell smarter. Manage better. Deliver with confidence.
         </h1>

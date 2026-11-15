@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
@@ -15,8 +16,9 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     <div className="min-h-screen">
       <header className="border-b border-brand-100 bg-surface">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/account/orders" className="text-lg font-bold text-brand-950">
-            Sallatix <span className="text-brand-500">Account</span>
+          <Link href="/account/orders" className="flex items-center gap-2">
+            <Logo className="h-8 w-auto" />
+            <span className="text-lg font-bold text-brand-500">Account</span>
           </Link>
           <form action={logoutAction}>
             <button
