@@ -66,6 +66,10 @@ export async function createProductAction(
 
   const d = validation.data;
   const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  const uploadedUrls = formData
+    .getAll("imageUrls")
+    .map((v) => String(v).trim())
+    .filter(Boolean);
 
   try {
     const product = await prisma.$transaction(async (tx) => {
@@ -99,15 +103,22 @@ export async function createProductAction(
         },
       });
 
-      await tx.productImage.create({
-        data: {
-          productId: p.id,
-          objectKey: imageUrl || `https://picsum.photos/seed/${slug}/800/800`,
-          altText: d.name,
-          position: 0,
-          isPrimary: true,
-        },
-      });
+      const imageUrls =
+        uploadedUrls.length > 0
+          ? uploadedUrls
+          : [imageUrl || `https://picsum.photos/seed/${slug}/800/800`];
+
+      for (const [i, url] of imageUrls.entries()) {
+        await tx.productImage.create({
+          data: {
+            productId: p.id,
+            objectKey: url,
+            altText: d.name,
+            position: i,
+            isPrimary: i === 0,
+          },
+        });
+      }
 
       return p;
     });

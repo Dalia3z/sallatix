@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createProductAction } from "@/lib/catalog/product-actions";
+import { ImageUploader } from "@/components/image-uploader";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -37,12 +38,22 @@ export function ProductForm({ categories }: { categories: Category[] }) {
       </div>
 
       <div>
+        <span className="block text-sm font-medium text-brand-900">
+          Product images
+        </span>
+        <div className="mt-2">
+          <ImageUploader />
+        </div>
+      </div>
+
+      <div>
         <label htmlFor="imageUrl" className="block text-sm font-medium text-brand-900">
-          Image URL (optional)
+          Or paste an image URL (optional)
         </label>
         <input id="imageUrl" name="imageUrl" type="text" placeholder="https://…" className={inputClass} />
         <p className="mt-1 text-xs text-brand-900/60">
-          Paste an image link. If empty, a placeholder image is used automatically.
+          Used only when no images are uploaded above. If neither is provided, a
+          placeholder image is used automatically.
         </p>
       </div>
 
