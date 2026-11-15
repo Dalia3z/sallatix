@@ -174,3 +174,24 @@ export function listActiveCategories() {
     }),
   );
 }
+
+/** Published products whose available stock is low (for the seller dashboard). */
+export function getSellerLowStock(merchantId: string) {
+  return safeQuery(() =>
+    prisma.product.findMany({
+      where: {
+        merchantId,
+        status: "PUBLISHED",
+        inventory: { some: { onHand: { lte: 8 } } },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 8,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        inventory: { select: { onHand: true } },
+      },
+    }),
+  );
+}

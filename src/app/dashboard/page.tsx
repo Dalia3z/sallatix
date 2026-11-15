@@ -2,9 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
-import { getSellerStats } from "@/lib/commerce/order-queries";
+import { getSellerStats, listSellerOrders } from "@/lib/commerce/order-queries";
+import { getSellerLowStock } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { StatCard } from "@/components/stat-card";
+import { autoTone, StatusBadge } from "@/app/admin/_components/ui";
 
 export default async function DashboardPage() {
   const ctx = await getAuthContext();
@@ -13,15 +15,32 @@ export default async function DashboardPage() {
   const merchant = await getSellerMerchant(ctx.userId);
   if (!merchant) redirect("/dashboard/onboarding");
 
-  const stats = await getSellerStats(merchant.id);
+  const [stats, orders, lowStock] = await Promise.all([
+    getSellerStats(merchant.id),
+    listSellerOrders(merchant.id),
+    getSellerLowStock(merchant.id),
+  ]);
   const s = stats.ok ? stats.data : null;
+  const recentOrders = orders.ok ? orders.data.slice(0, 5) : [];
+  const lowStockProducts = lowStock.ok ? lowStock.data : [];
 
   return (
     <div>
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">Overview</h1>
-      <p className="mt-1 text-sm text-brand-900/70">
-        Manage your store <span className="font-medium text-brand-900">{merchant.name}</span>.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-brand-950">Overview</h1>
+          <p className="mt-1 text-sm text-brand-900/70">
+            Monitor your store{" "}
+            <span className="font-medium text-brand-900">{merchant.name}</span>.
+          </p>
+        </div>
+        <Link
+          href="/dashboard/products/new"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          + New product
+        </Link>
+      </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Products" value={s ? String(s.products) : "—"} />
@@ -34,34 +53,82 @@ export default async function DashboardPage() {
         />
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <Link
-          href="/dashboard/products/new"
-          className="rounded-xl border border-brand-100 bg-surface p-5 shadow-sm transition-colors hover:border-brand-300"
-        >
-          <p className="font-semibold text-brand-950">Create a product</p>
-          <p className="mt-1 text-sm text-brand-900/70">
-            Add a product to your catalog. New products enter the moderation queue.
-          </p>
-        </Link>
-        <Link
-          href="/dashboard/orders"
-          className="rounded-xl border border-brand-100 bg-surface p-5 shadow-sm transition-colors hover:border-brand-300"
-        >
-          <p className="font-semibold text-brand-950">View orders</p>
-          <p className="mt-1 text-sm text-brand-900/70">
-            Confirm and fulfil orders from your customers.
-          </p>
-        </Link>
-        <Link
-          href="/dashboard/products"
-          className="rounded-xl border border-brand-100 bg-surface p-5 shadow-sm transition-colors hover:border-brand-300"
-        >
-          <p className="font-semibold text-brand-950">Your products</p>
-          <p className="mt-1 text-sm text-brand-900/70">
-            View and manage the products you have listed.
-          </p>
-        </Link>
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        {/* Recent orders */}
+        <section className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-brand-950">Recent orders</h2>
+            <Link
+              href="/dashboard/orders"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700"
+            >
+              View all →
+            </Link>
+          </div>
+          {recentOrders.length === 0 ? (
+            <p className="mt-4 text-sm text-brand-900/60">
+              No orders yet. Share your products to start selling.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-brand-100">
+              {recentOrders.map((o) => (
+                <li key={o.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/dashboard/orders/${o.id}`}
+                      className="font-medium text-brand-950 hover:text-brand-700"
+                    >
+                      {o.reference}
+                    </Link>
+                    <p className="truncate text-xs text-brand-900/60">
+                      {o.items.map((i) => `${i.quantity}× ${i.nameSnapshot}`).join(", ")}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-semibold text-brand-950">
+                      {formatMinorUnits(o.totalMinor, o.currency)}
+                    </p>
+                    <StatusBadge label={o.status} tone={autoTone(o.status)} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* Low stock */}
+        <section className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-brand-950">Low stock</h2>
+            <Link
+              href="/dashboard/products"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700"
+            >
+              Manage →
+            </Link>
+          </div>
+          {lowStockProducts.length === 0 ? (
+            <p className="mt-4 text-sm text-brand-900/60">
+              All products are well stocked. 🎉
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-brand-100">
+              {lowStockProducts.map((p) => {
+                const lowest = Math.min(...p.inventory.map((i) => i.onHand));
+                return (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+                    <p className="min-w-0 truncate text-sm font-medium text-brand-950">
+                      {p.name}
+                    </p>
+                    <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-600">
+                      {lowest} left
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );
