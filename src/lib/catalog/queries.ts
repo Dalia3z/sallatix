@@ -32,14 +32,30 @@ export interface PublicProduct {
   createdAt: Date;
 }
 
-export function listPublicProducts(page = 1, pageSize = 12) {
+export interface PublicProductFilters {
+  query?: string;
+  categorySlug?: string;
+}
+
+export function listPublicProducts(
+  page = 1,
+  pageSize = 12,
+  filters: PublicProductFilters = {},
+) {
   const safePage = Math.max(1, page);
   const safeSize = Math.min(48, Math.max(1, pageSize));
+  const query = filters.query?.trim();
+  const categorySlug = filters.categorySlug?.trim();
+  const where = {
+    ...PUBLIC_WHERE,
+    ...(query ? { name: { contains: query, mode: "insensitive" as const } } : {}),
+    ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+  };
   return safeQuery(async (): Promise<Paginated<PublicProduct>> => {
     const [total, items] = await Promise.all([
-      prisma.product.count({ where: PUBLIC_WHERE }),
+      prisma.product.count({ where }),
       prisma.product.findMany({
-        where: PUBLIC_WHERE,
+        where,
         orderBy: { createdAt: "desc" },
         skip: (safePage - 1) * safeSize,
         take: safeSize,

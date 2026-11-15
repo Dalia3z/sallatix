@@ -128,6 +128,19 @@ export type AssignableRole =
   | "ADMIN"
   | "SUPER_ADMIN";
 
+/** Roles a visitor may self-assign at registration (never admin/support). */
+export const SELF_SERVICE_ROLES = [
+  "BUYER",
+  "SELLER",
+  "CARRIER_OPERATOR",
+] as const;
+
+export type SelfServiceRole = (typeof SELF_SERVICE_ROLES)[number];
+
+export function isSelfServiceRole(role: string): role is SelfServiceRole {
+  return (SELF_SERVICE_ROLES as readonly string[]).includes(role);
+}
+
 /**
  * Privilege-escalation guard. An actor may only assign a role at or below
  * their own administrative tier; non-admin roles are assignable by ADMIN+.

@@ -1,16 +1,67 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { registerAction } from "@/lib/auth/auth-actions";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
 
-export function RegisterForm() {
+const ROLES = [
+  { value: "BUYER", label: "Buyer", desc: "Shop products" },
+  { value: "SELLER", label: "Seller", desc: "Open a store" },
+  { value: "CARRIER_OPERATOR", label: "Livreur", desc: "Deliver orders" },
+] as const;
+
+function roleLabel(role: string): string {
+  if (role === "SELLER") return "Seller";
+  if (role === "CARRIER_OPERATOR") return "Livreur";
+  return "Buyer";
+}
+
+export function RegisterForm({ initialRole = "BUYER" }: { initialRole?: string }) {
   const [state, formAction, pending] = useActionState(registerAction, {});
+  const [role, setRole] = useState(
+    ROLES.some((r) => r.value === initialRole) ? initialRole : "BUYER",
+  );
 
   return (
     <form action={formAction} className="mt-6 space-y-4">
+      <div>
+        <span className="block text-sm font-medium text-brand-900">
+          I want to join as
+        </span>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {ROLES.map((r) => {
+            const selected = role === r.value;
+            return (
+              <label
+                key={r.value}
+                className={`cursor-pointer rounded-xl border p-3 text-center transition-colors ${
+                  selected
+                    ? "border-brand-500 bg-brand-50"
+                    : "border-brand-200 bg-surface hover:border-brand-300"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={r.value}
+                  checked={selected}
+                  onChange={() => setRole(r.value)}
+                  className="sr-only"
+                />
+                <span className="block text-sm font-semibold text-brand-950">
+                  {r.label}
+                </span>
+                <span className="mt-0.5 block text-xs text-brand-900/60">
+                  {r.desc}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-brand-900">
           Name
@@ -51,8 +102,9 @@ export function RegisterForm() {
         disabled={pending}
         className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? "Creating account…" : "Create account"}
+        {pending ? "Creating account…" : `Create ${roleLabel(role)} account`}
       </button>
     </form>
   );
 }
+

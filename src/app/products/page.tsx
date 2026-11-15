@@ -8,13 +8,18 @@ export const metadata: Metadata = { title: "Products" };
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string; category?: string }>;
 }) {
   const sp = await searchParams;
   const parsed = Number(sp.page ?? "1");
   const page = Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+  const q = String(sp.q ?? "").trim();
+  const category = String(sp.category ?? "").trim();
 
-  const result = await listPublicProducts(page);
+  const result = await listPublicProducts(page, 12, {
+    query: q || undefined,
+    categorySlug: category || undefined,
+  });
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">

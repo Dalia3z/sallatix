@@ -1,62 +1,164 @@
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
+import { formatMinorUnits } from "@/lib/domain/money";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [products, categories] = await Promise.all([
+    listPublicProducts(1, 12),
+    listActiveCategories(),
+  ]);
+
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16">
-      <section className="text-center">
-        <Logo className="mx-auto h-16 w-auto" priority />
-        <h1 className="mx-auto mt-2 max-w-2xl text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
-          Sell smarter. Manage better. Deliver with confidence.
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-brand-900/70">
-          A marketplace for Morocco where merchants manage their business and
-          buyers shop with confidence.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/products"
-            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            Browse products
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
-          >
-            Create account
-          </Link>
-          <Link
-            href="/login"
-            className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
-          >
-            Sign in
-          </Link>
+    <main>
+      {/* Hero + search */}
+      <section className="border-b border-brand-100 bg-gradient-to-b from-brand-50 to-surface">
+        <div className="mx-auto max-w-7xl px-4 py-12 text-center">
+          <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
+            Shop everything, from trusted Moroccan sellers
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-lg text-brand-900/70">
+            Electronics, home, fashion, beauty and more — delivered with confidence.
+          </p>
+          <form action="/products" method="get" className="mx-auto mt-6 flex max-w-xl gap-2">
+            <input
+              name="q"
+              type="search"
+              placeholder="What are you looking for?"
+              className="w-full rounded-lg border border-brand-200 bg-surface px-4 py-2.5 text-sm text-brand-950 outline-none focus:border-brand-500"
+            />
+            <button
+              type="submit"
+              className="shrink-0 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Search
+            </button>
+          </form>
         </div>
       </section>
 
-      <section className="mt-16 grid gap-6 sm:grid-cols-3">
-        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-          <h2 className="font-semibold text-brand-950">For buyers</h2>
-          <p className="mt-2 text-sm text-brand-900/70">
-            Discover products, compare prices, and shop from verified merchants.
-          </p>
+      {/* Categories */}
+      <section className="mx-auto max-w-7xl px-4 py-6">
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/products"
+            className="rounded-full border border-brand-200 bg-surface px-4 py-2 text-sm font-medium text-brand-900 hover:border-brand-400"
+          >
+            All
+          </Link>
+          {categories.ok
+            ? categories.data.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/products?category=${c.slug}`}
+                  className="rounded-full border border-brand-200 bg-surface px-4 py-2 text-sm font-medium text-brand-900 hover:border-brand-400"
+                >
+                  {c.name}
+                </Link>
+              ))
+            : null}
         </div>
-        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-          <h2 className="font-semibold text-brand-950">For sellers</h2>
-          <p className="mt-2 text-sm text-brand-900/70">
-            List products, manage inventory, and grow your business with clear
-            tools.
-          </p>
+      </section>
+
+      {/* Products grid */}
+      <section className="mx-auto max-w-7xl px-4 pb-12">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold tracking-tight text-brand-950">Trending products</h2>
+          <Link href="/products" className="text-sm font-medium text-brand-600 hover:text-brand-700">
+            View all →
+          </Link>
         </div>
-        <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-          <h2 className="font-semibold text-brand-950">Trusted delivery</h2>
-          <p className="mt-2 text-sm text-brand-900/70">
-            Coordinated logistics and transparent order tracking.
+
+        {!products.ok ? (
+          <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/70">
+            The catalog is temporarily unavailable. Please try again later.
+          </div>
+        ) : products.data.items.length === 0 ? (
+          <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center text-sm text-brand-900/70">
+            No products have been published yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {products.data.items.map((p) => (
+              <Link
+                key={p.id}
+                href={`/products/${p.slug}`}
+                className="rounded-xl border border-brand-100 bg-surface p-4 shadow-sm transition-colors hover:border-brand-300"
+              >
+                <h3 className="line-clamp-2 text-sm font-semibold text-brand-950">{p.name}</h3>
+                <p className="mt-1 text-xs text-brand-900/60">{p.brand ?? "—"}</p>
+                <p className="mt-2 text-lg font-bold text-brand-700">
+                  {formatMinorUnits(p.priceMinor, p.currency)}
+                </p>
+                <p className="mt-1 text-xs text-brand-900/50">{p.merchant.name}</p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Join as buyer / seller / livreur */}
+      <section className="border-t border-brand-100 bg-surface">
+        <div className="mx-auto max-w-7xl px-4 py-12">
+          <h2 className="text-center text-2xl font-bold tracking-tight text-brand-950">
+            Join Sallatix
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-brand-900/70">
+            Create an account and get started in minutes.
           </p>
+          <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
+            <RoleCard
+              emoji="🛍️"
+              title="Buyer"
+              description="Shop products, track your orders and save your cart."
+              href="/register?role=buyer"
+            />
+            <RoleCard
+              emoji="🏪"
+              title="Seller"
+              description="Open your store, list products and grow your business."
+              href="/register?role=seller"
+            />
+            <RoleCard
+              emoji="🚚"
+              title="Livreur"
+              description="Deliver orders and earn with the Sallatix network."
+              href="/register?role=carrier_operator"
+            />
+          </div>
         </div>
       </section>
     </main>
   );
 }
+
+function RoleCard({
+  emoji,
+  title,
+  description,
+  href,
+}: {
+  emoji: string;
+  title: string;
+  description: string;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group rounded-2xl border border-brand-100 bg-surface p-6 shadow-sm transition-colors hover:border-brand-400"
+    >
+      <div className="text-3xl">{emoji}</div>
+      <h3 className="mt-3 text-lg font-semibold text-brand-950 group-hover:text-brand-700">
+        {title}
+      </h3>
+      <p className="mt-1 text-sm text-brand-900/70">{description}</p>
+      <span className="mt-4 inline-block text-sm font-medium text-brand-600">
+        Create account →
+      </span>
+    </Link>
+  );
+}
+
 

@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { authenticate } from "./login";
 import { getSellerMerchant } from "./seller";
-import { isAdminRole } from "./permissions";
+import { isAdminRole, isSelfServiceRole } from "./permissions";
 import { hashPassword, passwordIssues } from "./password";
 import { checkRateLimit } from "./rate-limit";
 import { createSession, destroySession } from "./session-cookie";
@@ -67,6 +67,8 @@ export async function registerAction(
 
   if (!email || !email.includes("@")) return { error: "A valid email is required." };
   if (!name) return { error: "Name is required." };
+  const role = String(formData.get("role") ?? "BUYER").trim().toUpperCase();
+  if (!isSelfServiceRole(role)) return { error: "Invalid account type." };
   const issues = passwordIssues(password);
   if (issues.length > 0) {
     return { error: `Password must include ${issues.join(", ")}.` };
@@ -86,11 +88,13 @@ export async function registerAction(
 
   const passwordHash = await hashPassword(password);
   const created = await prisma.user.create({
-    data: { email, name, passwordHash, role: "BUYER", locale: "ar" },
+    data: { email, name, passwordHash, role, locale: "ar" },
   });
 
   await createSession(created.id);
   await mergeGuestCartOnLogin(created.id);
+  if (role === "SELLER") redirect("/dashboard/onboarding");
+  if (role === "CARRIER_OPERATOR") redirect("/");
   redirect((await getSellerMerchant(created.id)) ? "/dashboard" : "/account/orders");
 }
 
