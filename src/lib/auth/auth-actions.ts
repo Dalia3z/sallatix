@@ -95,6 +95,8 @@ export async function registerAction(
   await mergeGuestCartOnLogin(created.id);
   if (role === "SELLER") redirect("/dashboard/onboarding");
   if (role === "CARRIER_OPERATOR") redirect("/");
+  const next = String(formData.get("next") ?? "").trim();
+  if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
   redirect((await getSellerMerchant(created.id)) ? "/dashboard" : "/account/orders");
 }
 

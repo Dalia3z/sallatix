@@ -58,7 +58,17 @@ export async function createOrderAction(
   formData: FormData,
 ): Promise<OrderFormState> {
   const ctx = await getAuthContext();
-  if (!ctx) return { error: "You must be signed in to place an order." };
+  if (!ctx) {
+    // Guest checkout: send the visitor to register, then resume here.
+    const next = String(formData.get("next") ?? "").trim();
+    const safeNext =
+      next.startsWith("/") && !next.startsWith("//") ? next : null;
+    redirect(
+      safeNext
+        ? `/register?role=buyer&next=${encodeURIComponent(safeNext)}`
+        : "/register?role=buyer",
+    );
+  }
 
   const productId = String(formData.get("productId") ?? "");
   const quantity = Number(String(formData.get("quantity") ?? ""));

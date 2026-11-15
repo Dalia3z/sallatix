@@ -10,11 +10,13 @@ const VALID_ROLES = new Set(["BUYER", "SELLER", "CARRIER_OPERATOR"]);
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string }>;
+  searchParams: Promise<{ role?: string; next?: string }>;
 }) {
   const sp = await searchParams;
   const requested = String(sp.role ?? "").trim().toUpperCase();
   const initialRole = VALID_ROLES.has(requested) ? requested : "BUYER";
+  const next = String(sp.next ?? "").trim();
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : undefined;
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-16">
@@ -23,7 +25,7 @@ export default async function RegisterPage({
       <p className="mt-1 text-sm text-brand-900/70">
         Join Sallatix as a buyer, seller, or delivery partner.
       </p>
-      <RegisterForm initialRole={initialRole} />
+      <RegisterForm initialRole={initialRole} next={safeNext} />
       <p className="mt-6 text-center text-sm text-brand-900/70">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">

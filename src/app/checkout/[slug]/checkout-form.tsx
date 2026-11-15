@@ -6,7 +6,15 @@ import { createOrderAction } from "@/lib/commerce/order-actions";
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
 
-export function CheckoutForm({ productId, currency }: { productId: string; currency: string }) {
+export function CheckoutForm({
+  productId,
+  currency,
+  checkoutPath,
+}: {
+  productId: string;
+  currency: string;
+  checkoutPath: string;
+}) {
   // A stable idempotency key for this form instance prevents duplicate orders
   // if the request is retried or the submit button is pressed twice.
   const [idempotencyKey] = useState(() =>
@@ -21,6 +29,7 @@ export function CheckoutForm({ productId, currency }: { productId: string; curre
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="currency" value={currency} />
+      <input type="hidden" name="next" value={checkoutPath} />
 
       <div>
         <label htmlFor="quantity" className="block text-sm font-medium text-brand-900">

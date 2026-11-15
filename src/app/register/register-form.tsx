@@ -18,7 +18,13 @@ function roleLabel(role: string): string {
   return "Buyer";
 }
 
-export function RegisterForm({ initialRole = "BUYER" }: { initialRole?: string }) {
+export function RegisterForm({
+  initialRole = "BUYER",
+  next,
+}: {
+  initialRole?: string;
+  next?: string;
+}) {
   const [state, formAction, pending] = useActionState(registerAction, {});
   const [role, setRole] = useState(
     ROLES.some((r) => r.value === initialRole) ? initialRole : "BUYER",
@@ -26,6 +32,7 @@ export function RegisterForm({ initialRole = "BUYER" }: { initialRole?: string }
 
   return (
     <form action={formAction} className="mt-6 space-y-4">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
         <span className="block text-sm font-medium text-brand-900">
           I want to join as

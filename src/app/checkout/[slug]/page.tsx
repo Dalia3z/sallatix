@@ -38,7 +38,11 @@ export default async function CheckoutPage({
         </p>
       </div>
 
-      <CheckoutForm productId={product.id} currency={product.currency} />
+      <CheckoutForm
+        productId={product.id}
+        currency={product.currency}
+        checkoutPath={`/checkout/${product.slug}`}
+      />
     </main>
   );
 }
