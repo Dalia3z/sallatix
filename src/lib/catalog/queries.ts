@@ -26,8 +26,11 @@ export interface PublicProduct {
   name: string;
   slug: string;
   priceMinor: number;
+  salePriceMinor: number | null;
   currency: string;
   brand: string | null;
+  condition: string;
+  category: { name: string; slug: string } | null;
   merchant: { name: string };
   createdAt: Date;
 }
@@ -64,8 +67,11 @@ export function listPublicProducts(
           name: true,
           slug: true,
           priceMinor: true,
+          salePriceMinor: true,
+          condition: true,
           currency: true,
           brand: true,
+          category: { select: { name: true, slug: true } },
           merchant: { select: { name: true } },
           createdAt: true,
         },

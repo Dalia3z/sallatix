@@ -1,14 +1,19 @@
 import Link from "next/link";
+import { ProductCard } from "@/components/product-card";
+import { ProductCarousel } from "@/components/product-carousel";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
-import { formatMinorUnits } from "@/lib/domain/money";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const [products, categories] = await Promise.all([
-    listPublicProducts(1, 12),
+    listPublicProducts(1, 24),
     listActiveCategories(),
   ]);
+
+  const items = products.ok ? products.data.items : [];
+  const trending = items.slice(0, 12);
+  const fresh = items.slice(12, 24);
 
   return (
     <main>
@@ -61,42 +66,59 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Products grid */}
-      <section className="mx-auto max-w-7xl px-4 pb-12">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold tracking-tight text-brand-950">Trending products</h2>
-          <Link href="/products" className="text-sm font-medium text-brand-600 hover:text-brand-700">
-            View all →
-          </Link>
-        </div>
-
-        {!products.ok ? (
+      {!products.ok ? (
+        <section className="mx-auto max-w-7xl px-4 pb-12">
           <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/70">
             The catalog is temporarily unavailable. Please try again later.
           </div>
-        ) : products.data.items.length === 0 ? (
+        </section>
+      ) : items.length === 0 ? (
+        <section className="mx-auto max-w-7xl px-4 pb-12">
           <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center text-sm text-brand-900/70">
             No products have been published yet.
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {products.data.items.map((p) => (
+        </section>
+      ) : (
+        <>
+          {/* Trending — horizontal scroll */}
+          <section className="mx-auto max-w-7xl px-4 pb-10">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold tracking-tight text-brand-950">
+                Trending now
+              </h2>
               <Link
-                key={p.id}
-                href={`/products/${p.slug}`}
-                className="rounded-xl border border-brand-100 bg-surface p-4 shadow-sm transition-colors hover:border-brand-300"
+                href="/products"
+                className="text-sm font-medium text-brand-600 hover:text-brand-700"
               >
-                <h3 className="line-clamp-2 text-sm font-semibold text-brand-950">{p.name}</h3>
-                <p className="mt-1 text-xs text-brand-900/60">{p.brand ?? "—"}</p>
-                <p className="mt-2 text-lg font-bold text-brand-700">
-                  {formatMinorUnits(p.priceMinor, p.currency)}
-                </p>
-                <p className="mt-1 text-xs text-brand-900/50">{p.merchant.name}</p>
+                View all →
               </Link>
-            ))}
-          </div>
-        )}
-      </section>
+            </div>
+            <ProductCarousel products={trending} />
+          </section>
+
+          {/* Fresh arrivals — fixed grid */}
+          {fresh.length > 0 ? (
+            <section className="mx-auto max-w-7xl px-4 pb-12">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-bold tracking-tight text-brand-950">
+                  Fresh arrivals
+                </h2>
+                <Link
+                  href="/products"
+                  className="text-sm font-medium text-brand-600 hover:text-brand-700"
+                >
+                  View all →
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {fresh.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </>
+      )}
 
       {/* Join as buyer / seller / livreur */}
       <section className="border-t border-brand-100 bg-surface">
