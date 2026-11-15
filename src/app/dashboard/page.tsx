@@ -53,6 +53,23 @@ export default async function DashboardPage() {
         />
       </div>
 
+      {s && s.products === 0 ? (
+        <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50 p-5">
+          <h2 className="font-semibold text-brand-950">Get your first sale</h2>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-brand-900/80">
+            <li>
+              Add your first product —{" "}
+              <Link href="/dashboard/products/new" className="font-medium text-brand-600 hover:text-brand-700">
+                create a product
+              </Link>
+              .
+            </li>
+            <li>Your product is reviewed by moderation before going live.</li>
+            <li>Once approved, buyers can find it and place orders.</li>
+          </ol>
+        </div>
+      ) : null}
+
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {/* Recent orders */}
         <section className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">

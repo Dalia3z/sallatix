@@ -7,12 +7,20 @@ import { CheckoutForm } from "./checkout-form";
 
 export const dynamic = "force-dynamic";
 
+interface GroupLine {
+  name: string;
+  variantName: string | null;
+  quantity: number;
+  lineTotal: number;
+}
+
 interface GroupSummary {
   merchantId: string;
   merchantName: string;
   itemCount: number;
   subtotal: number;
   currency: string;
+  lines: GroupLine[];
 }
 
 export default async function CheckoutPage() {
@@ -48,12 +56,19 @@ export default async function CheckoutPage() {
         itemCount: 0,
         subtotal: 0,
         currency,
+        lines: [],
       };
       byMerchant.set(item.product.merchant.id, group);
       groups.push(group);
     }
     group.itemCount += item.quantity;
     group.subtotal += lineTotal;
+    group.lines.push({
+      name: item.product.name,
+      variantName: item.variant?.name ?? null,
+      quantity: item.quantity,
+      lineTotal,
+    });
   }
 
   return (
@@ -74,7 +89,18 @@ export default async function CheckoutPage() {
                 {group.itemCount} item{group.itemCount === 1 ? "" : "s"}
               </span>
             </div>
-            <div className="mt-2 flex items-center justify-between text-sm">
+            <ul className="mt-3 space-y-1 text-sm text-brand-900/80">
+              {group.lines.map((line, i) => (
+                <li key={i} className="flex justify-between">
+                  <span>
+                    {line.name}
+                    {line.variantName ? ` · ${line.variantName}` : ""} × {line.quantity}
+                  </span>
+                  <span>{formatMinorUnits(line.lineTotal, group.currency)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex items-center justify-between border-t border-brand-100 pt-3 text-sm">
               <span className="text-brand-900/70">Subtotal</span>
               <span className="font-semibold text-brand-950">
                 {formatMinorUnits(group.subtotal, group.currency)}

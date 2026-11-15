@@ -3,12 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { logoutAction } from "@/lib/auth/auth-actions";
+import { isAdminRole } from "@/lib/auth/permissions";
+
+export interface HeaderUser {
+  role: string;
+  isSeller: boolean;
+  name: string | null;
+}
 
 /**
- * Public storefront header. Hidden on the admin/dashboard/account areas, which
- * render their own shells/navigation.
+ * Public storefront header. Hidden on the admin/dashboard/account/livreur
+ * areas, which render their own shells/navigation. Auth-aware: shows account
+ * links + sign out when signed in.
  */
-export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
+export function SiteHeader({
+  cartCount = 0,
+  user = null,
+}: {
+  cartCount?: number;
+  user?: HeaderUser | null;
+}) {
   const pathname = usePathname();
   if (
     pathname.startsWith("/admin") ||
@@ -35,7 +50,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
           />
         </form>
 
-        <nav className="flex shrink-0 items-center gap-2">
+        <nav className="flex shrink-0 items-center gap-1.5">
           <Link
             href="/cart"
             aria-label={`Cart, ${cartCount} items`}
@@ -63,20 +78,69 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
             ) : null}
           </Link>
 
-          <Link
-            href="/login"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            Register
-          </Link>
+          {user ? (
+            <>
+              <span className="hidden max-w-32 truncate px-2 text-sm font-medium text-brand-900/70 sm:inline">
+                Hi, {user.name ?? "there"}
+              </span>
+              <Link
+                href="/account/orders"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+              >
+                Orders
+              </Link>
+              {user.role === "CARRIER_OPERATOR" ? (
+                <Link
+                  href="/livreur"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                >
+                  Deliveries
+                </Link>
+              ) : null}
+              {user.isSeller ? (
+                <Link
+                  href="/dashboard"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                >
+                  Seller
+                </Link>
+              ) : null}
+              {isAdminRole(user.role) ? (
+                <Link
+                  href="/admin"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                >
+                  Admin
+                </Link>
+              ) : null}
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="rounded-lg border border-brand-200 px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                >
+                  Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>
   );
 }
+
