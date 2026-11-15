@@ -3,10 +3,11 @@
 Copy `.env.example` to `.env` (and `.env.local` for local overrides) and fill in
 real values. **Never commit secrets.**
 
-The server validates its environment at the Prisma/session initialization
-boundary via `src/lib/env.ts` (Zod). Invalid configuration fails fast with a
-message that names the variable and the rule — never the value. Validated
-variables: `DATABASE_URL` (required URL), `DATABASE_URL_UNPOOLED` (optional URL,
+The server validates its environment at the session-issuance boundary via
+`src/lib/env.ts` (Zod); the Prisma Client validates `DATABASE_URL` lazily on
+first use. Invalid configuration fails fast with a message that names the
+variable and the rule — never the value. Validated variables: `DATABASE_URL`
+(required PostgreSQL connection string), `DATABASE_URL_UNPOOLED` (optional,
 migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 
 | Variable | Required | Default | Purpose |
