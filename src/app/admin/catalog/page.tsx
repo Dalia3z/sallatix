@@ -1,6 +1,13 @@
 import { guardAdminPage } from "@/lib/auth/page-guard";
-import { listCategories, listLiveProducts, listProductsPendingModeration } from "@/lib/admin/queries";
+import { hasPermission, type AdminRole } from "@/lib/auth/permissions";
+import {
+  listCategories,
+  listLiveProducts,
+  listProductsPendingModeration,
+  listReviews,
+} from "@/lib/admin/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { StarRating } from "@/components/star-rating";
 import {
   autoTone,
   Card,
@@ -13,6 +20,11 @@ import {
   type TableColumn,
 } from "../_components/ui";
 import { ModerationControls } from "./moderation-controls";
+import {
+  CategoryRowControls,
+  NewCategoryForm,
+  ReviewModerationControls,
+} from "../_components/forms";
 
 const productColumns: TableColumn[] = [
   { key: "name", header: "Name" },
@@ -29,10 +41,13 @@ const liveColumns: TableColumn[] = [
   { key: "actions", header: "Actions" },
 ];
 
-const categoryColumns: TableColumn[] = [
-  { key: "name", header: "Name" },
-  { key: "slug", header: "Slug" },
-  { key: "active", header: "Active" },
+const reviewColumns: TableColumn[] = [
+  { key: "product", header: "Product" },
+  { key: "rating", header: "Rating" },
+  { key: "review", header: "Review" },
+  { key: "buyer", header: "Buyer" },
+  { key: "status", header: "Status" },
+  { key: "actions", header: "Actions" },
 ];
 
 export default async function AdminCatalogPage() {
@@ -46,10 +61,14 @@ export default async function AdminCatalogPage() {
     );
   }
 
-  const [pending, live, categories] = await Promise.all([
+  const canManageCategories = hasPermission(guard.role as AdminRole, "admin.categories.manage");
+  const canModerate = hasPermission(guard.role as AdminRole, "admin.catalog.moderate");
+
+  const [pending, live, categories, reviews] = await Promise.all([
     listProductsPendingModeration(),
     listLiveProducts(),
     listCategories(),
+    listReviews(),
   ]);
 
   return (
@@ -107,15 +126,66 @@ export default async function AdminCatalogPage() {
         </Card>
 
         <Card title="Categories">
+          {canManageCategories ? (
+            <div className="mb-4">
+              <NewCategoryForm />
+            </div>
+          ) : null}
           {!categories.ok ? (
             <UnavailableState />
           ) : (
             <DataTable
-              columns={categoryColumns}
+              columns={
+                canManageCategories
+                  ? [
+                      { key: "name", header: "Name" },
+                      { key: "slug", header: "Slug" },
+                      { key: "actions", header: "Actions" },
+                    ]
+                  : [
+                      { key: "name", header: "Name" },
+                      { key: "slug", header: "Slug" },
+                      { key: "active", header: "Active" },
+                    ]
+              }
               rows={categories.data.map((c) => ({
                 name: c.name,
                 slug: c.slug,
                 active: c.isActive ? "Yes" : "No",
+                actions: canManageCategories ? (
+                  <CategoryRowControls
+                    category={{ id: c.id, name: c.name, isActive: c.isActive }}
+                  />
+                ) : null,
+              }))}
+            />
+          )}
+        </Card>
+
+        <Card title="Reviews">
+          {!reviews.ok ? (
+            <UnavailableState />
+          ) : (
+            <DataTable
+              columns={reviewColumns}
+              rows={reviews.data.map((r) => ({
+                product: r.product?.name ?? "—",
+                rating: <StarRating value={r.rating} className="text-xs" />,
+                review: (
+                  <span className="block max-w-xs">
+                    {r.title ? (
+                      <span className="block font-medium">{r.title}</span>
+                    ) : null}
+                    <span className="text-brand-900/70">{r.body}</span>
+                  </span>
+                ),
+                buyer: r.buyer.name ?? r.buyer.email,
+                status: <StatusBadge label={r.status} tone={autoTone(r.status)} />,
+                actions: canModerate ? (
+                  <ReviewModerationControls reviewId={r.id} status={r.status} />
+                ) : (
+                  "—"
+                ),
               }))}
             />
           )}

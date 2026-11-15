@@ -163,6 +163,26 @@ export function listLiveProducts(limit = 50) {
   );
 }
 
+export function listReviews(limit = 50) {
+  return safeQuery(() =>
+    prisma.review.findMany({
+      take: limit,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        rating: true,
+        title: true,
+        body: true,
+        status: true,
+        type: true,
+        createdAt: true,
+        product: { select: { name: true } },
+        buyer: { select: { name: true, email: true } },
+      },
+    }),
+  );
+}
+
 export function listCategories() {
   return safeQuery(() =>
     prisma.category.findMany({

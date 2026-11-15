@@ -1,4 +1,5 @@
 import { guardAdminPage } from "@/lib/auth/page-guard";
+import { hasPermission, type AdminRole } from "@/lib/auth/permissions";
 import { listMerchants, listUsers } from "@/lib/admin/queries";
 import {
   autoTone,
@@ -11,6 +12,12 @@ import {
   UnavailableState,
   type TableColumn,
 } from "../_components/ui";
+import {
+  DeleteUserButton,
+  MerchantStatusControl,
+  UserRoleControl,
+  UserStatusControl,
+} from "../_components/forms";
 
 const userColumns: TableColumn[] = [
   { key: "email", header: "Email" },
@@ -38,7 +45,15 @@ export default async function AdminUsersPage() {
     );
   }
 
+  const canManage = hasPermission(guard.role as AdminRole, "admin.users.manage");
   const [users, merchants] = await Promise.all([listUsers(), listMerchants()]);
+
+  const userCols = canManage
+    ? [...userColumns, { key: "actions", header: "Actions" }]
+    : userColumns;
+  const merchantCols = canManage
+    ? [...merchantColumns, { key: "actions", header: "Actions" }]
+    : merchantColumns;
 
   return (
     <div>
@@ -52,13 +67,24 @@ export default async function AdminUsersPage() {
             <UnavailableState />
           ) : (
             <DataTable
-              columns={userColumns}
+              columns={userCols}
               rows={users.data.map((u) => ({
                 email: u.email,
                 name: u.name ?? "—",
-                role: u.role,
+                role: <StatusBadge label={u.role} tone={autoTone(u.role)} />,
                 status: <StatusBadge label={u.status} tone={autoTone(u.status)} />,
                 created: formatDateTime(u.createdAt),
+                ...(canManage
+                  ? {
+                      actions: (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <UserRoleControl userId={u.id} currentRole={u.role} />
+                          <UserStatusControl userId={u.id} currentStatus={u.status} />
+                          <DeleteUserButton userId={u.id} />
+                        </div>
+                      ),
+                    }
+                  : {}),
               }))}
             />
           )}
@@ -68,12 +94,19 @@ export default async function AdminUsersPage() {
             <UnavailableState />
           ) : (
             <DataTable
-              columns={merchantColumns}
+              columns={merchantCols}
               rows={merchants.data.map((m) => ({
                 name: m.name,
                 slug: m.slug,
                 status: <StatusBadge label={m.status} tone={autoTone(m.status)} />,
                 created: formatDateTime(m.createdAt),
+                ...(canManage
+                  ? {
+                      actions: (
+                        <MerchantStatusControl merchantId={m.id} currentStatus={m.status} />
+                      ),
+                    }
+                  : {}),
               }))}
             />
           )}
