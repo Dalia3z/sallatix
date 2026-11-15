@@ -15,6 +15,7 @@ export default defineConfig({
     include: ["tests/integration/**/*.test.ts"],
     env: {
       DATABASE_URL:
+        process.env.TEST_DATABASE_URL ??
         "postgresql://sallatix:sallatix@localhost:5432/sallatix_test?schema=public",
       SESSION_SECRET: "integration-test-secret-please-keep-this-long",
       NODE_ENV: "test",

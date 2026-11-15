@@ -228,6 +228,8 @@ model User {
   merchant           Merchant?
   addresses          Address[]
   orders             Order[]
+  orderGroups        OrderGroup[]
+  carts              Cart[]
   reviews            Review[]
   disputes           Dispute[]
   notifications      Notification[]
@@ -256,6 +258,7 @@ model Address {
 
   ordersShipping Order[] @relation("ShippingAddress")
   ordersBilling  Order[] @relation("BillingAddress")
+  orderGroups    OrderGroup[] @relation("OrderGroupShippingAddress")
 
   @@index([userId])
   @@map("addresses")
@@ -385,6 +388,7 @@ model Product {
   images            ProductImage[]
   attributes        ProductAttribute[]
   inventory         InventoryItem[]
+  cartItems         CartItem[]
   orderItems        OrderItem[]
   reviews           Review[]
   moderationRecords ProductModerationRecord[]
@@ -409,6 +413,7 @@ model ProductVariant {
   updatedAt  DateTime @updatedAt
 
   inventory InventoryItem[]
+  cartItems CartItem[]
 
   @@unique([productId, sku])
   @@index([productId])
@@ -499,6 +504,73 @@ model InventoryMovement {
 // Commerce: orders
 // ---------------------------------------------------------------------------
 
+enum OrderGroupStatus {
+  PENDING
+  PARTIALLY_FULFILLED
+  FULFILLED
+  CANCELLED
+}
+
+// Parent of a multi-seller checkout. One buyer checkout → one OrderGroup →
+// one child Order per distinct seller (each fulfilled/shipped/settled
+// independently). Address is captured at checkout via shippingAddressId.
+model OrderGroup {
+  id                 String            @id @default(cuid())
+  buyerId            String
+  buyer              User              @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  currency           String            @default("MAD")
+  idempotencyKey     String?           @unique
+  shippingAddressId  String?
+  shippingAddress    Address?          @relation("OrderGroupShippingAddress", fields: [shippingAddressId], references: [id], onDelete: SetNull)
+  subtotalMinor      Int               @default(0)
+  deliveryTotalMinor Int               @default(0)
+  totalMinor         Int               @default(0)
+  status             OrderGroupStatus  @default(PENDING)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  orders Order[]
+
+  @@index([buyerId])
+  @@index([status])
+  @@map("order_groups")
+}
+
+// A buyer's active shopping cart. Owned either by an authenticated user
+// (userId) or by an anonymous session token (anonymousId) — never both.
+model Cart {
+  id          String   @id @default(cuid())
+  userId      String?  @unique
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anonymousId String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items CartItem[]
+
+  @@map("carts")
+}
+
+// A single line in a cart. Holds only product/variant identity + quantity;
+// price and stock are always re-read from the product at display/checkout.
+model CartItem {
+  id        String          @id @default(cuid())
+  cartId    String
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([cartId, productId, variantId])
+  @@index([cartId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
 model Order {
   id                String        @id @default(cuid())
   reference         String        @unique
@@ -520,6 +592,8 @@ model Order {
   billingAddress    Address?      @relation("BillingAddress", fields: [billingAddressId], references: [id], onDelete: SetNull)
   buyerNote         String?
   idempotencyKey    String?       @unique
+  groupId           String?
+  group             OrderGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -534,6 +608,7 @@ model Order {
   @@index([buyerId])
   @@index([merchantId])
   @@index([status])
+  @@index([groupId])
   @@map("orders")
 }
 

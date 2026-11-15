@@ -17,6 +17,7 @@ import { isAdminRole } from "./permissions";
 import { hashPassword, passwordIssues } from "./password";
 import { checkRateLimit } from "./rate-limit";
 import { createSession, destroySession } from "./session-cookie";
+import { mergeGuestCartOnLogin } from "@/lib/cart/cart-service";
 
 export interface AuthFormState {
   error?: string;
@@ -51,6 +52,7 @@ export async function loginAction(
   if (!user) return { error: "Invalid email or password." };
 
   await createSession(user.id);
+  await mergeGuestCartOnLogin(user.id);
   if (isAdminRole(user.role)) redirect("/admin");
   redirect((await getSellerMerchant(user.id)) ? "/dashboard" : "/account/orders");
 }
@@ -88,6 +90,7 @@ export async function registerAction(
   });
 
   await createSession(created.id);
+  await mergeGuestCartOnLogin(created.id);
   redirect((await getSellerMerchant(created.id)) ? "/dashboard" : "/account/orders");
 }
 
