@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { ProductCarousel } from "@/components/product-carousel";
+import { HeroSlider } from "@/components/hero-slider";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 
 export const dynamic = "force-dynamic";
@@ -17,31 +18,8 @@ export default async function Home() {
 
   return (
     <main>
-      {/* Hero + search */}
-      <section className="border-b border-brand-100 bg-gradient-to-b from-brand-50 to-surface">
-        <div className="mx-auto max-w-7xl px-4 py-12 text-center">
-          <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl">
-            Shop everything, from trusted Moroccan sellers
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-lg text-brand-900/70">
-            Electronics, home, fashion, beauty and more — delivered with confidence.
-          </p>
-          <form action="/products" method="get" className="mx-auto mt-6 flex max-w-xl gap-2">
-            <input
-              name="q"
-              type="search"
-              placeholder="What are you looking for?"
-              className="w-full rounded-lg border border-brand-200 bg-surface px-4 py-2.5 text-sm text-brand-950 outline-none focus:border-brand-500"
-            />
-            <button
-              type="submit"
-              className="shrink-0 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
-            >
-              Search
-            </button>
-          </form>
-        </div>
-      </section>
+      {/* Hero slider */}
+      <HeroSlider />
 
       {/* Categories */}
       <section className="mx-auto max-w-7xl px-4 py-6">

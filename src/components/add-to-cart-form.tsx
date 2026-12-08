@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Spinner } from "@/components/spinner";
 import { addToCartAction } from "@/lib/cart/cart-actions";
 
 export interface CartVariantOption {
@@ -58,9 +59,16 @@ export function AddToCartForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex-1 rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 transition-colors hover:bg-brand-50 disabled:opacity-60"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 transition-colors hover:bg-brand-50 disabled:opacity-60"
         >
-          {pending ? "Adding…" : "Add to cart"}
+          {pending ? (
+            <>
+              <Spinner />
+              Adding…
+            </>
+          ) : (
+            "Add to cart"
+          )}
         </button>
       </div>
 

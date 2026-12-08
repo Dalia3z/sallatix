@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader, type HeaderUser } from "@/components/site-header";
+import { TopProgressBar } from "@/components/top-progress-bar";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
@@ -36,6 +38,9 @@ export default async function RootLayout({
   return (
     <html lang="en" dir="ltr">
       <body className="flex min-h-screen flex-col antialiased">
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
         <SiteHeader cartCount={cartCount} user={user} />
         <div className="flex-1">{children}</div>
         <SiteFooter />

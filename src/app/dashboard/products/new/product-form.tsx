@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { createProductAction } from "@/lib/catalog/product-actions";
 import { ImageUploader } from "@/components/image-uploader";
+import { Spinner } from "@/components/spinner";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -168,9 +169,16 @@ export function ProductForm({ categories }: { categories: Category[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? "Saving…" : "Save product"}
+        {pending ? (
+          <>
+            <Spinner />
+            Saving…
+          </>
+        ) : (
+          "Save product"
+        )}
       </button>
     </form>
   );

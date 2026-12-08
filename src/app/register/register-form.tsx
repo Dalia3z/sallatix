@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Spinner } from "@/components/spinner";
 import { registerAction } from "@/lib/auth/auth-actions";
 
 const inputClass =
@@ -107,9 +108,16 @@ export function RegisterForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? "Creating account…" : `Create ${roleLabel(role)} account`}
+        {pending ? (
+          <>
+            <Spinner />
+            Creating account…
+          </>
+        ) : (
+          `Create ${roleLabel(role)} account`
+        )}
       </button>
     </form>
   );

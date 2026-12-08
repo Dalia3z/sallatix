@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Spinner } from "@/components/spinner";
 import { createCheckoutAction } from "@/lib/commerce/checkout-actions";
 
 const inputClass =
@@ -63,9 +64,16 @@ export function CheckoutForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? "Placing order…" : "Place order"}
+        {pending ? (
+          <>
+            <Spinner />
+            Placing order…
+          </>
+        ) : (
+          "Place order"
+        )}
       </button>
     </form>
   );
