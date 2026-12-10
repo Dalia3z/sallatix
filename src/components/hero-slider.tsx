@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface Slide {
-  image: string;
+  /** Slide slug used to build the R2 image URLs (hero/{slug}-{size}.png). */
+  slug: string;
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -13,43 +14,43 @@ interface Slide {
 }
 
 /**
- * Hero images are placeholders (Lorem Picsum). Recommended final asset sizes:
- *   - Desktop: 1920 x 800 px (12:5)
- *   - Mobile:  800 x 1000 px (4:5)
- * Images are rendered with `object-cover`, so any source at these ratios will
- * crop gracefully across breakpoints.
+ * Hero images live in Cloudflare R2 under:
+ *   https://pub-d1b8352f0d05427888cd891ad28745e4.r2.dev/hero/{slug}-{size}.png
+ * Sizes: desktop (1920x800), tablet (1536x640), mobile (800x1000).
+ * Art direction picks the correct asset per breakpoint.
  */
+const IMG_BASE = "https://pub-d1b8352f0d05427888cd891ad28745e4.r2.dev/hero";
 const SLIDES: Slide[] = [
   {
-    image: "https://picsum.photos/seed/sallatix-hero-1/1920/800",
+    slug: "moroccan-marketplace",
     eyebrow: "Morocco's marketplace",
     title: "Shop everything, from trusted Moroccan sellers",
     subtitle: "Electronics, home, fashion, beauty and more — delivered with confidence.",
     cta: { label: "Shop now", href: "/products" },
   },
   {
-    image: "https://picsum.photos/seed/sallatix-hero-2/1920/800",
+    slug: "sell-with-us",
     eyebrow: "Sell with us",
     title: "Open your store and grow your business",
     subtitle: "List products in minutes and reach buyers across Morocco.",
     cta: { label: "Become a seller", href: "/register?role=seller" },
   },
   {
-    image: "https://picsum.photos/seed/sallatix-hero-3/1920/800",
+    slug: "deliver",
     eyebrow: "Deliver",
     title: "Deliver with the Sallatix network",
     subtitle: "Earn on every delivery and build your own schedule.",
     cta: { label: "Become a livreur", href: "/register?role=carrier_operator" },
   },
   {
-    image: "https://picsum.photos/seed/sallatix-hero-4/1920/800",
+    slug: "new-drops",
     eyebrow: "New drops",
     title: "Fresh arrivals every day",
     subtitle: "Discover new products from verified sellers.",
     cta: { label: "Explore", href: "/products" },
   },
   {
-    image: "https://picsum.photos/seed/sallatix-hero-5/1920/800",
+    slug: "deals",
     eyebrow: "Deals",
     title: "Deals you'll love",
     subtitle: "Great prices on the things you want most.",
@@ -98,22 +99,36 @@ export function HeroSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="relative aspect-[4/5] sm:aspect-[12/5]">
+      <div className="relative aspect-[4/5] md:aspect-[12/5]">
         {SLIDES.map((slide, i) => (
           <div
-            key={slide.image}
+            key={slide.slug}
             aria-hidden={i !== index}
             className={`absolute inset-0 transition-opacity duration-700 ease-out ${
               i === index ? "opacity-100" : "opacity-0"
             }`}
           >
             <Image
-              src={slide.image}
+              src={`${IMG_BASE}/${slide.slug}-mobile.png`}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover md:hidden"
+            />
+            <Image
+              src={`${IMG_BASE}/${slide.slug}-tablet.png`}
+              alt=""
+              fill
+              sizes="100vw"
+              className="hidden object-cover md:block lg:hidden"
+            />
+            <Image
+              src={`${IMG_BASE}/${slide.slug}-desktop.png`}
               alt=""
               fill
               priority={i === 0}
               sizes="100vw"
-              className="object-cover"
+              className="hidden object-cover lg:block"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-brand-950/85 via-brand-950/35 to-brand-950/10" />
           </div>
@@ -167,7 +182,7 @@ export function HeroSlider() {
         <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 sm:bottom-4">
           {SLIDES.map((slide, i) => (
             <button
-              key={slide.image}
+              key={slide.slug}
               type="button"
               onClick={() => go(i)}
               aria-label={`Go to slide ${i + 1}`}

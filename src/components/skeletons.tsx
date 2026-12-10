@@ -28,7 +28,7 @@ export function HomeSkeleton() {
   return (
     <main>
       <div className="border-b border-brand-100 bg-brand-950">
-        <div className="relative aspect-[4/5] sm:aspect-[12/5]">
+        <div className="relative aspect-[4/5] md:aspect-[12/5]">
           <Skeleton className="absolute inset-0 rounded-none bg-brand-800/60" />
         </div>
       </div>
