@@ -1,0 +1,222 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { formatMinorUnits } from "@/lib/domain/money";
+
+interface ProductSuggestion {
+  name: string;
+  slug: string;
+  priceMinor: number;
+  currency: string;
+  image: string | null;
+}
+
+interface CategorySuggestion {
+  name: string;
+  slug: string;
+}
+
+type Item =
+  | { kind: "category"; name: string; href: string }
+  | {
+      kind: "product";
+      name: string;
+      href: string;
+      image: string | null;
+      meta: string;
+    };
+
+const DEBOUNCE_MS = 250;
+
+export function SearchAutocomplete({
+  className = "",
+  inputClassName = "",
+  placeholder = "Search products…",
+  onNavigate,
+}: {
+  className?: string;
+  inputClassName?: string;
+  placeholder?: string;
+  onNavigate?: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [products, setProducts] = useState<ProductSuggestion[]>([]);
+  const [categories, setCategories] = useState<CategorySuggestion[]>([]);
+  const [highlight, setHighlight] = useState(-1);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // Debounced fetch.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return;
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const data = (await res.json()) as {
+          products?: ProductSuggestion[];
+          categories?: CategorySuggestion[];
+        };
+        setProducts(data.products ?? []);
+        setCategories(data.categories ?? []);
+        setHighlight(-1);
+        setOpen(true);
+      } catch {
+        setProducts([]);
+        setCategories([]);
+      } finally {
+        setLoading(false);
+      }
+    }, DEBOUNCE_MS);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [query]);
+
+  // Close on outside click.
+  useEffect(() => {
+    function onDown(e: MouseEvent): void {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  const items: Item[] = [
+    ...categories.map((c) => ({
+      kind: "category" as const,
+      name: c.name,
+      href: `/products?category=${c.slug}`,
+    })),
+    ...products.map((p) => ({
+      kind: "product" as const,
+      name: p.name,
+      href: `/products/${p.slug}`,
+      image: p.image,
+      meta: formatMinorUnits(p.priceMinor, p.currency),
+    })),
+  ];
+
+  function go(href: string): void {
+    setOpen(false);
+    setQuery("");
+    onNavigate?.();
+    router.push(href);
+  }
+
+  function onKeyDown(e: React.KeyboardEvent): void {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlight((h) => Math.min(h + 1, items.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight((h) => Math.max(h - 1, 0));
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    } else if (e.key === "Enter") {
+      if (highlight >= 0 && items[highlight]) {
+        e.preventDefault();
+        go(items[highlight].href);
+      }
+    }
+  }
+
+  const showDropdown = open && (loading || items.length > 0 || query.trim().length >= 2);
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <form action="/products" method="get" role="search" className="w-full">
+        <input
+          type="search"
+          name="q"
+          value={query}
+          onChange={(e) => {
+            const v = e.target.value;
+            setQuery(v);
+            if (v.trim().length < 2) {
+              setProducts([]);
+              setCategories([]);
+              setOpen(false);
+            }
+          }}
+          onFocus={() => {
+            if (query.trim().length >= 2 && items.length > 0) setOpen(true);
+          }}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          autoComplete="off"
+          aria-label="Search products"
+          className={inputClassName}
+        />
+      </form>
+
+      {showDropdown ? (
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-brand-100 bg-surface shadow-xl">
+          {loading && items.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-brand-900/60">Searching…</p>
+          ) : items.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-brand-900/60">
+              No results for “{query.trim()}”
+            </p>
+          ) : (
+            <ul className="max-h-80 overflow-y-auto py-1">
+              {items.map((item, i) => (
+                <li key={`${item.kind}-${item.name}-${item.href}`}>
+                  <Link
+                    href={item.href}
+                    onMouseEnter={() => setHighlight(i)}
+                    onClick={() => {
+                      setOpen(false);
+                      setQuery("");
+                      onNavigate?.();
+                    }}
+                    className={`flex items-center gap-3 px-3 py-2 text-sm ${
+                      i === highlight ? "bg-brand-50" : ""
+                    }`}
+                  >
+                    {item.kind === "product" ? (
+                      item.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.image}
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-md border border-brand-100 object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-base">
+                          🛍️
+                        </span>
+                      )
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-100/60 text-base">
+                        🏷️
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-brand-950">
+                        {item.name}
+                      </span>
+                      <span className="block truncate text-xs text-brand-900/50">
+                        {item.kind === "category" ? "Category" : item.meta}
+                      </span>
+                    </span>
+                    <span aria-hidden className="text-brand-900/30">↗</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

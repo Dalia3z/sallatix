@@ -5,6 +5,7 @@
  * always filter by the owned merchant id (tenant isolation is enforced here, on
  * the server — never via client-supplied ids).
  */
+import type { Condition, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { safeQuery } from "@/lib/admin/safe-query";
 
@@ -40,7 +41,13 @@ export interface PublicProduct {
 export interface PublicProductFilters {
   query?: string;
   categorySlug?: string;
+  minPriceMinor?: number;
+  maxPriceMinor?: number;
+  minRating?: number;
+  condition?: string;
 }
+
+const CONDITIONS = new Set(["NEW", "USED", "REFURBISHED"]);
 
 export function listPublicProducts(
   page = 1,
@@ -51,10 +58,45 @@ export function listPublicProducts(
   const safeSize = Math.min(48, Math.max(1, pageSize));
   const query = filters.query?.trim();
   const categorySlug = filters.categorySlug?.trim();
-  const where = {
+  const minPriceMinor = filters.minPriceMinor;
+  const maxPriceMinor = filters.maxPriceMinor;
+  const minRating = filters.minRating;
+  const condition = filters.condition?.trim().toUpperCase();
+
+  const where: Prisma.ProductWhereInput = {
     ...PUBLIC_WHERE,
-    ...(query ? { name: { contains: query, mode: "insensitive" as const } } : {}),
+    ...(query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" } },
+            { brand: { contains: query, mode: "insensitive" } },
+            { description: { contains: query, mode: "insensitive" } },
+          ],
+        }
+      : {}),
     ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+    ...(minPriceMinor != null || maxPriceMinor != null
+      ? {
+          priceMinor: {
+            ...(minPriceMinor != null ? { gte: minPriceMinor } : {}),
+            ...(maxPriceMinor != null ? { lte: maxPriceMinor } : {}),
+          },
+        }
+      : {}),
+    ...(minRating != null && minRating >= 1 && minRating <= 5
+      ? {
+          reviews: {
+            some: {
+              rating: { gte: minRating },
+              status: "PUBLISHED",
+              type: "PRODUCT",
+            },
+          },
+        }
+      : {}),
+    ...(condition && CONDITIONS.has(condition)
+      ? { condition: condition as Condition }
+      : {}),
   };
   return safeQuery(async (): Promise<Paginated<PublicProduct>> => {
     const [total, items] = await Promise.all([

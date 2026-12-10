@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
+import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { logoutAction } from "@/lib/auth/auth-actions";
 import { isAdminRole } from "@/lib/auth/permissions";
 
@@ -71,14 +72,10 @@ export function SiteHeader({
           <Logo className="h-8 w-auto" />
         </Link>
 
-        <form action="/products" method="get" className="hidden flex-1 justify-center sm:flex">
-          <input
-            name="q"
-            type="search"
-            placeholder="Search products…"
-            className="w-full max-w-md rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
-          />
-        </form>
+        <SearchAutocomplete
+          className="hidden flex-1 justify-center sm:flex"
+          inputClassName="w-full max-w-md rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
+        />
 
         <nav className="ml-auto flex shrink-0 items-center gap-1.5">
           <Link
@@ -155,14 +152,11 @@ export function SiteHeader({
       {menuOpen ? (
         <div className="border-t border-brand-100 bg-surface md:hidden">
           <div className="space-y-1 px-4 py-3">
-            <form action="/products" method="get" className="pb-2">
-              <input
-                name="q"
-                type="search"
-                placeholder="Search products…"
-                className="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
-              />
-            </form>
+            <SearchAutocomplete
+              className="pb-2"
+              inputClassName="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
+              onNavigate={() => setMenuOpen(false)}
+            />
             <Link
               href="/cart"
               onClick={() => setMenuOpen(false)}
