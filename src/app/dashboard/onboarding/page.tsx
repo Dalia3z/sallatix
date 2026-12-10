@@ -12,9 +12,12 @@ export default async function OnboardingPage() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">Set up your store</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+        Apply to open a store
+      </h1>
       <p className="mt-1 text-sm text-brand-900/70">
-        Create your merchant profile to start listing products.
+        Submit your details and national ID. Our team will review your
+        application before you can start selling.
       </p>
       <OnboardingForm />
     </div>

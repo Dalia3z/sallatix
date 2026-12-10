@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
+import { prisma } from "@/lib/db";
 import { getSellerStats, listSellerOrders } from "@/lib/commerce/order-queries";
 import { getSellerLowStock } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
@@ -14,6 +15,40 @@ export default async function DashboardPage() {
 
   const merchant = await getSellerMerchant(ctx.userId);
   if (!merchant) redirect("/dashboard/onboarding");
+
+  if (merchant.status === "PENDING_REVIEW") {
+    return (
+      <StatusCard
+        emoji="⏳"
+        title="Your application is under review"
+        description="We received your store application and are reviewing your documents. You'll be able to start selling once it is approved."
+      />
+    );
+  }
+  if (merchant.status === "REJECTED") {
+    return (
+      <StatusCard
+        emoji="❌"
+        title="Application rejected"
+        description="Unfortunately your application was not approved. Please contact support for more details."
+      />
+    );
+  }
+  if (merchant.status === "DRAFT") {
+    return (
+      <StatusCard
+        emoji="📝"
+        title="Complete your application"
+        description="Your store application is incomplete. Please finish submitting your details."
+        href="/dashboard/onboarding"
+      />
+    );
+  }
+
+  const profile = await prisma.merchant.findUnique({
+    where: { id: merchant.id },
+    select: { logoImageUrl: true },
+  });
 
   const [stats, orders, lowStock] = await Promise.all([
     getSellerStats(merchant.id),
@@ -41,6 +76,21 @@ export default async function DashboardPage() {
           + New product
         </Link>
       </div>
+
+      {profile && !profile.logoImageUrl ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-400/40 bg-accent-400/10 p-4">
+          <p className="text-sm text-brand-900/80">
+            Complete your store profile — add a logo, description and location to
+            build buyer trust.
+          </p>
+          <Link
+            href="/dashboard/store"
+            className="text-sm font-medium text-brand-600 hover:text-brand-700"
+          >
+            Complete store setup →
+          </Link>
+        </div>
+      ) : null}
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Products" value={s ? String(s.products) : "—"} />
@@ -147,6 +197,34 @@ export default async function DashboardPage() {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+function StatusCard({
+  emoji,
+  title,
+  description,
+  href,
+}: {
+  emoji: string;
+  title: string;
+  description: string;
+  href?: string;
+}) {
+  return (
+    <div className="mx-auto max-w-md rounded-2xl border border-brand-100 bg-surface p-8 text-center shadow-sm">
+      <div className="text-4xl">{emoji}</div>
+      <h1 className="mt-4 text-xl font-bold text-brand-950">{title}</h1>
+      <p className="mt-2 text-sm text-brand-900/70">{description}</p>
+      {href ? (
+        <Link
+          href={href}
+          className="mt-5 inline-block rounded-lg bg-brand-600 px-5 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          Continue
+        </Link>
+      ) : null}
     </div>
   );
 }

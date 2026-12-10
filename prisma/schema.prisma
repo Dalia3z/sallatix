@@ -214,17 +214,17 @@ enum WebhookStatus {
 // ---------------------------------------------------------------------------
 
 model User {
-  id             String    @id @default(cuid())
-  email          String    @unique
+  id              String     @id @default(cuid())
+  email           String     @unique
   emailVerifiedAt DateTime?
-  passwordHash   String?
-  phone          String?
-  name           String?
-  role           UserRole  @default(BUYER)
-  status         UserStatus @default(ACTIVE)
-  locale         String    @default("ar")
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  passwordHash    String?
+  phone           String?
+  name            String?
+  role            UserRole   @default(BUYER)
+  status          UserStatus @default(ACTIVE)
+  locale          String     @default("ar")
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   merchant           Merchant?
   addresses          Address[]
@@ -235,7 +235,7 @@ model User {
   disputes           Dispute[]
   notifications      Notification[]
   consentPreferences ConsentPreference[]
-  auditLogs          AuditLog[] @relation("AuditActor")
+  auditLogs          AuditLog[]          @relation("AuditActor")
 
   @@map("users")
 }
@@ -257,8 +257,8 @@ model Address {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  ordersShipping Order[] @relation("ShippingAddress")
-  ordersBilling  Order[] @relation("BillingAddress")
+  ordersShipping Order[]      @relation("ShippingAddress")
+  ordersBilling  Order[]      @relation("BillingAddress")
   orderGroups    OrderGroup[] @relation("OrderGroupShippingAddress")
 
   @@index([userId])
@@ -270,17 +270,22 @@ model Address {
 // ---------------------------------------------------------------------------
 
 model Merchant {
-  id           String         @id @default(cuid())
-  ownerId      String         @unique
-  owner        User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  name         String
-  slug         String         @unique
-  description  String?
-  logoImageUrl String?
-  status       MerchantStatus @default(DRAFT)
-  verifiedAt   DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id             String         @id @default(cuid())
+  ownerId        String         @unique
+  owner          User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String         @unique
+  description    String?
+  logoImageUrl   String?
+  coverImageUrl  String?
+  operatingHours String?
+  city           String?
+  region         String?
+  phone          String?
+  status         MerchantStatus @default(DRAFT)
+  verifiedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   products           Product[]
   orders             Order[]
@@ -306,15 +311,16 @@ model MerchantSettings {
 }
 
 model MerchantVerification {
-  id         String    @id @default(cuid())
-  merchantId String
-  merchant   Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
-  type       String
-  status     String
-  notes      String?
-  verifiedAt DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id          String    @id @default(cuid())
+  merchantId  String
+  merchant    Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  type        String
+  status      String
+  notes       String?
+  documentUrl String?
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([merchantId])
   @@map("merchant_verifications")
@@ -339,18 +345,18 @@ model MerchantCarrierPreference {
 // ---------------------------------------------------------------------------
 
 model Category {
-  id          String    @id @default(cuid())
+  id          String     @id @default(cuid())
   parentId    String?
-  parent      Category? @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
   children    Category[] @relation("CategoryTree")
   name        String
-  slug        String    @unique
+  slug        String     @unique
   description String?
   imageUrl    String?
-  position    Int       @default(0)
-  isActive    Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  position    Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   products Product[]
 
@@ -516,19 +522,19 @@ enum OrderGroupStatus {
 // one child Order per distinct seller (each fulfilled/shipped/settled
 // independently). Address is captured at checkout via shippingAddressId.
 model OrderGroup {
-  id                 String            @id @default(cuid())
+  id                 String           @id @default(cuid())
   buyerId            String
-  buyer              User              @relation(fields: [buyerId], references: [id], onDelete: Restrict)
-  currency           String            @default("MAD")
-  idempotencyKey     String?           @unique
+  buyer              User             @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  currency           String           @default("MAD")
+  idempotencyKey     String?          @unique
   shippingAddressId  String?
-  shippingAddress    Address?          @relation("OrderGroupShippingAddress", fields: [shippingAddressId], references: [id], onDelete: SetNull)
-  subtotalMinor      Int               @default(0)
-  deliveryTotalMinor Int               @default(0)
-  totalMinor         Int               @default(0)
-  status             OrderGroupStatus  @default(PENDING)
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  shippingAddress    Address?         @relation("OrderGroupShippingAddress", fields: [shippingAddressId], references: [id], onDelete: SetNull)
+  subtotalMinor      Int              @default(0)
+  deliveryTotalMinor Int              @default(0)
+  totalMinor         Int              @default(0)
+  status             OrderGroupStatus @default(PENDING)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   orders Order[]
 
@@ -690,20 +696,20 @@ model PaymentEvent {
 // ---------------------------------------------------------------------------
 
 model Settlement {
-  id                    String          @id @default(cuid())
-  orderId               String          @unique
-  order                 Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  expectedAmountMinor   Int
-  currency              String
-  collectedAmountMinor  Int?
-  remittedAmountMinor   Int?
-  remittanceDate        DateTime?
-  state                 SettlementState @default(EXPECTED)
-  discrepancyMinor      Int?
-  reference             String?
-  investigationStatus   String?
-  createdAt             DateTime        @default(now())
-  updatedAt             DateTime        @updatedAt
+  id                   String          @id @default(cuid())
+  orderId              String          @unique
+  order                Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  expectedAmountMinor  Int
+  currency             String
+  collectedAmountMinor Int?
+  remittedAmountMinor  Int?
+  remittanceDate       DateTime?
+  state                SettlementState @default(EXPECTED)
+  discrepancyMinor     Int?
+  reference            String?
+  investigationStatus  String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
 
   @@map("settlements")
 }
@@ -732,19 +738,19 @@ model Carrier {
 }
 
 model Shipment {
-  id                String        @id @default(cuid())
-  orderId           String        @unique
-  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  carrierId         String?
-  carrier           Carrier?      @relation(fields: [carrierId], references: [id], onDelete: SetNull)
+  id                 String        @id @default(cuid())
+  orderId            String        @unique
+  order              Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  carrierId          String?
+  carrier            Carrier?      @relation(fields: [carrierId], references: [id], onDelete: SetNull)
   externalShipmentId String?
-  trackingNumber    String?
-  state             ShipmentState @default(DRAFT)
-  labelUrl          String?
-  priceMinor        Int?
-  currency          String?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  trackingNumber     String?
+  state              ShipmentState @default(DRAFT)
+  labelUrl           String?
+  priceMinor         Int?
+  currency           String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   events         ShipmentEvent[]
   returnShipment Return?
@@ -787,16 +793,16 @@ model CarrierWebhookEvent {
 }
 
 model Return {
-  id                     String      @id @default(cuid())
-  shipmentId             String      @unique
-  shipment               Shipment    @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
-  state                  ReturnState @default(REQUESTED)
-  reason                 String?
-  carrierReportedReason  String?
-  investigationResult    String?
-  restocked              Boolean     @default(false)
-  createdAt              DateTime    @default(now())
-  updatedAt              DateTime    @updatedAt
+  id                    String      @id @default(cuid())
+  shipmentId            String      @unique
+  shipment              Shipment    @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  state                 ReturnState @default(REQUESTED)
+  reason                String?
+  carrierReportedReason String?
+  investigationResult   String?
+  restocked             Boolean     @default(false)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
 
   @@map("returns")
 }
@@ -868,16 +874,16 @@ model DisputeEvidence {
 // ---------------------------------------------------------------------------
 
 model Notification {
-  id             String             @id @default(cuid())
+  id             String              @id @default(cuid())
   userId         String
-  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   channel        NotificationChannel
   type           String
   title          String
   body           String?
-  status         NotificationStatus @default(PENDING)
-  idempotencyKey String?            @unique
-  createdAt      DateTime           @default(now())
+  status         NotificationStatus  @default(PENDING)
+  idempotencyKey String?             @unique
+  createdAt      DateTime            @default(now())
   sentAt         DateTime?
 
   attempts NotificationDeliveryAttempt[]
@@ -1051,24 +1057,19 @@ model AIAgentExecution {
 
 /// Support tickets for operational staff.
 model SupportTicket {
-  id          String               @id @default(cuid())
+  id          String                @id @default(cuid())
   requesterId String?
   subject     String
   body        String?
-  status      SupportTicketStatus  @default(OPEN)
+  status      SupportTicketStatus   @default(OPEN)
   priority    SupportTicketPriority @default(NORMAL)
   category    String?
   assigneeId  String?
   resolvedAt  DateTime?
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
 
   @@index([status])
   @@index([requesterId])
   @@map("support_tickets")
 }
-
-
-
-
-

@@ -13,6 +13,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { authenticate } from "./login";
 import { getSellerMerchant } from "./seller";
+import { getAuthContext } from "./authorize";
+import { sendVerificationEmail } from "@/lib/email/verification";
 import { isAdminRole, isSelfServiceRole } from "./permissions";
 import { hashPassword, passwordIssues } from "./password";
 import { checkRateLimit } from "./rate-limit";
@@ -21,6 +23,7 @@ import { mergeGuestCartOnLogin } from "@/lib/cart/cart-service";
 
 export interface AuthFormState {
   error?: string;
+  ok?: boolean;
 }
 
 async function getClientIp(): Promise<string> {
@@ -94,6 +97,7 @@ export async function registerAction(
 
   await createSession(created.id);
   await mergeGuestCartOnLogin(created.id);
+  void sendVerificationEmail(created.id, created.email);
   if (role === "SELLER") redirect("/dashboard/onboarding");
   if (role === "CARRIER_OPERATOR") redirect("/livreur");
   const next = String(formData.get("next") ?? "").trim();
@@ -104,4 +108,20 @@ export async function registerAction(
 export async function logoutAction(): Promise<void> {
   await destroySession();
   redirect("/");
+}
+
+export async function resendVerificationAction(
+  _prev: AuthFormState,
+): Promise<AuthFormState> {
+  void _prev;
+  const ctx = await getAuthContext();
+  if (!ctx) return { error: "You must be signed in." };
+  const user = await prisma.user.findUnique({
+    where: { id: ctx.userId },
+    select: { email: true, emailVerifiedAt: true },
+  });
+  if (!user) return { error: "Account not found." };
+  if (user.emailVerifiedAt) return { ok: true };
+  await sendVerificationEmail(ctx.userId, user.email);
+  return { ok: true };
 }

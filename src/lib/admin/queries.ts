@@ -117,6 +117,13 @@ export function listMerchants(limit = 50) {
         status: true,
         verifiedAt: true,
         createdAt: true,
+        owner: { select: { email: true, name: true } },
+        verifications: {
+          where: { type: "IDENTITY" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { documentUrl: true, notes: true, status: true },
+        },
       },
     }),
   );

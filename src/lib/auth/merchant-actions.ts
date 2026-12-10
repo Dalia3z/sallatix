@@ -1,9 +1,9 @@
 /**
- * Merchant onboarding Server Action.
+ * Merchant onboarding (KYC) + store profile Server Actions.
  *
- * Creates a Merchant owned by the authenticated user. Merchant ownership is the
- * basis for seller authorization; a user remains a buyer while owning a store.
- * The owner id is taken from the session, never from the client.
+ * Ownership always comes from the session, never from the client. A new store
+ * is created in PENDING_REVIEW with an identity verification record; it is
+ * only usable for selling once an admin approves it (status ACTIVE).
  */
 "use server";
 
@@ -18,8 +18,10 @@ import { getSellerMerchant } from "./seller";
 export interface MerchantFormState {
   error?: string;
   errors?: Record<string, string>;
+  ok?: boolean;
 }
 
+/** KYC application — creates the merchant in PENDING_REVIEW. */
 export async function createMerchantAction(
   _prev: MerchantFormState,
   formData: FormData,
@@ -31,18 +33,22 @@ export async function createMerchantAction(
     return { error: "You already have a store." };
   }
 
-  const name = String(formData.get("name") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
+  const storeName = String(formData.get("storeName") ?? "").trim();
+  const fullName = String(formData.get("fullName") ?? "").trim();
+  const cinNumber = String(formData.get("cinNumber") ?? "").trim();
+  const cinImageUrl = String(formData.get("cinImageUrl") ?? "").trim();
 
   const errors: Record<string, string> = {};
-  if (!name) errors.name = "Store name is required.";
-  else if (name.length < 2) errors.name = "Store name must be at least 2 characters.";
-  else if (name.length > 120) errors.name = "Store name must be at most 120 characters.";
-  if (description.length > 2000) errors.description = "Description must be at most 2000 characters.";
+  if (!storeName) errors.storeName = "Store name is required.";
+  else if (storeName.length < 2) errors.storeName = "Store name must be at least 2 characters.";
+  else if (storeName.length > 120) errors.storeName = "Store name must be at most 120 characters.";
+  if (!fullName) errors.fullName = "Full legal name is required.";
+  if (!cinNumber) errors.cinNumber = "CIN number is required.";
+  if (!cinImageUrl) errors.cinImageUrl = "Please upload a photo of your national ID (CIN).";
 
   if (Object.keys(errors).length > 0) return { errors };
 
-  const base = slugify(name) || FALLBACK_SLUG_BASE;
+  const base = slugify(storeName) || FALLBACK_SLUG_BASE;
   let slug = base;
   let attempts = 0;
   while (await prisma.merchant.findUnique({ where: { slug } })) {
@@ -55,26 +61,95 @@ export async function createMerchantAction(
     const merchant = await prisma.merchant.create({
       data: {
         ownerId: ctx.userId,
-        name,
+        name: storeName,
         slug,
-        description: description || null,
-        // Self-service activation for the MVP slice. Formal identity/business
-        // verification is a separate, deferred workflow.
-        status: "ACTIVE",
+        status: "PENDING_REVIEW",
+      },
+    });
+
+    await prisma.merchantVerification.create({
+      data: {
+        merchantId: merchant.id,
+        type: "IDENTITY",
+        status: "PENDING",
+        notes: JSON.stringify({ fullName, cinNumber }),
+        documentUrl: cinImageUrl,
       },
     });
 
     await writeAuditLog({
       actorId: ctx.userId,
-      action: "MERCHANT_CREATED",
+      action: "MERCHANT_KYC_SUBMITTED",
       entityType: "Merchant",
       entityId: merchant.id,
       metadata: { slug },
     });
   } catch {
-    return { error: "Could not create the store. Please try again." };
+    return { error: "Could not submit your application. Please try again." };
   }
 
   revalidatePath("/dashboard");
-  redirect("/dashboard/products/new");
+  redirect("/dashboard");
 }
+
+/** Store profile completion (only for APPROVED merchants). */
+export async function updateMerchantProfileAction(
+  _prev: MerchantFormState,
+  formData: FormData,
+): Promise<MerchantFormState> {
+  const ctx = await getAuthContext();
+  if (!ctx) return { error: "You must be signed in." };
+
+  const merchant = await getSellerMerchant(ctx.userId);
+  if (!merchant) return { error: "No store found." };
+  if (merchant.status !== "ACTIVE") {
+    return { error: "Your store must be approved before editing." };
+  }
+
+  const name = String(formData.get("name") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const logoImageUrl = String(formData.get("logoImageUrl") ?? "").trim();
+  const coverImageUrl = String(formData.get("coverImageUrl") ?? "").trim();
+  const operatingHours = String(formData.get("operatingHours") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim();
+  const region = String(formData.get("region") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+
+  const errors: Record<string, string> = {};
+  if (!name) errors.name = "Store name is required.";
+  else if (name.length < 2) errors.name = "Store name must be at least 2 characters.";
+  else if (name.length > 120) errors.name = "Store name must be at most 120 characters.";
+  if (description.length > 2000) errors.description = "Description must be at most 2000 characters.";
+
+  if (Object.keys(errors).length > 0) return { errors };
+
+  try {
+    await prisma.merchant.update({
+      where: { id: merchant.id },
+      data: {
+        name,
+        description: description || null,
+        logoImageUrl: logoImageUrl || null,
+        coverImageUrl: coverImageUrl || null,
+        operatingHours: operatingHours || null,
+        city: city || null,
+        region: region || null,
+        phone: phone || null,
+      },
+    });
+
+    await writeAuditLog({
+      actorId: ctx.userId,
+      action: "MERCHANT_PROFILE_UPDATED",
+      entityType: "Merchant",
+      entityId: merchant.id,
+      metadata: { name },
+    });
+  } catch {
+    return { error: "Could not save the profile. Please try again." };
+  }
+
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+

@@ -5,11 +5,12 @@ import { getSellerMerchant } from "@/lib/auth/seller";
 import { isR2Configured, putObjectToR2 } from "@/lib/storage/r2";
 
 /**
- * Image upload endpoint for sellers (and admins).
+ * Image upload endpoint for authenticated users.
  *
- * Accepts a single multipart file under the "file" field, validates it
- * server-side (type + size), uploads it to Cloudflare R2 and returns the
- * public URL plus the object key.
+ * Accepts a single multipart file under the "file" field plus an optional
+ * "purpose" ("product" | "kyc" | "avatar"), validates it server-side
+ * (type + size), uploads it to Cloudflare R2 and returns the public URL plus
+ * the object key. Product uploads additionally require an active merchant.
  */
 
 const ALLOWED_TYPES = new Set([
@@ -28,6 +29,8 @@ const EXT_BY_TYPE: Record<string, string> = {
   "image/avif": "avif",
 };
 
+const PURPOSES = new Set(["product", "kyc", "avatar"]);
+
 function maxBytes(): number {
   const raw = Number(process.env.UPLOAD_MAX_BYTES ?? 10 * 1024 * 1024);
   return Number.isFinite(raw) && raw > 0 ? raw : 10 * 1024 * 1024;
@@ -39,11 +42,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  const merchant = await getSellerMerchant(ctx.userId);
-  if (!merchant) {
-    return NextResponse.json({ error: "Seller account required." }, { status: 403 });
-  }
-
   if (!isR2Configured()) {
     return NextResponse.json({ error: "Storage is not configured." }, { status: 503 });
   }
@@ -53,6 +51,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     formData = await request.formData();
   } catch {
     return NextResponse.json({ error: "Invalid upload." }, { status: 400 });
+  }
+
+  const purpose = String(formData.get("purpose") ?? "product").trim();
+  if (!PURPOSES.has(purpose)) {
+    return NextResponse.json({ error: "Invalid purpose." }, { status: 400 });
   }
 
   const file = formData.get("file");
@@ -70,7 +73,19 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const ext = EXT_BY_TYPE[file.type] ?? "bin";
-  const key = `products/${merchant.id}/${randomUUID()}.${ext}`;
+  let key: string;
+  if (purpose === "product") {
+    const merchant = await getSellerMerchant(ctx.userId);
+    if (!merchant) {
+      return NextResponse.json(
+        { error: "Seller account required." },
+        { status: 403 },
+      );
+    }
+    key = `products/${merchant.id}/${randomUUID()}.${ext}`;
+  } else {
+    key = `${purpose}/${ctx.userId}/${randomUUID()}.${ext}`;
+  }
   const body = new Uint8Array(await file.arrayBuffer());
 
   try {

@@ -31,6 +31,7 @@ const merchantColumns: TableColumn[] = [
   { key: "name", header: "Name" },
   { key: "slug", header: "Slug" },
   { key: "status", header: "Status" },
+  { key: "kyc", header: "KYC" },
   { key: "created", header: "Created" },
 ];
 
@@ -99,6 +100,43 @@ export default async function AdminUsersPage() {
                 name: m.name,
                 slug: m.slug,
                 status: <StatusBadge label={m.status} tone={autoTone(m.status)} />,
+                kyc: (() => {
+                  const v = m.verifications[0];
+                  if (!v || !v.documentUrl) return "—";
+                  let cinNumber = "";
+                  let fullName = "";
+                  try {
+                    const parsed = JSON.parse(v.notes ?? "{}") as {
+                      cinNumber?: string;
+                      fullName?: string;
+                    };
+                    cinNumber = parsed.cinNumber ?? "";
+                    fullName = parsed.fullName ?? "";
+                  } catch {
+                    // ignore malformed notes
+                  }
+                  return (
+                    <div className="space-y-0.5">
+                      {fullName ? (
+                        <p className="text-xs text-brand-900">{fullName}</p>
+                      ) : null}
+                      <p className="text-xs text-brand-900/60">
+                        {m.owner?.email ?? "—"}
+                      </p>
+                      {cinNumber ? (
+                        <p className="text-xs text-brand-900/60">CIN {cinNumber}</p>
+                      ) : null}
+                      <a
+                        href={v.documentUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs font-medium text-brand-600 hover:underline"
+                      >
+                        View CIN ↗
+                      </a>
+                    </div>
+                  );
+                })(),
                 created: formatDateTime(m.createdAt),
                 ...(canManage
                   ? {
