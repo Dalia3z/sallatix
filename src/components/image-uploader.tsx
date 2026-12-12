@@ -13,7 +13,7 @@ interface UploadedImage {
  * resulting URLs as hidden form fields so the parent server action can persist
  * them alongside the product.
  */
-export function ImageUploader() {
+export function ImageUploader({ max = 10 }: { max?: number }) {
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +26,10 @@ export function ImageUploader() {
 
     const next: UploadedImage[] = [];
     for (const file of Array.from(files)) {
+      if (images.length + next.length >= max) {
+        setError(`You can upload up to ${max} images.`);
+        break;
+      }
       try {
         const fd = new FormData();
         fd.append("file", file);
@@ -76,7 +80,7 @@ export function ImageUploader() {
           {busy ? "Uploading…" : "Upload images"}
         </label>
         <span className="text-xs text-brand-900/60">
-          From your phone or computer (JPG, PNG, WebP…)
+          Up to {max} images. The first one is the cover.
         </span>
       </div>
 

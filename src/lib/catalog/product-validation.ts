@@ -22,6 +22,10 @@ export interface ProductInput {
   sku?: string;
   stock?: string;
   weightGrams?: string;
+  deliveryFee?: string;
+  lengthCm?: string;
+  widthCm?: string;
+  heightCm?: string;
   publish: boolean;
 }
 
@@ -37,6 +41,10 @@ export interface ValidatedProduct {
   sku: string | null;
   stock: number;
   weightGrams: number | null;
+  deliveryFeeMinor: number | null;
+  lengthCm: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
   status: "DRAFT" | "PUBLISHED";
 }
 
@@ -116,6 +124,31 @@ export function validateProductInput(input: ProductInput): ValidationResult {
     else weightGrams = w;
   }
 
+  let deliveryFeeMinor: number | null = null;
+  const deliveryFeeRaw = input.deliveryFee?.trim() ?? "";
+  if (deliveryFeeRaw) {
+    try {
+      deliveryFeeMinor = parseDecimalToMinorUnits(deliveryFeeRaw, currency);
+      if (deliveryFeeMinor < 0) errors.deliveryFee = "Delivery fee cannot be negative.";
+    } catch (e) {
+      errors.deliveryFee = e instanceof Error ? e.message : "Invalid delivery fee.";
+    }
+  }
+
+  const dimensions: { lengthCm: number | null; widthCm: number | null; heightCm: number | null } = {
+    lengthCm: null,
+    widthCm: null,
+    heightCm: null,
+  };
+  for (const key of ["lengthCm", "widthCm", "heightCm"] as const) {
+    const raw = input[key]?.trim() ?? "";
+    if (raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || n > 100000) errors[key] = "Invalid dimension.";
+      else dimensions[key] = Math.round(n);
+    }
+  }
+
   const categoryId = input.categoryId?.trim() || null;
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
@@ -134,6 +167,8 @@ export function validateProductInput(input: ProductInput): ValidationResult {
       sku,
       stock,
       weightGrams,
+      deliveryFeeMinor,
+      ...dimensions,
       status: input.publish ? "PUBLISHED" : "DRAFT",
     },
   };

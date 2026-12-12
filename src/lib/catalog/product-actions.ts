@@ -14,11 +14,74 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { FALLBACK_SLUG_BASE, randomSlugSuffix, slugify } from "@/lib/slug";
+import { parseDecimalToMinorUnits } from "@/lib/domain/money";
 import { validateProductInput } from "./product-validation";
 
 export interface ProductFormState {
   error?: string;
   errors?: Record<string, string>;
+}
+
+interface VariantInput {
+  name: string;
+  priceMinor: number | null;
+  attributes: Record<string, string>;
+}
+
+/** Build variants from parallel FormData arrays (variantColor[], etc.). */
+function parseVariantInputs(
+  formData: FormData,
+  currency: string,
+): VariantInput[] {
+  const get = (name: string) => formData.getAll(name).map((v) => String(v).trim());
+  const colors = get("variantColor");
+  const sizes = get("variantSize");
+  const thicknesses = get("variantThickness");
+  const lengths = get("variantLength");
+  const prices = get("variantPrice");
+
+  const count = Math.max(
+    colors.length,
+    sizes.length,
+    thicknesses.length,
+    lengths.length,
+    prices.length,
+  );
+
+  const variants: VariantInput[] = [];
+  for (let i = 0; i < count; i++) {
+    const color = colors[i] ?? "";
+    const size = sizes[i] ?? "";
+    const thickness = thicknesses[i] ?? "";
+    const length = lengths[i] ?? "";
+    const priceRaw = prices[i] ?? "";
+
+    const attributes: Record<string, string> = {};
+    if (color) attributes.color = color;
+    if (size) attributes.size = size;
+    if (thickness) attributes.thickness = thickness;
+    if (length) attributes.length = length;
+
+    if (Object.keys(attributes).length === 0 && !priceRaw) continue;
+
+    const name =
+      [color, size, thickness, length].filter(Boolean).join(" / ") ||
+      `Option ${variants.length + 1}`;
+
+    let priceMinor: number | null = null;
+    if (priceRaw) {
+      try {
+        priceMinor = parseDecimalToMinorUnits(priceRaw, currency);
+        if (priceMinor <= 0) priceMinor = null;
+      } catch {
+        priceMinor = null;
+      }
+    }
+
+    variants.push({ name, priceMinor, attributes });
+  }
+
+  return variants;
 }
 
 export async function createProductAction(
@@ -47,6 +110,10 @@ export async function createProductAction(
     sku: String(formData.get("sku") ?? ""),
     stock: String(formData.get("stock") ?? ""),
     weightGrams: String(formData.get("weightGrams") ?? ""),
+    deliveryFee: String(formData.get("deliveryFee") ?? ""),
+    lengthCm: String(formData.get("lengthCm") ?? ""),
+    widthCm: String(formData.get("widthCm") ?? ""),
+    heightCm: String(formData.get("heightCm") ?? ""),
     publish: formData.get("publish") === "true",
   });
 
@@ -69,7 +136,14 @@ export async function createProductAction(
   const uploadedUrls = formData
     .getAll("imageUrls")
     .map((v) => String(v).trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 10);
+
+  if (uploadedUrls.length === 0 && !imageUrl) {
+    return { errors: { images: "At least one product image is required." } };
+  }
+
+  const variants = parseVariantInputs(formData, d.currency);
 
   try {
     const product = await prisma.$transaction(async (tx) => {
@@ -82,11 +156,15 @@ export async function createProductAction(
           brand: d.brand,
           priceMinor: d.priceMinor,
           salePriceMinor: d.salePriceMinor,
+          deliveryFeeMinor: d.deliveryFeeMinor,
           currency: d.currency,
           categoryId: d.categoryId,
           condition: d.condition,
           sku: d.sku,
           weightGrams: d.weightGrams,
+          lengthCm: d.lengthCm,
+          widthCm: d.widthCm,
+          heightCm: d.heightCm,
           status: d.status,
           // New content always starts in the moderation queue, even if published.
           moderationStatus: "PENDING",
@@ -103,10 +181,7 @@ export async function createProductAction(
         },
       });
 
-      const imageUrls =
-        uploadedUrls.length > 0
-          ? uploadedUrls
-          : [imageUrl || `https://picsum.photos/seed/${slug}/800/800`];
+      const imageUrls = uploadedUrls.length > 0 ? uploadedUrls : [imageUrl];
 
       for (const [i, url] of imageUrls.entries()) {
         await tx.productImage.create({
@@ -116,6 +191,19 @@ export async function createProductAction(
             altText: d.name,
             position: i,
             isPrimary: i === 0,
+          },
+        });
+      }
+
+      for (const [i, v] of variants.entries()) {
+        await tx.productVariant.create({
+          data: {
+            productId: p.id,
+            name: v.name,
+            priceMinor: v.priceMinor ?? d.priceMinor,
+            currency: d.currency,
+            attributes: v.attributes,
+            position: i,
           },
         });
       }

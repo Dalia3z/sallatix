@@ -378,6 +378,7 @@ model Product {
   priceMinor       Int
   currency         String           @default("MAD")
   salePriceMinor   Int?
+  deliveryFeeMinor Int?
   condition        Condition        @default(NEW)
   status           ProductStatus    @default(DRAFT)
   moderationStatus ModerationStatus @default(PENDING)

@@ -28,6 +28,7 @@ export interface PublicProduct {
   slug: string;
   priceMinor: number;
   salePriceMinor: number | null;
+  deliveryFeeMinor: number | null;
   currency: string;
   brand: string | null;
   condition: string;
@@ -112,6 +113,7 @@ export function listPublicProducts(
           slug: true,
           priceMinor: true,
           salePriceMinor: true,
+          deliveryFeeMinor: true,
           condition: true,
           currency: true,
           brand: true,
@@ -152,18 +154,28 @@ export function getPublicProductBySlug(slug: string) {
         brand: true,
         priceMinor: true,
         salePriceMinor: true,
+        deliveryFeeMinor: true,
         currency: true,
         condition: true,
+        weightGrams: true,
+        lengthCm: true,
+        widthCm: true,
+        heightCm: true,
         category: { select: { name: true, slug: true } },
         merchant: { select: { id: true, name: true, slug: true } },
         variants: {
-          select: { id: true, name: true, priceMinor: true, currency: true },
+          select: {
+            id: true,
+            name: true,
+            priceMinor: true,
+            currency: true,
+            attributes: true,
+          },
           orderBy: { position: "asc" },
         },
         images: {
           select: { objectKey: true, altText: true },
           orderBy: { position: "asc" },
-          take: 1,
         },
         reviews: {
           where: { status: "PUBLISHED", type: "PRODUCT" },
@@ -255,6 +267,7 @@ export function listRelatedProducts(
         slug: true,
         priceMinor: true,
         salePriceMinor: true,
+        deliveryFeeMinor: true,
         currency: true,
         brand: true,
         condition: true,

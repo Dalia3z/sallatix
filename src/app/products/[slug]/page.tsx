@@ -1,10 +1,10 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
 import { ProductCard } from "@/components/product-card";
+import { ProductGallery } from "@/components/product-gallery";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
 import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
@@ -61,20 +61,9 @@ export default async function ProductDetailPage({
       </nav>
 
       <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-        {product.images[0]?.objectKey ? (
-          <div className="relative mb-6 aspect-square w-full overflow-hidden rounded-lg bg-brand-50">
-            <Image
-              src={product.images[0].objectKey}
-              alt={product.images[0].altText ?? product.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 600px"
-              priority
-              className="object-cover"
-            />
-          </div>
-        ) : null}
+        <ProductGallery images={product.images} name={product.name} />
 
-        <h1 className="text-2xl font-bold tracking-tight text-brand-950">{product.name}</h1>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight text-brand-950">{product.name}</h1>
         <p className="mt-1 text-sm text-brand-900/60">
           {product.brand ? `Brand: ${product.brand}` : "No brand specified"}
         </p>
@@ -125,6 +114,33 @@ export default async function ProductDetailPage({
             <dt className="w-32 text-brand-900/60">Category</dt>
             <dd className="text-brand-950">{product.category?.name ?? "—"}</dd>
           </div>
+          <div className="flex gap-2">
+            <dt className="w-32 text-brand-900/60">Delivery</dt>
+            <dd className="text-brand-950">
+              {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0
+                ? "Free"
+                : formatMinorUnits(product.deliveryFeeMinor, product.currency)}
+            </dd>
+          </div>
+          {product.weightGrams != null ? (
+            <div className="flex gap-2">
+              <dt className="w-32 text-brand-900/60">Weight</dt>
+              <dd className="text-brand-950">{product.weightGrams} g</dd>
+            </div>
+          ) : null}
+          {product.lengthCm != null ||
+          product.widthCm != null ||
+          product.heightCm != null ? (
+            <div className="flex gap-2">
+              <dt className="w-32 text-brand-900/60">Dimensions</dt>
+              <dd className="text-brand-950">
+                {[product.lengthCm, product.widthCm, product.heightCm]
+                  .filter((v) => v != null)
+                  .join(" × ")}{" "}
+                cm
+              </dd>
+            </div>
+          ) : null}
           <div className="flex gap-2">
             <dt className="w-32 text-brand-900/60">Seller</dt>
             <dd className="text-brand-950">{product.merchant.name}</dd>
