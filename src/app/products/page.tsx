@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/product-card";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 import { ProductFilters, type FilterParams } from "./_components/filters";
 import { FiltersDrawer } from "./_components/filters-drawer";
+import { SortControl } from "./_components/sort-control";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -26,6 +27,7 @@ export default async function CatalogPage({
   const maxPrice = get("maxPrice").trim();
   const rating = get("rating").trim();
   const condition = get("condition").trim();
+  const sort = get("sort").trim() || "newest";
 
   // Convert dirhams (MAD, 2 decimals) to integer minor units.
   const toMinor = (s: string): number | undefined => {
@@ -43,6 +45,7 @@ export default async function CatalogPage({
       maxPriceMinor: toMinor(maxPrice),
       minRating: rating ? Number(rating) : undefined,
       condition: condition || undefined,
+      sort: sort || undefined,
     }),
     listActiveCategories(),
   ]);
@@ -68,6 +71,7 @@ export default async function CatalogPage({
     if (maxPrice) params.set("maxPrice", maxPrice);
     if (rating) params.set("rating", rating);
     if (condition) params.set("condition", condition);
+    if (sort !== "newest") params.set("sort", sort);
     params.set("page", String(p));
     return `/products?${params.toString()}`;
   };
@@ -84,10 +88,13 @@ export default async function CatalogPage({
             {activeFilterCount > 0 ? " · filtered" : ""}
           </p>
         </div>
-        <div className="lg:hidden">
-          <FiltersDrawer activeCount={activeFilterCount}>
-            <ProductFilters params={filterParams} categories={catData} />
-          </FiltersDrawer>
+        <div className="flex items-center gap-2">
+          <SortControl current={sort} />
+          <div className="lg:hidden">
+            <FiltersDrawer activeCount={activeFilterCount}>
+              <ProductFilters params={filterParams} categories={catData} />
+            </FiltersDrawer>
+          </div>
         </div>
       </header>
 

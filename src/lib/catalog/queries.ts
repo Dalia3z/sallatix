@@ -46,6 +46,7 @@ export interface PublicProductFilters {
   maxPriceMinor?: number;
   minRating?: number;
   condition?: string;
+  sort?: string;
 }
 
 const CONDITIONS = new Set(["NEW", "USED", "REFURBISHED"]);
@@ -63,6 +64,13 @@ export function listPublicProducts(
   const maxPriceMinor = filters.maxPriceMinor;
   const minRating = filters.minRating;
   const condition = filters.condition?.trim().toUpperCase();
+  const sort = filters.sort ?? "newest";
+  const orderBy: Prisma.ProductOrderByWithRelationInput =
+    sort === "price-asc"
+      ? { priceMinor: "asc" }
+      : sort === "price-desc"
+        ? { priceMinor: "desc" }
+        : { createdAt: "desc" };
 
   const where: Prisma.ProductWhereInput = {
     ...PUBLIC_WHERE,
@@ -104,7 +112,7 @@ export function listPublicProducts(
       prisma.product.count({ where }),
       prisma.product.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy,
         skip: (safePage - 1) * safeSize,
         take: safeSize,
         select: {

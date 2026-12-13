@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <h1 className="text-3xl font-bold tracking-tight text-brand-950">Privacy Policy</h1>
       <p className="mt-2 text-sm text-brand-900/60">Last updated: 2026</p>
 
-      <div className="mt-8 space-y-6 text-sm leading-relaxed text-brand-900/80">
+      <div className="mt-8 space-y-6 rounded-2xl border border-brand-100 bg-surface p-8 text-sm leading-relaxed text-brand-900/80 shadow-card">
         <section>
           <h2 className="text-lg font-semibold text-brand-950">1. Data we collect</h2>
           <p className="mt-2">

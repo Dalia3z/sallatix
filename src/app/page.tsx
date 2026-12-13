@@ -21,24 +21,44 @@ export default async function Home() {
       {/* Hero slider */}
       <HeroSlider />
 
+      {/* Trust strip */}
+      <section className="border-b border-brand-100 bg-surface">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:grid-cols-4">
+          <Feature emoji="🚚" title="Fast delivery" desc="Across all of Morocco" />
+          <Feature emoji="🔒" title="Secure payment" desc="Cash on delivery" />
+          <Feature emoji="↩️" title="Easy returns" desc="Buyer protection" />
+          <Feature emoji="💬" title="Support 24/7" desc="We're here to help" />
+        </div>
+      </section>
+
       {/* Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-6">
-        <div className="flex flex-wrap gap-2">
+      <section className="mx-auto max-w-7xl px-4 py-10">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-brand-950">
+              Shop by category
+            </h2>
+            <p className="mt-1 text-sm text-brand-900/60">
+              Explore our curated collection across top categories.
+            </p>
+          </div>
           <Link
             href="/products"
-            className="rounded-full border border-brand-200 bg-surface px-4 py-2 text-sm font-medium text-brand-900 hover:border-brand-400"
+            className="shrink-0 text-sm font-medium text-brand-600 hover:text-brand-700"
           >
-            All
+            View all →
           </Link>
+        </div>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          <CategoryCard href="/products" emoji="✨" name="All products" />
           {categories.ok
             ? categories.data.map((c) => (
-                <Link
+                <CategoryCard
                   key={c.id}
                   href={`/products?category=${c.slug}`}
-                  className="rounded-full border border-brand-200 bg-surface px-4 py-2 text-sm font-medium text-brand-900 hover:border-brand-400"
-                >
-                  {c.name}
-                </Link>
+                  emoji={CATEGORY_EMOJI[c.slug] ?? "🛍️"}
+                  name={c.name}
+                />
               ))
             : null}
         </div>
@@ -147,7 +167,7 @@ function RoleCard({
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-brand-100 bg-surface p-6 shadow-sm transition-colors hover:border-brand-400"
+      className="group rounded-2xl border border-brand-100 bg-surface p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift"
     >
       <div className="text-3xl">{emoji}</div>
       <h3 className="mt-3 text-lg font-semibold text-brand-950 group-hover:text-brand-700">
@@ -156,6 +176,65 @@ function RoleCard({
       <p className="mt-1 text-sm text-brand-900/70">{description}</p>
       <span className="mt-4 inline-block text-sm font-medium text-brand-600">
         Create account →
+      </span>
+    </Link>
+  );
+}
+
+const CATEGORY_EMOJI: Record<string, string> = {
+  electronics: "📱",
+  "test-electronics": "📱",
+  home: "🏠",
+  "test-home-kitchen": "🏠",
+  fashion: "👕",
+  "test-fashion": "👕",
+  beauty: "💄",
+  "test-beauty": "💄",
+  sports: "⚽",
+  "test-sports": "⚽",
+};
+
+function Feature({
+  emoji,
+  title,
+  desc,
+}: {
+  emoji: string;
+  title: string;
+  desc: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xl">
+        {emoji}
+      </div>
+      <div>
+        <p className="text-sm font-semibold text-brand-950">{title}</p>
+        <p className="text-xs text-brand-900/60">{desc}</p>
+      </div>
+    </div>
+  );
+}
+
+function CategoryCard({
+  emoji,
+  name,
+  href,
+}: {
+  emoji: string;
+  name: string;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex flex-col items-center gap-2 rounded-2xl border border-brand-100 bg-surface p-4 text-center shadow-card transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-2xl transition-transform group-hover:scale-110">
+        {emoji}
+      </span>
+      <span className="line-clamp-1 text-xs font-medium text-brand-900">
+        {name}
       </span>
     </Link>
   );

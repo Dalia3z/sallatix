@@ -19,13 +19,17 @@ export default async function RegisterPage({
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : undefined;
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-16">
-      <Logo className="mx-auto mb-6 h-10 w-auto" />
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">Create account</h1>
-      <p className="mt-1 text-sm text-brand-900/70">
-        Join Sallatix as a buyer, seller, or delivery partner.
-      </p>
-      <RegisterForm initialRole={initialRole} next={safeNext} />
+    <main className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center px-4 py-16">
+      <div className="rounded-2xl border border-brand-100 bg-surface p-8 shadow-card">
+        <Logo className="mx-auto mb-6 h-10 w-auto" />
+        <h1 className="text-center text-2xl font-bold tracking-tight text-brand-950">
+          Create your account
+        </h1>
+        <p className="mt-1 text-center text-sm text-brand-900/70">
+          Join Sallatix as a buyer, seller, or delivery partner.
+        </p>
+        <RegisterForm initialRole={initialRole} next={safeNext} />
+      </div>
       <p className="mt-6 text-center text-sm text-brand-900/70">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">

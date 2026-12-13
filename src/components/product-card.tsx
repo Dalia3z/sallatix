@@ -38,7 +38,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-brand-100 bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-brand-100 bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-pop"
     >
       {/* Visual (product image, or gradient fallback) */}
       <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-brand-50 via-surface to-brand-100">

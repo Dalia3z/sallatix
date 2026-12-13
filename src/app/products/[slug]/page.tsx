@@ -51,7 +51,7 @@ export default async function ProductDetailPage({
   const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto max-w-7xl px-4 py-10">
       <nav className="text-sm text-brand-900/60">
         <Link href="/products" className="hover:text-brand-900">
           Products
@@ -60,93 +60,129 @@ export default async function ProductDetailPage({
         <span className="text-brand-900">{product.name}</span>
       </nav>
 
-      <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-        <ProductGallery images={product.images} name={product.name} />
-
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-brand-950">{product.name}</h1>
-        <p className="mt-1 text-sm text-brand-900/60">
-          {product.brand ? `Brand: ${product.brand}` : "No brand specified"}
-        </p>
-
-        <p className="mt-4 text-3xl font-semibold text-brand-700">
-          {formatMinorUnits(
-            product.salePriceMinor && product.salePriceMinor < product.priceMinor
-              ? product.salePriceMinor
-              : product.priceMinor,
-            product.currency,
-          )}
-          {product.salePriceMinor && product.salePriceMinor < product.priceMinor ? (
-            <span className="ml-2 text-base font-normal text-brand-900/50 line-through">
-              {formatMinorUnits(product.priceMinor, product.currency)}
-            </span>
-          ) : null}
-        </p>
-
-        <div className="mt-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={`/checkout/${product.slug}`}
-              className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
-            >
-              Buy now
-            </Link>
+      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
+        {/* Gallery */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="overflow-hidden rounded-2xl border border-brand-100 bg-surface p-3 shadow-card">
+            <ProductGallery images={product.images} name={product.name} />
           </div>
-          <AddToCartForm productId={product.id} variants={product.variants} />
-          <p className="text-xs text-brand-900/60">
-            Cash on delivery. Availability is checked when you place the order.
-          </p>
         </div>
 
-        {product.description ? (
-          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-brand-900/90">
-            {product.description}
-          </p>
-        ) : (
-          <p className="mt-4 text-sm text-brand-900/50">No description provided.</p>
-        )}
+        {/* Info */}
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
+              {product.condition}
+            </span>
+            {product.brand ? (
+              <span className="text-sm text-brand-900/60">Brand: {product.brand}</span>
+            ) : null}
+          </div>
 
-        <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
-          <div className="flex gap-2">
-            <dt className="w-32 text-brand-900/60">Condition</dt>
-            <dd className="text-brand-950">{product.condition}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="w-32 text-brand-900/60">Category</dt>
-            <dd className="text-brand-950">{product.category?.name ?? "—"}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="w-32 text-brand-900/60">Delivery</dt>
-            <dd className="text-brand-950">
-              {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0
-                ? "Free"
-                : formatMinorUnits(product.deliveryFeeMinor, product.currency)}
-            </dd>
-          </div>
-          {product.weightGrams != null ? (
-            <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/60">Weight</dt>
-              <dd className="text-brand-950">{product.weightGrams} g</dd>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-950 sm:text-3xl">
+            {product.name}
+          </h1>
+
+          <p className="mt-2 text-sm text-brand-900/60">
+            Sold by{" "}
+            <span className="font-medium text-brand-900">{product.merchant.name}</span>
+          </p>
+
+          {product.reviews.length > 0 ? (
+            <div className="mt-3 flex items-center gap-2 text-sm text-brand-900/70">
+              <StarRating
+                value={
+                  product.reviews.reduce((s, r) => s + r.rating, 0) /
+                  product.reviews.length
+                }
+              />
+              <span>
+                {(
+                  product.reviews.reduce((s, r) => s + r.rating, 0) /
+                  product.reviews.length
+                ).toFixed(1)}{" "}
+                · {product.reviews.length} review
+                {product.reviews.length === 1 ? "" : "s"}
+              </span>
             </div>
           ) : null}
-          {product.lengthCm != null ||
-          product.widthCm != null ||
-          product.heightCm != null ? (
+
+          <p className="mt-4 text-3xl font-bold tracking-tight text-brand-700">
+            {formatMinorUnits(
+              product.salePriceMinor && product.salePriceMinor < product.priceMinor
+                ? product.salePriceMinor
+                : product.priceMinor,
+              product.currency,
+            )}
+            {product.salePriceMinor && product.salePriceMinor < product.priceMinor ? (
+              <span className="ml-2 text-base font-normal text-brand-900/50 line-through">
+                {formatMinorUnits(product.priceMinor, product.currency)}
+              </span>
+            ) : null}
+          </p>
+
+          <div className="mt-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href={`/checkout/${product.slug}`}
+                className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+              >
+                Buy now
+              </Link>
+            </div>
+            <AddToCartForm productId={product.id} variants={product.variants} />
+            <p className="text-xs text-brand-900/60">
+              Cash on delivery. Availability is checked when you place the order.
+            </p>
+          </div>
+
+          <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/60">Dimensions</dt>
+              <dt className="w-32 text-brand-900/60">Category</dt>
+              <dd className="text-brand-950">{product.category?.name ?? "—"}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-32 text-brand-900/60">Delivery</dt>
               <dd className="text-brand-950">
-                {[product.lengthCm, product.widthCm, product.heightCm]
-                  .filter((v) => v != null)
-                  .join(" × ")}{" "}
-                cm
+                {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0
+                  ? "Free"
+                  : formatMinorUnits(product.deliveryFeeMinor, product.currency)}
               </dd>
             </div>
-          ) : null}
-          <div className="flex gap-2">
-            <dt className="w-32 text-brand-900/60">Seller</dt>
-            <dd className="text-brand-950">{product.merchant.name}</dd>
-          </div>
-        </dl>
+            {product.weightGrams != null ? (
+              <div className="flex gap-2">
+                <dt className="w-32 text-brand-900/60">Weight</dt>
+                <dd className="text-brand-950">{product.weightGrams} g</dd>
+              </div>
+            ) : null}
+            {product.lengthCm != null ||
+            product.widthCm != null ||
+            product.heightCm != null ? (
+              <div className="flex gap-2">
+                <dt className="w-32 text-brand-900/60">Dimensions</dt>
+                <dd className="text-brand-950">
+                  {[product.lengthCm, product.widthCm, product.heightCm]
+                    .filter((v) => v != null)
+                    .join(" × ")}{" "}
+                  cm
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
       </div>
+
+      {/* Description */}
+      {product.description ? (
+        <section className="mt-10 max-w-3xl">
+          <h2 className="text-lg font-bold tracking-tight text-brand-950">
+            Description
+          </h2>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-brand-900/80">
+            {product.description}
+          </p>
+        </section>
+      ) : null}
 
       {/* Reviews */}
       <section className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
