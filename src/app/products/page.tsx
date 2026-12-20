@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ProductCard } from "@/components/product-card";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 import { ProductFilters, type FilterParams } from "./_components/filters";
 import { FiltersDrawer } from "./_components/filters-drawer";
+import { InfiniteProducts } from "./_components/infinite-products";
 import { SortControl } from "./_components/sort-control";
 
 export const metadata: Metadata = { title: "Products" };
@@ -63,18 +63,15 @@ export default async function CatalogPage({
   ).length;
   const catData = categories.ok ? categories.data : [];
 
-  const pageHref = (p: number) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (category) params.set("category", category);
-    if (minPrice) params.set("minPrice", minPrice);
-    if (maxPrice) params.set("maxPrice", maxPrice);
-    if (rating) params.set("rating", rating);
-    if (condition) params.set("condition", condition);
-    if (sort !== "newest") params.set("sort", sort);
-    params.set("page", String(p));
-    return `/products?${params.toString()}`;
-  };
+  const filterQuery = new URLSearchParams();
+  if (q) filterQuery.set("q", q);
+  if (category) filterQuery.set("category", category);
+  if (minPrice) filterQuery.set("minPrice", minPrice);
+  if (maxPrice) filterQuery.set("maxPrice", maxPrice);
+  if (rating) filterQuery.set("rating", rating);
+  if (condition) filterQuery.set("condition", condition);
+  if (sort !== "newest") filterQuery.set("sort", sort);
+  const queryString = filterQuery.toString();
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10">
@@ -125,39 +122,11 @@ export default async function CatalogPage({
               </Link>
             </div>
           ) : (
-            <>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
-                {result.data.items.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-
-              <nav className="mt-8 flex items-center justify-between text-sm">
-                {page > 1 ? (
-                  <Link
-                    href={pageHref(page - 1)}
-                    className="rounded-lg border border-brand-200 px-3 py-2 text-brand-900 hover:bg-brand-50"
-                  >
-                    Previous
-                  </Link>
-                ) : (
-                  <span />
-                )}
-                <span className="text-brand-900/60">
-                  Page {result.data.page} of {result.data.totalPages}
-                </span>
-                {page < result.data.totalPages ? (
-                  <Link
-                    href={pageHref(page + 1)}
-                    className="rounded-lg border border-brand-200 px-3 py-2 text-brand-900 hover:bg-brand-50"
-                  >
-                    Next
-                  </Link>
-                ) : (
-                  <span />
-                )}
-              </nav>
-            </>
+            <InfiniteProducts
+              initialItems={result.data.items}
+              totalPages={result.data.totalPages}
+              queryString={queryString}
+            />
           )}
         </div>
       </div>
