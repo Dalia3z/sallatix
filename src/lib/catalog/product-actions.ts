@@ -225,3 +225,185 @@ export async function createProductAction(
   revalidatePath("/dashboard/products");
   redirect("/dashboard/products");
 }
+
+/** Statuses a seller may set on an existing product. */
+const EDITABLE_STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
+type EditableStatus = (typeof EDITABLE_STATUSES)[number];
+
+function parseStatus(raw: FormDataEntryValue | null): EditableStatus {
+  const value = String(raw ?? "").toUpperCase();
+  return (EDITABLE_STATUSES as readonly string[]).includes(value)
+    ? (value as EditableStatus)
+    : "DRAFT";
+}
+
+/**
+ * Edit an existing product (seller-owned only).
+ *
+ * Everything a buyer sees can be corrected here: name, description, brand, SKU,
+ * price, sale price, delivery fee, condition, category, dimensions and the
+ * published state. Images are additive — uploaded images are appended to the
+ * existing gallery instead of replacing it, so a seller can never lose the
+ * cover image by saving the form.
+ *
+ * The slug is deliberately left alone: it is in every product URL, in every
+ * link a buyer may have shared, and in the slug the "Buy now" checkout uses.
+ * Stock is not edited here either; it has its own ledger-backed control on the
+ * products list (setStockAction).
+ */
+export async function updateProductAction(
+  _prev: ProductFormState,
+  formData: FormData,
+): Promise<ProductFormState> {
+  const ctx = await getAuthContext();
+  if (!ctx) return { error: "You must be signed in." };
+
+  const merchant = await getSellerMerchant(ctx.userId);
+  if (!merchant) return { error: "You do not have an active merchant account." };
+
+  const productId = String(formData.get("productId") ?? "");
+  const existing = await prisma.product.findFirst({
+    where: { id: productId, merchantId: merchant.id },
+    select: { id: true, slug: true, images: { select: { id: true } } },
+  });
+  if (!existing) return { error: "Product not found." };
+
+  const status = parseStatus(formData.get("status"));
+  const validation = validateProductInput({
+    name: String(formData.get("name") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    brand: String(formData.get("brand") ?? ""),
+    price: String(formData.get("price") ?? ""),
+    salePrice: String(formData.get("salePrice") ?? ""),
+    currency: String(formData.get("currency") ?? "MAD"),
+    categoryId: formData.get("categoryId")
+      ? String(formData.get("categoryId"))
+      : null,
+    condition: String(formData.get("condition") ?? "NEW"),
+    sku: String(formData.get("sku") ?? ""),
+    stock: "",
+    weightGrams: String(formData.get("weightGrams") ?? ""),
+    deliveryFee: String(formData.get("deliveryFee") ?? ""),
+    lengthCm: String(formData.get("lengthCm") ?? ""),
+    widthCm: String(formData.get("widthCm") ?? ""),
+    heightCm: String(formData.get("heightCm") ?? ""),
+    publish: status === "PUBLISHED",
+  });
+  if (!validation.ok) return { errors: validation.errors };
+  const d = validation.data;
+
+  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  const uploadedUrls = formData
+    .getAll("imageUrls")
+    .map((v) => String(v).trim())
+    .filter(Boolean)
+    .slice(0, 10);
+  const addedImageUrls = uploadedUrls.length > 0 ? uploadedUrls : imageUrl ? [imageUrl] : [];
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.product.update({
+        where: { id: existing.id },
+        data: {
+          name: d.name,
+          description: d.description,
+          brand: d.brand,
+          sku: d.sku,
+          priceMinor: d.priceMinor,
+          salePriceMinor: d.salePriceMinor,
+          deliveryFeeMinor: d.deliveryFeeMinor,
+          currency: d.currency,
+          categoryId: d.categoryId,
+          condition: d.condition,
+          weightGrams: d.weightGrams,
+          lengthCm: d.lengthCm,
+          widthCm: d.widthCm,
+          heightCm: d.heightCm,
+          status,
+        },
+      });
+
+      if (addedImageUrls.length > 0) {
+        const start = existing.images.length;
+        for (const [i, url] of addedImageUrls.entries()) {
+          await tx.productImage.create({
+            data: {
+              productId: existing.id,
+              objectKey: url,
+              altText: d.name,
+              position: start + i,
+              // The first image of a product without any gallery is the cover.
+              isPrimary: start === 0 && i === 0,
+            },
+          });
+        }
+      }
+    });
+  } catch {
+    return { error: "Could not save the product. Please try again." };
+  }
+
+  await writeAuditLog({
+    actorId: ctx.userId,
+    action: "PRODUCT_UPDATED",
+    entityType: "Product",
+    entityId: existing.id,
+    metadata: { slug: existing.slug, merchantId: merchant.id, status },
+  });
+
+  revalidatePath("/dashboard/products");
+  revalidatePath(`/products/${existing.slug}`);
+  redirect("/dashboard/products");
+}
+
+/**
+ * Archive a product: the seller's delete.
+ *
+ * A hard delete is not offered because an order line references its product
+ * (OrderItem.product is onDelete: Restrict) and because a seller's sales
+ * history must keep the name and price it sold at. Archiving takes the product
+ * out of the storefront and out of the cart flow immediately, keeps its history
+ * intact, and is reversible from the edit form.
+ */
+export async function archiveProductAction(
+  _prev: ProductFormState,
+  formData: FormData,
+): Promise<ProductFormState> {
+  const ctx = await getAuthContext();
+  if (!ctx) return { error: "You must be signed in." };
+
+  const merchant = await getSellerMerchant(ctx.userId);
+  if (!merchant) return { error: "You do not have an active merchant account." };
+
+  const productId = String(formData.get("productId") ?? "");
+  const product = await prisma.product.findFirst({
+    where: { id: productId, merchantId: merchant.id },
+    select: { id: true, slug: true, status: true },
+  });
+  if (!product) return { error: "Product not found." };
+  if (product.status === "ARCHIVED") {
+    return { error: "This product is already archived." };
+  }
+
+  try {
+    await prisma.product.update({
+      where: { id: product.id },
+      data: { status: "ARCHIVED" },
+    });
+  } catch {
+    return { error: "Could not archive the product. Please try again." };
+  }
+
+  await writeAuditLog({
+    actorId: ctx.userId,
+    action: "PRODUCT_ARCHIVED",
+    entityType: "Product",
+    entityId: product.id,
+    metadata: { slug: product.slug, merchantId: merchant.id },
+  });
+
+  revalidatePath("/dashboard/products");
+  revalidatePath("/products");
+  revalidatePath(`/products/${product.slug}`);
+  redirect("/dashboard/products");
+}

@@ -10,6 +10,7 @@ import {
   formatDateTime,
   StatusBadge,
 } from "@/app/admin/_components/ui";
+import { ArchiveProductButton } from "./archive-form";
 import { StockForm } from "./stock-form";
 
 export default async function SellerProductsPage() {
@@ -49,6 +50,7 @@ export default async function SellerProductsPage() {
                   <th className="px-4 py-2 text-start font-medium">Moderation</th>
                   <th className="px-4 py-2 text-start font-medium">Stock (on hand)</th>
                   <th className="px-4 py-2 text-start font-medium">Created</th>
+                  <th className="px-4 py-2 text-start font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,6 +73,21 @@ export default async function SellerProductsPage() {
                       </td>
                       <td className="px-4 py-2 align-top text-brand-900/70">
                         {formatDateTime(p.createdAt)}
+                      </td>
+                      <td className="px-4 py-2 align-top">
+                        <div className="flex flex-col gap-1">
+                          <Link
+                            href={`/dashboard/products/${p.id}/edit`}
+                            className="text-xs font-medium text-brand-600 hover:underline"
+                          >
+                            Edit
+                          </Link>
+                          {p.status === "ARCHIVED" ? (
+                            <span className="text-xs text-brand-900/50">Archived</span>
+                          ) : (
+                            <ArchiveProductButton productId={p.id} />
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
