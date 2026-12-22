@@ -126,7 +126,15 @@ export function HeroSlider() {
         {/* Active slide content */}
         <div className="absolute inset-0 flex items-end">
           <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:pb-16">
-            <div key={index} className="max-w-xl animate-[fade-up_0.5s_ease-out]">
+            {/* On a phone the copy sits over the brightest part of the photo
+                (a teal scarf, bright shopping bags) and the subtitle was
+                marginal. The text block gets its own scrim on small screens so
+                it reads against whatever is behind it; from sm up the existing
+                full-image gradient is enough and the scrim is switched off. */}
+            <div
+              key={index}
+              className="max-w-xl animate-[fade-up_0.5s_ease-out] rounded-xl bg-gradient-to-t from-brand-950/90 via-brand-950/75 to-brand-950/40 p-4 sm:bg-none sm:p-0"
+            >
               {/* The eyebrow used to be bare amber text over a photograph, which
                   was unreadable on a phone. Amber on a dark chip keeps the accent
                   colour and gets the contrast. */}
