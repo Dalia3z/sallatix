@@ -74,7 +74,7 @@ export async function cleanupTestDataset(
   if (options.dryRun) {
     const would = await countTestDataset(db);
     console.log("[cleanup] DRY RUN - nothing deleted. Would delete:", JSON.stringify(would));
-    return { ...would, dryRun: true };
+    return { ...would, carts: 0, dryRun: true };
   }
 
   const result = await db.$transaction(async (tx) => {
