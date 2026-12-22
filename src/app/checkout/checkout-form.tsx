@@ -7,7 +7,7 @@ import { createCheckoutAction } from "@/lib/commerce/checkout-actions";
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
 
-export function CheckoutForm() {
+export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
   const [idempotencyKey] = useState(() =>
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -33,7 +33,23 @@ export function CheckoutForm() {
           <label htmlFor="phone" className="block text-sm font-medium text-brand-900">
             Phone
           </label>
-          <input id="phone" name="phone" type="tel" required className={inputClass} />
+          <input id="phone" name="phone" type="tel" required autoComplete="tel" className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-brand-900">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-brand-900/60">
+            We send your order confirmation here.
+          </p>
         </div>
         <div>
           <label htmlFor="line1" className="block text-sm font-medium text-brand-900">
@@ -58,6 +74,18 @@ export function CheckoutForm() {
       {state.error ? (
         <p role="alert" className="text-sm text-red-600">
           {state.error}
+        </p>
+      ) : null}
+
+      <p className="text-sm text-brand-900/70">
+        Payment method: <span className="font-medium">Cash on delivery</span>. You will
+        pay when your order is delivered.
+      </p>
+
+      {!signedIn ? (
+        <p className="text-xs text-brand-900/60">
+          No account needed. After your order you can create one with the same
+          email to track future orders.
         </p>
       ) : null}
 

@@ -242,8 +242,10 @@ model User {
 
 model Address {
   id            String   @id @default(cuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Null for an address captured by a guest checkout: the order keeps it, no
+  // account owns it.
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   label         String?
   recipientName String?
   line1         String
@@ -524,8 +526,9 @@ enum OrderGroupStatus {
 // independently). Address is captured at checkout via shippingAddressId.
 model OrderGroup {
   id                 String           @id @default(cuid())
-  buyerId            String
-  buyer              User             @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  // Null for a guest checkout; see Order.buyerId.
+  buyerId            String?
+  buyer              User?            @relation(fields: [buyerId], references: [id], onDelete: Restrict)
   currency           String           @default("MAD")
   idempotencyKey     String?          @unique
   shippingAddressId  String?
@@ -582,8 +585,12 @@ model CartItem {
 model Order {
   id                String        @id @default(cuid())
   reference         String        @unique
-  buyerId           String
-  buyer             User          @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  // Null for a guest order: the buyer checked out with an address and an email
+  // but no account. buyerId is filled in only when an account placed the order;
+  // contactEmail is how a guest is reached about it.
+  buyerId           String?
+  buyer             User?         @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  contactEmail      String?
   merchantId        String
   merchant          Merchant      @relation(fields: [merchantId], references: [id], onDelete: Restrict)
   status            OrderState    @default(PENDING_CONFIRMATION)

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getCartWithItems } from "@/lib/cart/cart-queries";
@@ -25,11 +26,9 @@ interface GroupSummary {
 }
 
 export default async function CheckoutPage() {
+  // No account required: a guest checks out with an address and an email.
+  // Signing in is offered, never demanded.
   const ctx = await getAuthContext();
-  // Sign in first: a returning buyer already has an account, and creating a
-  // second one is the last thing they want at this point. The sign-in page
-  // links to registration and keeps the return path either way.
-  if (!ctx) redirect("/login?next=/checkout");
 
   const cartId = await resolveCartIdReadOnly();
   const result = cartId ? await getCartWithItems(cartId) : null;
@@ -119,7 +118,17 @@ export default async function CheckoutPage() {
         </div>
       </div>
 
-      <CheckoutForm />
+      {!ctx ? (
+        <p className="mt-6 rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-900/80">
+          You can order without an account. Already have one?{" "}
+          <Link href="/login?next=/checkout" className="font-medium text-brand-600 hover:text-brand-700">
+            Sign in
+          </Link>
+          .
+        </p>
+      ) : null}
+
+      <CheckoutForm signedIn={!!ctx} />
     </main>
   );
 }

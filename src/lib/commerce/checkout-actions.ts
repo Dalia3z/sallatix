@@ -3,24 +3,35 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
+import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
+import { orderLinkPath } from "@/lib/order-link";
 import { createCheckout } from "./checkout-service";
 
 interface CheckoutState {
   error?: string;
 }
 
-/** Server Action wrapper around the testable `createCheckout` service. */
+/**
+ * Server Action wrapper around the testable `createCheckout` service.
+ *
+ * An account is optional: a visitor with a guest cart can order with just an
+ * address and an email. A guest gets a signed order link instead of an order
+ * history, because there is no account to sign in to.
+ */
 export async function createCheckoutAction(
   _prev: CheckoutState,
   formData: FormData,
 ): Promise<CheckoutState> {
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/login?next=/checkout");
+
+  const cartId = await resolveCartIdReadOnly();
+  if (!cartId) return { error: "Your cart is empty." };
 
   const idempotencyKey =
     String(formData.get("idempotencyKey") ?? "").trim() || undefined;
   const recipientName = String(formData.get("recipientName") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const line1 = String(formData.get("line1") ?? "").trim();
   const line2 = String(formData.get("line2") ?? "").trim() || undefined;
   const city = String(formData.get("city") ?? "").trim();
@@ -31,17 +42,26 @@ export async function createCheckoutAction(
         "Please complete the required shipping information (name, phone, address, city).",
     };
   }
+  if (!email || !email.includes("@")) {
+    return { error: "Please enter an email address so we can confirm your order." };
+  }
 
-  const result = await createCheckout(
-    ctx.userId,
-    { recipientName, phone, line1, line2, city },
+  const result = await createCheckout({
+    buyerId: ctx?.userId ?? null,
+    cartId,
+    shipping: { recipientName, phone, email, line1, line2, city },
     idempotencyKey,
-  );
+  });
 
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/cart");
   revalidatePath("/account/orders");
   revalidatePath("/", "layout");
+
+  if (!ctx) {
+    const link = orderLinkPath({ kind: "group", id: result.groupId });
+    redirect(link ?? "/products");
+  }
   redirect(`/checkout/success/${result.groupId}`);
 }

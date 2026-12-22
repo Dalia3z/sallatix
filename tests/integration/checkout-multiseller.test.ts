@@ -87,13 +87,16 @@ afterAll(async () => {
 const SHIPPING = {
   recipientName: "Buyer",
   phone: "0600000000",
+  email: "buyer@example.test",
   line1: "Street",
   city: "Casablanca",
 };
 
 describe("multi-seller checkout (integration)", () => {
+  let cart: { id: string };
+
   it("creates one order group with one child order per seller", async () => {
-    const cart = await prisma.cart.create({ data: { userId: buyerId } });
+    cart = await prisma.cart.create({ data: { userId: buyerId } });
     await prisma.cartItem.create({
       data: { cartId: cart.id, productId: productAId, variantId: null, quantity: 2 },
     });
@@ -101,7 +104,12 @@ describe("multi-seller checkout (integration)", () => {
       data: { cartId: cart.id, productId: productBId, variantId: null, quantity: 1 },
     });
 
-    const result = await createCheckout(buyerId, SHIPPING, key);
+    const result = await createCheckout({
+      buyerId,
+      cartId: cart.id,
+      shipping: SHIPPING,
+      idempotencyKey: key,
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
@@ -129,7 +137,12 @@ describe("multi-seller checkout (integration)", () => {
   });
 
   it("is idempotent with the same key (no new group, no double reservation)", async () => {
-    const result = await createCheckout(buyerId, SHIPPING, key);
+    const result = await createCheckout({
+      buyerId,
+      cartId: cart.id,
+      shipping: SHIPPING,
+      idempotencyKey: key,
+    });
     expect(result.ok).toBe(true);
 
     const groups = await prisma.orderGroup.count({ where: { buyerId } });

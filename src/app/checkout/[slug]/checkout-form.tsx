@@ -59,7 +59,23 @@ export function CheckoutForm({
           <label htmlFor="phone" className="block text-sm font-medium text-brand-900">
             Phone
           </label>
-          <input id="phone" name="phone" type="tel" required className={inputClass} />
+          <input id="phone" name="phone" type="tel" required autoComplete="tel" className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-brand-900">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-brand-900/60">
+            We send your order confirmation here. No account needed.
+          </p>
         </div>
         <div>
           <label htmlFor="line1" className="block text-sm font-medium text-brand-900">
