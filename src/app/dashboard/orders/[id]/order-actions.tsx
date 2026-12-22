@@ -2,10 +2,12 @@
 
 import { useActionState } from "react";
 import {
+  advanceFulfillmentAction,
   approveCancellationAction,
   confirmOrderAction,
   startFulfillmentAction,
 } from "@/lib/commerce/order-actions";
+import { nextSellerFulfilmentStep } from "@/lib/commerce/fulfillment";
 
 function ActionForm({
   action,
@@ -47,6 +49,12 @@ export function OrderActionButtons({ orderId, status }: { orderId: string; statu
     return (
       <ActionForm action={approveCancellationAction} orderId={orderId} label="Approve cancellation" />
     );
+  }
+  // Everything between "ready to prepare" and "delivered" is the seller's own
+  // fulfilment work; without this the order stalled at preparation forever.
+  const step = nextSellerFulfilmentStep(status);
+  if (step) {
+    return <ActionForm action={advanceFulfillmentAction} orderId={orderId} label={step.label} />;
   }
   return null;
 }

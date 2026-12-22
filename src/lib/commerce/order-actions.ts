@@ -18,6 +18,8 @@ import { getSellerMerchant } from "@/lib/auth/seller";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { multiplyByQuantity } from "@/lib/domain/money";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
+import { recordCodSettlement } from "./cod-settlement";
+import { nextSellerFulfilmentStep } from "./fulfillment";
 import { releaseInventory, reserveInventory } from "./inventory-db";
 
 class OrderError extends Error {
@@ -256,6 +258,8 @@ async function transitionOrder(
       await tx.orderEvent.create({
         data: { orderId, type, previousState: from, newState: to, source, actorId },
       });
+      // A delivered COD order is money the courier now owes the seller.
+      if (to === "DELIVERED") await recordCodSettlement(tx, orderId);
       if (releaseStock) {
         const order = await tx.order.findUniqueOrThrow({
           where: { id: orderId },
@@ -298,6 +302,32 @@ export async function startFulfillmentAction(
   if (result.error) return result;
   await writeAuditLog({ actorId: ctx!.userId, action: "FULFILLMENT_STARTED", entityType: "Order", entityId: orderId });
   revalidatePath(`/dashboard/orders/${orderId}`);
+  redirect(`/dashboard/orders/${orderId}`);
+}
+
+/**
+ * Advance an order one fulfilment step (seller). The next state is derived
+ * server-side from the current state and validated by the order state machine;
+ * the client only sends the order id.
+ */
+export async function advanceFulfillmentAction(
+  _prev: OrderFormState,
+  formData: FormData,
+): Promise<OrderFormState> {
+  const orderId = String(formData.get("orderId") ?? "");
+  const ctx = await getAuthContext();
+  const seller = ctx ? await requireSellerOrder(orderId) : { error: "You must be signed in." };
+  if ("error" in seller) return { error: seller.error };
+
+  const step = nextSellerFulfilmentStep(seller.status);
+  if (!step) return { error: "This order has no further fulfilment step." };
+
+  const type = `ORDER_${step.next}`;
+  const result = await transitionOrder(orderId, seller.status, step.next, "SELLER", ctx!.userId, type, false);
+  if (result.error) return result;
+  await writeAuditLog({ actorId: ctx!.userId, action: type, entityType: "Order", entityId: orderId });
+  revalidatePath(`/dashboard/orders/${orderId}`);
+  revalidatePath("/dashboard/orders");
   redirect(`/dashboard/orders/${orderId}`);
 }
 

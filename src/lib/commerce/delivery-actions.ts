@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
+import { recordCodSettlement } from "./cod-settlement";
 
 /** The livreur's next logical step for each delivery state. */
 const NEXT_DELIVERY_STATE: Partial<Record<OrderState, OrderState>> = {
@@ -60,6 +61,8 @@ export async function advanceDeliveryAction(
           actorId: ctx.userId,
         },
       });
+      // A delivered COD order is money the courier now owes the seller.
+      if (next === "DELIVERED") await recordCodSettlement(tx, order.id);
     });
   } catch {
     return { error: "Could not update the delivery. Please try again." };
