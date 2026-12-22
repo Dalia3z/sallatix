@@ -42,7 +42,7 @@ export function SiteFooter() {
         <div>
           <Logo className="h-8 w-auto" />
           <p className="mt-3 text-sm text-brand-900/70">
-            A marketplace for Morocco — buy, sell, and deliver with confidence.
+            Products delivered across Morocco. Pay cash on delivery.
           </p>
         </div>
 
@@ -52,6 +52,11 @@ export function SiteFooter() {
             <li>
               <Link href="/products" className="text-brand-900/70 hover:text-brand-900">
                 All products
+              </Link>
+            </li>
+            <li>
+              <Link href="/categories" className="text-brand-900/70 hover:text-brand-900">
+                All categories
               </Link>
             </li>
             {CATEGORIES.map((c) => (
