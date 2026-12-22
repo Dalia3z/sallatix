@@ -11,12 +11,15 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { multiplyByQuantity } from "@/lib/domain/money";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
+import { recordCodSettlement } from "./cod-settlement";
+import { nextSellerFulfilmentStep } from "./fulfillment";
 import { releaseInventory, reserveInventory } from "./inventory-db";
 
 class OrderError extends Error {
@@ -110,6 +113,7 @@ export async function createOrderAction(
           name: true,
           sku: true,
           priceMinor: true,
+          salePriceMinor: true,
           currency: true,
           merchantId: true,
           merchant: { select: { status: true } },
@@ -134,8 +138,9 @@ export async function createOrderAction(
         throw new OrderError("INSUFFICIENT_STOCK", "Not enough stock available for this quantity.");
       }
 
+      const unitPriceMinor = resolveUnitPriceMinor(product);
       const subtotalMinor = multiplyByQuantity(
-        { amountMinor: product.priceMinor, currency: product.currency },
+        { amountMinor: unitPriceMinor, currency: product.currency },
         quantity,
       ).amountMinor;
       const deliveryFeeMinor = 0;
@@ -177,7 +182,7 @@ export async function createOrderAction(
           productId: product.id,
           nameSnapshot: product.name,
           skuSnapshot: product.sku,
-          unitPriceMinor: product.priceMinor,
+          unitPriceMinor,
           currency: product.currency,
           quantity,
           lineTotalMinor: subtotalMinor,
@@ -253,6 +258,8 @@ async function transitionOrder(
       await tx.orderEvent.create({
         data: { orderId, type, previousState: from, newState: to, source, actorId },
       });
+      // A delivered COD order is money the courier now owes the seller.
+      if (to === "DELIVERED") await recordCodSettlement(tx, orderId);
       if (releaseStock) {
         const order = await tx.order.findUniqueOrThrow({
           where: { id: orderId },
@@ -295,6 +302,32 @@ export async function startFulfillmentAction(
   if (result.error) return result;
   await writeAuditLog({ actorId: ctx!.userId, action: "FULFILLMENT_STARTED", entityType: "Order", entityId: orderId });
   revalidatePath(`/dashboard/orders/${orderId}`);
+  redirect(`/dashboard/orders/${orderId}`);
+}
+
+/**
+ * Advance an order one fulfilment step (seller). The next state is derived
+ * server-side from the current state and validated by the order state machine;
+ * the client only sends the order id.
+ */
+export async function advanceFulfillmentAction(
+  _prev: OrderFormState,
+  formData: FormData,
+): Promise<OrderFormState> {
+  const orderId = String(formData.get("orderId") ?? "");
+  const ctx = await getAuthContext();
+  const seller = ctx ? await requireSellerOrder(orderId) : { error: "You must be signed in." };
+  if ("error" in seller) return { error: seller.error };
+
+  const step = nextSellerFulfilmentStep(seller.status);
+  if (!step) return { error: "This order has no further fulfilment step." };
+
+  const type = `ORDER_${step.next}`;
+  const result = await transitionOrder(orderId, seller.status, step.next, "SELLER", ctx!.userId, type, false);
+  if (result.error) return result;
+  await writeAuditLog({ actorId: ctx!.userId, action: type, entityType: "Order", entityId: orderId });
+  revalidatePath(`/dashboard/orders/${orderId}`);
+  revalidatePath("/dashboard/orders");
   redirect(`/dashboard/orders/${orderId}`);
 }
 

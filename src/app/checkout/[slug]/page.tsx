@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { CheckoutForm } from "./checkout-form";
@@ -34,7 +35,7 @@ export default async function CheckoutPage({
         <p className="font-semibold text-brand-950">{product.name}</p>
         <p className="mt-1 text-sm text-brand-900/60">Sold by {product.merchant.name}</p>
         <p className="mt-3 text-lg font-semibold text-brand-700">
-          {formatMinorUnits(product.priceMinor, product.currency)}
+          {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
         </p>
       </div>
 
