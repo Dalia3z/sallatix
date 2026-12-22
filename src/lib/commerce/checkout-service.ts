@@ -8,6 +8,8 @@ export class CheckoutError extends Error {}
 export interface CheckoutShipping {
   recipientName: string;
   phone: string;
+  /** Where the order confirmation goes. Required: it is the only way to reach a guest. */
+  email: string;
   line1: string;
   line2?: string;
   city: string;
@@ -44,11 +46,15 @@ interface CheckoutGroup {
  * becomes one `OrderGroup` + one child `Order` per seller, with item snapshots
  * and atomic inventory reservations in a single transaction.
  */
-export async function createCheckout(
-  userId: string,
-  shipping: CheckoutShipping,
-  idempotencyKey?: string,
-): Promise<CheckoutResult> {
+export async function createCheckout(input: {
+  /** The account that placed the order, or null for a guest checkout. */
+  buyerId: string | null;
+  cartId: string;
+  shipping: CheckoutShipping;
+  idempotencyKey?: string;
+}): Promise<CheckoutResult> {
+  const { buyerId, cartId, shipping, idempotencyKey } = input;
+
   if (idempotencyKey) {
     const existing = await prisma.orderGroup.findUnique({
       where: { idempotencyKey },
@@ -57,8 +63,12 @@ export async function createCheckout(
     if (existing) return { ok: true, groupId: existing.id };
   }
 
+  if (!shipping.email.trim()) {
+    return { ok: false, error: "An email address is required so we can confirm your order." };
+  }
+
   const cart = await prisma.cart.findUnique({
-    where: { userId },
+    where: { id: cartId },
     select: { id: true },
   });
   if (!cart) return { ok: false, error: "Your cart is empty." };
@@ -147,7 +157,7 @@ export async function createCheckout(
 
         const address = await tx.address.create({
           data: {
-            userId,
+            userId: buyerId,
             recipientName: shipping.recipientName,
             phone: shipping.phone,
             line1: shipping.line1,
@@ -159,7 +169,7 @@ export async function createCheckout(
 
         const orderGroup = await tx.orderGroup.create({
           data: {
-            buyerId: userId,
+            buyerId,
             currency: "MAD",
             idempotencyKey,
             shippingAddressId: address.id,
@@ -174,7 +184,8 @@ export async function createCheckout(
           const child = await tx.order.create({
             data: {
               reference,
-              buyerId: userId,
+              buyerId,
+              contactEmail: shipping.email.trim().toLowerCase(),
               merchantId: group.merchantId,
               status: "PENDING_CONFIRMATION",
               paymentState: "PENDING",
@@ -223,7 +234,7 @@ export async function createCheckout(
               previousState: null,
               newState: "PENDING_CONFIRMATION",
               source: "BUYER",
-              actorId: userId,
+              actorId: buyerId,
               metadata: { reference, groupId: orderGroup.id },
             },
           });

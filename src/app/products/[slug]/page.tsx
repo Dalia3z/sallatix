@@ -51,6 +51,14 @@ export default async function ProductDetailPage({
 
   const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
 
+  // What can actually be bought right now. Reservations count against stock, so
+  // a unit held by an unpaid order is not offered to the next buyer.
+  const available = product.inventory.reduce(
+    (total, row) => total + Math.max(0, row.onHand - row.reserved),
+    0,
+  );
+  const soldOut = available === 0;
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-10">
       <nav className="text-sm text-brand-900/60">
@@ -117,18 +125,38 @@ export default async function ProductDetailPage({
             ) : null}
           </p>
 
+          <p className="mt-3 text-sm">
+            {soldOut ? (
+              <span className="font-medium text-red-600">Sold out</span>
+            ) : available <= 5 ? (
+              <span className="font-medium text-amber-600">Only {available} left</span>
+            ) : (
+              <span className="font-medium text-green-700">In stock</span>
+            )}
+          </p>
+
           <div className="mt-6 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={`/checkout/${product.slug}`}
-                className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                Buy now
-              </Link>
+              {soldOut ? (
+                <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/50">
+                  Sold out
+                </span>
+              ) : (
+                <Link
+                  href={`/checkout/${product.slug}`}
+                  className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+                >
+                  Buy now
+                </Link>
+              )}
             </div>
-            <AddToCartForm productId={product.id} variants={product.variants} />
+            <AddToCartForm
+              productId={product.id}
+              variants={product.variants}
+              available={available}
+            />
             <p className="text-xs text-brand-900/60">
-              Cash on delivery. Availability is checked when you place the order.
+              Cash on delivery. Stock is checked again when the order is placed.
             </p>
           </div>
 
@@ -143,6 +171,13 @@ export default async function ProductDetailPage({
                 {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0
                   ? "Free"
                   : formatMinorUnits(product.deliveryFeeMinor, product.currency)}
+                {" · "}
+                <Link
+                  href="/delivery-and-returns"
+                  className="font-medium text-brand-600 hover:text-brand-700"
+                >
+                  Delivery and returns
+                </Link>
               </dd>
             </div>
             {product.weightGrams != null ? (

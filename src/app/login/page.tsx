@@ -5,7 +5,16 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const sp = await searchParams;
+  const requested = String(sp.next ?? "").trim();
+  const safeNext =
+    requested.startsWith("/") && !requested.startsWith("//") ? requested : undefined;
+
   return (
     <main className="mx-auto flex min-h-[70vh] w-full max-w-sm flex-col justify-center px-4 py-16">
       <div className="rounded-2xl border border-brand-100 bg-surface p-8 shadow-card">
@@ -16,11 +25,14 @@ export default function LoginPage() {
         <p className="mt-1 text-center text-sm text-brand-900/70">
           Sign in to your buyer, seller, or delivery account.
         </p>
-        <LoginForm />
+        <LoginForm next={safeNext} />
       </div>
       <p className="mt-6 text-center text-sm text-brand-900/70">
         New to Sallatix?{" "}
-        <Link href="/register" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link
+          href={safeNext ? `/register?next=${encodeURIComponent(safeNext)}` : "/register"}
+          className="font-medium text-brand-600 hover:text-brand-700"
+        >
           Create an account
         </Link>
       </p>

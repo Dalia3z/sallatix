@@ -14,10 +14,14 @@ export interface CartVariantOption {
 export function AddToCartForm({
   productId,
   variants,
+  available,
 }: {
   productId: string;
   variants?: CartVariantOption[];
+  /** Units that can actually be bought; 0 when sold out, undefined when unknown. */
+  available?: number;
 }) {
+  const soldOut = available === 0;
   const [state, formAction, pending] = useActionState(addToCartAction, {});
 
   return (
@@ -51,14 +55,15 @@ export function AddToCartForm({
           name="quantity"
           type="number"
           min={1}
-          max={100}
+          max={available != null && available > 0 ? Math.min(100, available) : 100}
           defaultValue={1}
           aria-label="Quantity"
+          disabled={soldOut}
           className="w-20 rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500"
         />
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || soldOut}
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 transition-colors hover:bg-brand-50 disabled:opacity-60"
         >
           {pending ? (
@@ -66,6 +71,8 @@ export function AddToCartForm({
               <Spinner />
               Adding…
             </>
+          ) : soldOut ? (
+            "Sold out"
           ) : (
             "Add to cart"
           )}

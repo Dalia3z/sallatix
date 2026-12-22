@@ -20,6 +20,8 @@ import { multiplyByQuantity } from "@/lib/domain/money";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
 import { recordCodSettlement } from "./cod-settlement";
 import { nextSellerFulfilmentStep } from "./fulfillment";
+import { sendOrderConfirmationForOrder } from "@/lib/email/order-confirmation";
+import { orderLinkPath } from "@/lib/order-link";
 import { releaseInventory, reserveInventory } from "./inventory-db";
 
 class OrderError extends Error {
@@ -60,18 +62,9 @@ export async function createOrderAction(
   _prev: OrderFormState,
   formData: FormData,
 ): Promise<OrderFormState> {
+  // No account required: a guest can buy with an address and an email.
   const ctx = await getAuthContext();
-  if (!ctx) {
-    // Guest checkout: send the visitor to register, then resume here.
-    const next = String(formData.get("next") ?? "").trim();
-    const safeNext =
-      next.startsWith("/") && !next.startsWith("//") ? next : null;
-    redirect(
-      safeNext
-        ? `/register?role=buyer&next=${encodeURIComponent(safeNext)}`
-        : "/register?role=buyer",
-    );
-  }
+  const buyerId = ctx?.userId ?? null;
 
   const productId = String(formData.get("productId") ?? "");
   const quantity = Number(String(formData.get("quantity") ?? ""));
@@ -79,6 +72,7 @@ export async function createOrderAction(
 
   const recipientName = String(formData.get("recipientName") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const line1 = String(formData.get("line1") ?? "").trim();
   const line2 = String(formData.get("line2") ?? "").trim() || undefined;
   const city = String(formData.get("city") ?? "").trim();
@@ -90,6 +84,9 @@ export async function createOrderAction(
     return {
       error: "Please complete the required shipping information (name, phone, address, city).",
     };
+  }
+  if (!email || !email.includes("@")) {
+    return { error: "Please enter an email address so we can confirm your order." };
   }
 
   // Idempotency: a retried request with the same key returns the existing order.
@@ -148,7 +145,7 @@ export async function createOrderAction(
 
       const address = await tx.address.create({
         data: {
-          userId: ctx.userId,
+          userId: buyerId,
           recipientName,
           phone,
           line1,
@@ -161,7 +158,8 @@ export async function createOrderAction(
       const order = await tx.order.create({
         data: {
           reference,
-          buyerId: ctx.userId,
+          buyerId,
+          contactEmail: email,
           merchantId: product.merchantId,
           status: "PENDING_CONFIRMATION",
           paymentState: "PENDING",
@@ -196,7 +194,7 @@ export async function createOrderAction(
           previousState: null,
           newState: "PENDING_CONFIRMATION",
           source: "BUYER",
-          actorId: ctx.userId,
+          actorId: buyerId,
           metadata: { reference, quantity },
         },
       });
@@ -210,14 +208,23 @@ export async function createOrderAction(
   }
 
   await writeAuditLog({
-    actorId: ctx.userId,
+    actorId: buyerId,
     action: "ORDER_CREATED",
     entityType: "Order",
     entityId: orderId,
-    metadata: { reference },
+    metadata: { reference, guest: buyerId === null },
   });
 
+  // The buyer's only record of a COD order. Awaiting it keeps the send inside
+  // the request; the helper swallows failures so mail can never fail the order.
+  await sendOrderConfirmationForOrder(orderId);
+
   revalidatePath("/account/orders");
+
+  if (!buyerId) {
+    const link = orderLinkPath({ kind: "order", id: orderId });
+    redirect(link ?? "/products");
+  }
   redirect(`/account/orders/${orderId}`);
 }
 
