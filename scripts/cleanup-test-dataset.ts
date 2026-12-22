@@ -6,14 +6,17 @@ import { verifyDevBranch } from "./dataset-guard";
  *
  * Deletes ONLY the records created by scripts/seed-test-dataset.ts, identified
  * by the dataset's markers (reserved `@example.test` emails and `test-`/`TEST-`
- * slug/sku prefixes). It never uses broad deletion criteria and preserves all
- * real users and data.
+ * slug/sku prefixes). It never uses broad deletion criteria and preserves every
+ * real user, product and order.
  *
- * It also re-verifies the target is the Neon dev branch and refuses to run
- * against production.
+ * Targets:
+ *   npx tsx scripts/cleanup-test-dataset.ts                dev branch only (safe default)
+ *   npx tsx scripts/cleanup-test-dataset.ts --production   the live database
  *
- * Usage (dev branch env must be active):
- *   npx tsx scripts/cleanup-test-dataset.ts
+ * The live database is where the TEST products actually are, so the production
+ * path exists - but it needs the explicit --production flag AND the
+ * CONFIRM_DELETE=delete-test-dataset environment variable. Without them the
+ * script reports what it would delete and stops.
  */
 
 const prisma = new PrismaClient();
@@ -23,10 +26,58 @@ const testMerchant = { slug: { startsWith: "test-" } };
 const testCategory = { slug: { startsWith: "test-" } };
 const testUser = { email: { endsWith: "@example.test" } };
 
-async function main(): Promise<void> {
-  await verifyDevBranch(prisma);
+export interface CleanupOptions {
+  /** Allow running against the live database (requires an explicit confirmation). */
+  allowProduction?: boolean;
+  /** Report only, delete nothing. */
+  dryRun?: boolean;
+}
 
-  const result = await prisma.$transaction(async (tx) => {
+export interface CleanupSummary {
+  products: number;
+  merchants: number;
+  carts: number;
+  users: number;
+  categories: number;
+  dryRun: boolean;
+}
+
+const CONFIRM_VALUE = "delete-test-dataset";
+
+/** Counts what the cleanup would delete, without deleting anything. */
+export async function countTestDataset(db: PrismaClient) {
+  return {
+    products: await db.product.count({ where: testProduct }),
+    merchants: await db.merchant.count({ where: testMerchant }),
+    categories: await db.category.count({ where: testCategory }),
+    users: await db.user.count({ where: testUser }),
+    variants: await db.productVariant.count({ where: { sku: { startsWith: "TEST-" } } }),
+  };
+}
+
+export async function cleanupTestDataset(
+  db: PrismaClient,
+  options: CleanupOptions = {},
+): Promise<CleanupSummary> {
+  if (options.allowProduction) {
+    if (process.env.CONFIRM_DELETE !== CONFIRM_VALUE) {
+      throw new Error(
+        `Refusing to delete on the live database without confirmation. ` +
+          `Re-run with CONFIRM_DELETE=${CONFIRM_VALUE} in the environment.`,
+      );
+    }
+    console.log("[cleanup] TARGET: live database (explicitly confirmed)");
+  } else {
+    await verifyDevBranch(db);
+  }
+
+  if (options.dryRun) {
+    const would = await countTestDataset(db);
+    console.log("[cleanup] DRY RUN - nothing deleted. Would delete:", JSON.stringify(would));
+    return { ...would, dryRun: true };
+  }
+
+  const result = await db.$transaction(async (tx) => {
     const testCarts = await tx.cart.findMany({
       where: { user: testUser },
       select: { id: true },
@@ -65,18 +116,13 @@ async function main(): Promise<void> {
       carts: carts.count,
       users: users.count,
       categories: categories.count,
+      dryRun: false,
     };
   });
 
   console.log("[cleanup] deleted:", JSON.stringify(result));
 
-  const remaining = {
-    products: await prisma.product.count({ where: testProduct }),
-    merchants: await prisma.merchant.count({ where: testMerchant }),
-    categories: await prisma.category.count({ where: testCategory }),
-    users: await prisma.user.count({ where: testUser }),
-    variants: await prisma.productVariant.count({ where: { sku: { startsWith: "TEST-" } } }),
-  };
+  const remaining = await countTestDataset(db);
   console.log("[cleanup] remaining test-marked records:", JSON.stringify(remaining));
 
   if (Object.values(remaining).some((n) => n > 0)) {
@@ -84,13 +130,22 @@ async function main(): Promise<void> {
   } else {
     console.log("[cleanup] OK: no test-marked records remain.");
   }
+
+  return result;
 }
 
-main()
-  .catch((err) => {
-    console.error("[cleanup] failed:", err instanceof Error ? err.message : err);
-    process.exit(1);
+const invokedDirectly = process.argv[1]?.endsWith("cleanup-test-dataset.ts") ?? false;
+if (invokedDirectly) {
+  const argv = process.argv.slice(2);
+  cleanupTestDataset(prisma, {
+    allowProduction: argv.includes("--production"),
+    dryRun: argv.includes("--dry-run"),
   })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+    .catch((err) => {
+      console.error("[cleanup] failed:", err instanceof Error ? err.message : err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

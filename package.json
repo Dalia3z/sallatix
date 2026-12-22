@@ -23,7 +23,10 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "db:validate": "prisma validate",
-    "admin:bootstrap": "tsx scripts/bootstrap-admin.ts"
+    "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
+    "catalog:import": "tsx scripts/import-products.ts",
+    "catalog:replace": "tsx scripts/replace-catalog.ts",
+    "catalog:cleanup": "tsx scripts/cleanup-test-dataset.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1169.0",

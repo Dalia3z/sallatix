@@ -1,0 +1,117 @@
+{
+  "merchant": {
+    "slug": "sallatix",
+    "name": "Sallatix"
+  },
+  "categories": [
+    {
+      "slug": "sante",
+      "name": "Santé et bien-être"
+    },
+    {
+      "slug": "maison",
+      "name": "Maison et rangement"
+    },
+    {
+      "slug": "telephonie",
+      "name": "Téléphonie et gadgets"
+    },
+    {
+      "slug": "sport",
+      "name": "Sport et loisirs"
+    }
+  ],
+  "products": [
+    {
+      "slug": "tensiometre-bras-connecte",
+      "name": "Tensiomètre électronique de bras avec mémoire",
+      "description": "Tensiomètre automatique au bras : tension systolique, diastolique et pouls sur écran LCD, mémoire des mesures, alimentation piles ou USB. Utile pour les personnes âgées et les hypertendus suivis.\n\nجهاز قياس الضغط كيبان فيه الضغط والنبض بوضوح على شاشة كبيرة، وكيسجل القياسات. كيخدم بالبطاريات ولا بالـUSB، مناسب لكبار السن وللي كيتابعو الضغط.",
+      "category": "sante",
+      "price": "199.00",
+      "stock": 25,
+      "sku": "SAL-P07-001",
+      "condition": "NEW",
+      "images": [
+        "/products/tensiometre-bras-connecte-1.jpg"
+      ]
+    },
+    {
+      "slug": "projecteur-solaire-3-faces",
+      "name": "Projecteur solaire 138 LED à 3 têtes avec détecteur de mouvement et télécommande",
+      "description": "Projecteur solaire extérieur à trois panneaux orientables, 138 LED, détecteur de mouvement et télécommande. Se charge au soleil, aucun câblage électrique, pour cour, garage, portail ou terrasse.\n\nضوء شمسي للبرا فيه 3 رؤوس و138 LED، كيتشحن بالشمس وكيتحكم فيه بالتيليكوموند. كيشتغل ملي كيحس بالحركة، مناسب للحوش، الڭاراج، والباب.",
+      "category": "maison",
+      "price": "249.00",
+      "stock": 25,
+      "sku": "SAL-P03-001",
+      "condition": "NEW",
+      "images": [
+        "/products/projecteur-solaire-3-faces-1.jpg"
+      ]
+    },
+    {
+      "slug": "etagere-angle-cuisine",
+      "name": "Étagère d'angle 4 niveaux à tringle, sans perçage",
+      "description": "Colonne d'angle à quatre clayettes qui se bloque entre le sol et le plafond par pression, sans percer. Pour shampooings, produits de douche et accessoires dans une petite salle de bain.\n\nرفوف الزاوية 4 طوابق كيتشدو بين الأرض والسقف بلا ثقب. كيستعملو للشامبو، الصابون، والمنتوجات فالحمام الصغير.",
+      "category": "maison",
+      "price": "189.00",
+      "stock": 25,
+      "sku": "SAL-P10-001",
+      "condition": "NEW",
+      "images": [
+        "/products/etagere-angle-cuisine-1.jpg"
+      ]
+    },
+    {
+      "slug": "correcteur-de-posture",
+      "name": "Correcteur de posture réglable (dos et épaules)",
+      "description": "Sangle réglable qui ramène les épaules en arrière et redresse le dos. Se porte sous les vêtements, quelques minutes par jour, pour les personnes qui travaillent assises ou penchées sur un téléphone.\n\nحزام كيتلبس تحت الحوايج وكيرجع الكتاف للور وكيصحح الوقفة. كيتستعمل شوية دالدقايق فالنهار، مناسب للي كيخدم قاعد ولا كيبقى محني على التيليفون.",
+      "category": "sante",
+      "price": "119.00",
+      "stock": 25,
+      "sku": "SAL-P04-001",
+      "condition": "NEW",
+      "images": [
+        "/products/correcteur-de-posture-1.jpg"
+      ]
+    },
+    {
+      "slug": "anti-peluches-reutilisable",
+      "name": "Rasoir anti-peluches électrique pour vêtements et canapés",
+      "description": "Appareil électrique qui retire les bouloches et les poils des pulls, manteaux, canapés et couvertures. Réservoir amovible pour vider les résidus.\n\nرازوار كهربائي كيحيّد الحبيبات والشعر من الصوف، الحوايج، والسالون. فيه خزان كيتفرغ، وكيخدم بالتيليفون ولا بالبريز.",
+      "category": "maison",
+      "price": "129.00",
+      "stock": 25,
+      "sku": "SAL-P06-001",
+      "condition": "NEW",
+      "images": [
+        "/products/anti-peluches-reutilisable-1.jpg"
+      ]
+    },
+    {
+      "slug": "mini-telephone-l8star",
+      "name": "Mini téléphone portable L8STAR (double SIM)",
+      "description": "Téléphone mobile ultra-compact de la taille d'un pouce, double SIM, clavier physique et batterie longue durée. Sert de téléphone d'appoint, de secours ou d'anti-distraction.\n\nتيليفون صغير بزاف، بحجم الصبع، كيدخل فالجيب وكيخدم بجوج شرائح. مناسب كتيليفون احتياطي، للرياضة، ولا للي بغى يتجنب السمارتفون.",
+      "category": "telephonie",
+      "price": "196.00",
+      "stock": 25,
+      "sku": "SAL-P01-001",
+      "condition": "NEW",
+      "images": [
+        "/products/mini-telephone-l8star-1.jpg"
+      ]
+    },
+    {
+      "slug": "sac-de-boxe-enfant",
+      "name": "Sac de boxe debout pour enfants, 1,20 m",
+      "description": "Sac de frappe sur pied en PVC épais, hauteur 1,20 m, base large à remplir d'eau ou de sable. Pour que les enfants se dépensent à la maison sans matériel de salle.\n\nكيس ملاكمة واقف للدراري، 1.20 متر، PVC قاسح وقاعدة عريضة كتمتلأ بالما ولا بالرمل. كيخلي الدراري يلعبو ويحرقو الطاقة فالدار.",
+      "category": "sport",
+      "price": "179.00",
+      "stock": 25,
+      "sku": "SAL-P08-001",
+      "condition": "NEW",
+      "images": [
+        "/products/sac-de-boxe-enfant-1.jpg"
+      ]
+    }
+  ]
+}
