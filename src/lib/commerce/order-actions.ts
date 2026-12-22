@@ -67,6 +67,7 @@ export async function createOrderAction(
   const buyerId = ctx?.userId ?? null;
 
   const productId = String(formData.get("productId") ?? "");
+  const variantId = String(formData.get("variantId") ?? "").trim() || null;
   const quantity = Number(String(formData.get("quantity") ?? ""));
   const idempotencyKey = String(formData.get("idempotencyKey") ?? "").trim() || undefined;
 
@@ -123,8 +124,23 @@ export async function createOrderAction(
         throw new OrderError("PRODUCT_UNAVAILABLE", "This product is not available for purchase.");
       }
 
+      // A chosen option must belong to this product, and its price and stock are
+      // the option's own - the same rule the cart uses.
+      const variant = variantId
+        ? await tx.productVariant.findFirst({
+            where: { id: variantId, productId: product.id },
+            select: { id: true, priceMinor: true },
+          })
+        : null;
+      if (variantId && !variant) {
+        throw new OrderError(
+          "VARIANT_UNAVAILABLE",
+          "The option you chose is no longer available. Please pick another one.",
+        );
+      }
+
       const inventory = await tx.inventoryItem.findFirst({
-        where: { productId: product.id },
+        where: { productId: product.id, variantId: variant?.id ?? null },
       });
       if (!inventory) {
         throw new OrderError("INSUFFICIENT_STOCK", "This product is currently out of stock.");
@@ -135,7 +151,7 @@ export async function createOrderAction(
         throw new OrderError("INSUFFICIENT_STOCK", "Not enough stock available for this quantity.");
       }
 
-      const unitPriceMinor = resolveUnitPriceMinor(product);
+      const unitPriceMinor = resolveUnitPriceMinor(product, variant?.priceMinor ?? null);
       const subtotalMinor = multiplyByQuantity(
         { amountMinor: unitPriceMinor, currency: product.currency },
         quantity,
@@ -178,6 +194,7 @@ export async function createOrderAction(
         data: {
           orderId: order.id,
           productId: product.id,
+          variantId: variant?.id ?? null,
           nameSnapshot: product.name,
           skuSnapshot: product.sku,
           unitPriceMinor,
@@ -195,7 +212,7 @@ export async function createOrderAction(
           newState: "PENDING_CONFIRMATION",
           source: "BUYER",
           actorId: buyerId,
-          metadata: { reference, quantity },
+          metadata: { reference, quantity, variantId: variant?.id ?? null },
         },
       });
 

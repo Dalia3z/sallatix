@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { formatMinorUnits } from "@/lib/domain/money";
 import { Spinner } from "@/components/spinner";
 import { addToCartAction } from "@/lib/cart/cart-actions";
 
@@ -15,11 +16,13 @@ export function AddToCartForm({
   productId,
   variants,
   available,
+  currency = "MAD",
 }: {
   productId: string;
   variants?: CartVariantOption[];
   /** Units that can actually be bought; 0 when sold out, undefined when unknown. */
   available?: number;
+  currency?: string;
 }) {
   const soldOut = available === 0;
   const [state, formAction, pending] = useActionState(addToCartAction, {});
@@ -43,6 +46,8 @@ export function AddToCartForm({
                 />
                 <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/70 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
                   {v.name}
+                  {" · "}
+                  {formatMinorUnits(v.priceMinor, currency)}
                 </span>
               </label>
             ))}

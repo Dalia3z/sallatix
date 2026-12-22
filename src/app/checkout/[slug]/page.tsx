@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
-import { formatMinorUnits } from "@/lib/domain/money";
 import { CheckoutForm } from "./checkout-form";
 
 export default async function CheckoutPage({
@@ -33,16 +32,19 @@ export default async function CheckoutPage({
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">Checkout</h1>
       <div className="mt-4 rounded-xl border border-brand-100 bg-surface p-5 shadow-sm">
         <p className="font-semibold text-brand-950">{product.name}</p>
-        <p className="mt-1 text-sm text-brand-900/60">Sold by {product.merchant.name}</p>
-        <p className="mt-3 text-lg font-semibold text-brand-700">
-          {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
-        </p>
+        <p className="mt-1 text-sm text-brand-900/60">{product.merchant.name}</p>
       </div>
 
       <CheckoutForm
         productId={product.id}
         currency={product.currency}
         checkoutPath={`/checkout/${product.slug}`}
+        basePriceMinor={resolveUnitPriceMinor(product)}
+        variants={product.variants.map((v) => ({
+          id: v.id,
+          name: v.name,
+          priceMinor: v.priceMinor,
+        }))}
       />
     </main>
   );

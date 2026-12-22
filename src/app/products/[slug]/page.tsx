@@ -153,6 +153,7 @@ export default async function ProductDetailPage({
             <AddToCartForm
               productId={product.id}
               variants={product.variants}
+              currency={product.currency}
               available={available}
             />
             <p className="text-xs text-brand-900/60">
