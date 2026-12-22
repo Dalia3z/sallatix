@@ -99,7 +99,10 @@ export function HeroSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="relative aspect-[4/5] md:aspect-[12/5]">
+      {/* On a phone the old 4/5 ratio took most of the first screen, so no product
+          was visible without scrolling. Shorter on small screens, unchanged from
+          the tablet breakpoint up. */}
+      <div className="relative aspect-[4/3] sm:aspect-[16/9] md:aspect-[12/5]">
         {SLIDES.map((slide, i) => (
           <div
             key={slide.slug}
@@ -136,7 +139,7 @@ export function HeroSlider() {
 
         {/* Active slide content */}
         <div className="absolute inset-0 flex items-end">
-          <div className="mx-auto w-full max-w-7xl px-4 pb-12 sm:pb-16">
+          <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:pb-16">
             <div key={index} className="max-w-xl animate-[fade-up_0.5s_ease-out]">
               <p className="text-xs font-semibold uppercase tracking-widest text-accent-400 sm:text-sm">
                 {active.eyebrow}

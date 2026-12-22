@@ -3,8 +3,8 @@ import type { Prisma } from "@prisma/client";
 type Tx = Prisma.TransactionClient;
 
 /**
- * Record the cash a courier is expected to collect for a delivered
- * cash-on-delivery order.
+ * Record what a delivered cash-on-delivery order means for money: the buyer has
+ * paid, and the courier owes the seller what they collected.
  *
  * Delivery is the moment COD money becomes real: the buyer hands cash to the
  * courier and the seller is owed that amount. Until this record exists there is
@@ -26,11 +26,27 @@ export async function recordCodSettlement(
       totalMinor: true,
       currency: true,
       paymentMethod: true,
+      paymentState: true,
       settlement: { select: { id: true } },
     },
   });
-  if (!order || order.settlement) return;
+  if (!order) return;
   if (order.paymentMethod !== "CASH_ON_DELIVERY") return;
+
+  // Delivery is when the cash changes hands: the payment stops being pending.
+  // Idempotent, so a repeated transition cannot flip anything back.
+  if (order.paymentState !== "PAID") {
+    await tx.order.update({
+      where: { id: order.id },
+      data: { paymentState: "PAID" },
+    });
+    await tx.payment.updateMany({
+      where: { orderId: order.id },
+      data: { state: "PAID" },
+    });
+  }
+
+  if (order.settlement) return;
 
   await tx.settlement.create({
     data: {

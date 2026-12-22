@@ -149,6 +149,15 @@ export function SiteHeader({
         </nav>
       </div>
 
+      {/* Search was desktop-only, which left a phone with no way to search the
+          catalogue at all. It gets its own row on small screens instead of being
+          squeezed into the 64px header row. */}
+      <div className="border-t border-brand-100 px-4 py-2 sm:hidden">
+        <SearchAutocomplete
+          inputClassName="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
+        />
+      </div>
+
       {menuOpen ? (
         <div className="border-t border-brand-100 bg-surface md:hidden">
           <div className="space-y-1 px-4 py-3">

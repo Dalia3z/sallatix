@@ -73,25 +73,6 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-brand-950">Work with us</h3>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <Link href="/register?role=seller" className="text-brand-900/70 hover:text-brand-900">
-                Open a store
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/register?role=carrier_operator"
-                className="text-brand-900/70 hover:text-brand-900"
-              >
-                Become a livreur
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
           <h3 className="text-sm font-semibold text-brand-950">Account</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>

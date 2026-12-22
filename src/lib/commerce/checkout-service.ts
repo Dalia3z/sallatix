@@ -200,6 +200,19 @@ export async function createCheckout(input: {
             },
           });
 
+          // A payment record from the start, so the order's payment state is
+          // backed by a row instead of being a default nobody updates. COD is
+          // PENDING until the cash is collected on delivery.
+          await tx.payment.create({
+            data: {
+              orderId: child.id,
+              method: "CASH_ON_DELIVERY",
+              state: "PENDING",
+              amountMinor: child.totalMinor,
+              currency: child.currency,
+            },
+          });
+
           for (const line of group.lines) {
             const reserved = await reserveInventory(
               tx,
