@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCartWithItems } from "@/lib/cart/cart-queries";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { CartItemControls, ClearCartButton } from "./cart-controls";
 
@@ -51,12 +52,10 @@ export default async function CartPage() {
   const groups: SellerGroup[] = [];
   const byMerchant = new Map<string, SellerGroup>();
   for (const item of cart.items) {
-    const unitPrice = item.variant
-      ? item.variant.priceMinor
-      : item.product.salePriceMinor &&
-          item.product.salePriceMinor < item.product.priceMinor
-        ? item.product.salePriceMinor
-        : item.product.priceMinor;
+    const unitPrice = resolveUnitPriceMinor(
+      item.product,
+      item.variant?.priceMinor ?? null,
+    );
     const lineTotal = unitPrice * item.quantity;
     const merchantId = item.product.merchant.id;
 
@@ -99,11 +98,13 @@ export default async function CartPage() {
             key={group.merchantId}
             className="rounded-2xl border border-brand-100 bg-surface shadow-sm"
           >
-            <header className="border-b border-brand-100 px-4 py-3">
-              <h2 className="text-sm font-semibold text-brand-950">
-                Sold by <span className="text-brand-700">{group.merchantName}</span>
-              </h2>
-            </header>
+            {groups.length > 1 ? (
+              <header className="border-b border-brand-100 px-4 py-3">
+                <h2 className="text-sm font-semibold text-brand-950">
+                  {group.merchantName}
+                </h2>
+              </header>
+            ) : null}
             <ul className="divide-y divide-brand-100">
               {group.lines.map((line) => (
                 <li

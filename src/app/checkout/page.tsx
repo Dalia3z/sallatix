@@ -83,9 +83,13 @@ export default async function CheckoutPage() {
             className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-brand-950">
-                {group.merchantName}
-              </h2>
+              {groups.length > 1 ? (
+                <h2 className="text-sm font-semibold text-brand-950">
+                  {group.merchantName}
+                </h2>
+              ) : (
+                <span />
+              )}
               <span className="text-sm text-brand-900/60">
                 {group.itemCount} item{group.itemCount === 1 ? "" : "s"}
               </span>

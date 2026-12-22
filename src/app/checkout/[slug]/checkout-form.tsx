@@ -2,18 +2,29 @@
 
 import { useActionState, useState } from "react";
 import { createOrderAction } from "@/lib/commerce/order-actions";
+import { formatMinorUnits } from "@/lib/domain/money";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
+
+export interface CheckoutVariant {
+  id: string;
+  name: string;
+  priceMinor: number;
+}
 
 export function CheckoutForm({
   productId,
   currency,
   checkoutPath,
+  basePriceMinor,
+  variants = [],
 }: {
   productId: string;
   currency: string;
   checkoutPath: string;
+  basePriceMinor: number;
+  variants?: CheckoutVariant[];
 }) {
   // A stable idempotency key for this form instance prevents duplicate orders
   // if the request is retried or the submit button is pressed twice.
@@ -24,12 +35,47 @@ export function CheckoutForm({
   );
   const [state, formAction, pending] = useActionState(createOrderAction, {});
 
+  // The price the buyer will actually pay: the chosen option's price when the
+  // product has options, otherwise the product price. It is shown here, next to
+  // the choice, instead of only on the page above, so the number follows the
+  // selection. The server resolves the same price again and ignores this one.
+  const [variantId, setVariantId] = useState<string>("");
+  const [quantity, setQuantity] = useState<number>(1);
+
+  const selected = variants.find((v) => v.id === variantId) ?? null;
+  const unitPriceMinor = selected ? selected.priceMinor : basePriceMinor;
+  const quantitySafe = Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+  const totalMinor = unitPriceMinor * quantitySafe;
+
   return (
     <form action={formAction} className="mt-6 space-y-4">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="currency" value={currency} />
       <input type="hidden" name="next" value={checkoutPath} />
+
+      {variants.length > 0 ? (
+        <div>
+          <span className="block text-sm font-medium text-brand-900">Option</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {variants.map((v) => (
+              <label key={v.id} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="variantId"
+                  value={v.id}
+                  checked={variantId === v.id}
+                  onChange={() => setVariantId(v.id)}
+                  className="peer sr-only"
+                />
+                <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/70 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
+                  {v.name} · {formatMinorUnits(v.priceMinor, currency)}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div>
         <label htmlFor="quantity" className="block text-sm font-medium text-brand-900">
@@ -42,9 +88,19 @@ export function CheckoutForm({
           min={1}
           max={100}
           required
-          defaultValue={1}
+          value={quantity}
+          onChange={(e) => setQuantity(Number(e.target.value))}
           className={inputClass}
         />
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-brand-100 bg-brand-50/50 px-4 py-3">
+        <div className="text-sm text-brand-900/70">
+          {formatMinorUnits(unitPriceMinor, currency)} × {quantitySafe}
+        </div>
+        <div className="text-lg font-bold text-brand-950">
+          {formatMinorUnits(totalMinor, currency)}
+        </div>
       </div>
 
       <fieldset className="space-y-4 rounded-lg border border-brand-100 p-4">

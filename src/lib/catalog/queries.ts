@@ -256,6 +256,47 @@ export function getSellerProduct(merchantId: string, productId: string) {
   );
 }
 
+export interface CategoryWithCount {
+  id: string;
+  name: string;
+  slug: string;
+  productCount: number;
+}
+
+/**
+ * Active categories with how many products are actually buyable in each.
+ *
+ * Used to pick a short, honest selection for the homepage: the categories that
+ * have something to sell come first, then the rest in the order the store owner
+ * set. A category nobody can buy from does not earn a tile above the products.
+ */
+export function listActiveCategoriesWithCounts() {
+  return safeQuery(async (): Promise<CategoryWithCount[]> => {
+    const rows = await prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { position: "asc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        _count: {
+          select: {
+            products: {
+              where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+            },
+          },
+        },
+      },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      productCount: row._count.products,
+    }));
+  });
+}
+
 export function listActiveCategories() {
   return safeQuery(() =>
     prisma.category.findMany({
