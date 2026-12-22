@@ -134,66 +134,35 @@ export default async function Home() {
         </>
       )}
 
-      {/* Join as buyer / seller / livreur */}
+      {/* A single-seller store has no sellers or livreurs to recruit: the old
+          "Join Sallatix" buyer/seller/livreur section pointed at signup paths
+          that do not exist here. What a buyer actually needs is their account. */}
       <section className="border-t border-brand-100 bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-12">
-          <h2 className="text-center text-2xl font-bold tracking-tight text-brand-950">
-            Join Sallatix
+        <div className="mx-auto max-w-7xl px-4 py-10 text-center">
+          <h2 className="text-xl font-bold tracking-tight text-brand-950">
+            Track your orders
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-brand-900/70">
-            Create an account and get started in minutes.
+          <p className="mx-auto mt-2 max-w-md text-sm text-brand-900/70">
+            Create an account to keep your orders in one place, or check out as a
+            guest and use the link we email you.
           </p>
-          <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
-            <RoleCard
-              emoji="🛍️"
-              title="Buyer"
-              description="Shop products, track your orders and save your cart."
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Link
               href="/register?role=buyer"
-            />
-            <RoleCard
-              emoji="🏪"
-              title="Seller"
-              description="Open your store, list products and grow your business."
-              href="/register?role=seller"
-            />
-            <RoleCard
-              emoji="🚚"
-              title="Livreur"
-              description="Deliver orders and earn with the Sallatix network."
-              href="/register?role=carrier_operator"
-            />
+              className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Create an account
+            </Link>
+            <Link
+              href="/products"
+              className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
+            >
+              Continue shopping
+            </Link>
           </div>
         </div>
       </section>
     </main>
-  );
-}
-
-function RoleCard({
-  emoji,
-  title,
-  description,
-  href,
-}: {
-  emoji: string;
-  title: string;
-  description: string;
-  href: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="group rounded-2xl border border-brand-100 bg-surface p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift"
-    >
-      <div className="text-3xl">{emoji}</div>
-      <h3 className="mt-3 text-lg font-semibold text-brand-950 group-hover:text-brand-700">
-        {title}
-      </h3>
-      <p className="mt-1 text-sm text-brand-900/70">{description}</p>
-      <span className="mt-4 inline-block text-sm font-medium text-brand-600">
-        Create account →
-      </span>
-    </Link>
   );
 }
 
