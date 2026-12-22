@@ -190,6 +190,16 @@ export async function createOrderAction(
         },
       });
 
+      await tx.payment.create({
+        data: {
+          orderId: order.id,
+          method: "CASH_ON_DELIVERY",
+          state: "PENDING",
+          amountMinor: order.totalMinor,
+          currency: order.currency,
+        },
+      });
+
       await tx.orderItem.create({
         data: {
           orderId: order.id,
