@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
+import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 
@@ -108,13 +109,8 @@ export default async function ProductDetailPage({
           ) : null}
 
           <p className="mt-4 text-3xl font-bold tracking-tight text-brand-700">
-            {formatMinorUnits(
-              product.salePriceMinor && product.salePriceMinor < product.priceMinor
-                ? product.salePriceMinor
-                : product.priceMinor,
-              product.currency,
-            )}
-            {product.salePriceMinor && product.salePriceMinor < product.priceMinor ? (
+            {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
+            {hasActiveSale(product) ? (
               <span className="ml-2 text-base font-normal text-brand-900/50 line-through">
                 {formatMinorUnits(product.priceMinor, product.currency)}
               </span>

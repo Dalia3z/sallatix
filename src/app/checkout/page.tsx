@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getCartWithItems } from "@/lib/cart/cart-queries";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { CheckoutForm } from "./checkout-form";
 
@@ -38,12 +39,10 @@ export default async function CheckoutPage() {
   let currency = "MAD";
 
   for (const item of cart.items) {
-    const unitPrice = item.variant
-      ? item.variant.priceMinor
-      : item.product.salePriceMinor &&
-          item.product.salePriceMinor < item.product.priceMinor
-        ? item.product.salePriceMinor
-        : item.product.priceMinor;
+    const unitPrice = resolveUnitPriceMinor(
+      item.product,
+      item.variant?.priceMinor ?? null,
+    );
     const lineTotal = unitPrice * item.quantity;
     currency = item.product.currency;
     grandTotal += lineTotal;

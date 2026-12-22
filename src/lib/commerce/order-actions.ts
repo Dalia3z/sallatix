@@ -11,6 +11,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
@@ -110,6 +111,7 @@ export async function createOrderAction(
           name: true,
           sku: true,
           priceMinor: true,
+          salePriceMinor: true,
           currency: true,
           merchantId: true,
           merchant: { select: { status: true } },
@@ -134,8 +136,9 @@ export async function createOrderAction(
         throw new OrderError("INSUFFICIENT_STOCK", "Not enough stock available for this quantity.");
       }
 
+      const unitPriceMinor = resolveUnitPriceMinor(product);
       const subtotalMinor = multiplyByQuantity(
-        { amountMinor: product.priceMinor, currency: product.currency },
+        { amountMinor: unitPriceMinor, currency: product.currency },
         quantity,
       ).amountMinor;
       const deliveryFeeMinor = 0;
@@ -177,7 +180,7 @@ export async function createOrderAction(
           productId: product.id,
           nameSnapshot: product.name,
           skuSnapshot: product.sku,
-          unitPriceMinor: product.priceMinor,
+          unitPriceMinor,
           currency: product.currency,
           quantity,
           lineTotalMinor: subtotalMinor,

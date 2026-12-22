@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
 import { reserveInventory } from "./inventory-db";
 
@@ -105,11 +106,10 @@ export async function createCheckout(
             }
           }
 
-          const unitPrice = item.variant
-            ? item.variant.priceMinor
-            : product.salePriceMinor && product.salePriceMinor < product.priceMinor
-              ? product.salePriceMinor
-              : product.priceMinor;
+          const unitPrice = resolveUnitPriceMinor(
+            product,
+            item.variant?.priceMinor ?? null,
+          );
           const lineTotal = unitPrice * item.quantity;
 
           const inventory = await tx.inventoryItem.findFirst({
