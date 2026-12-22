@@ -92,11 +92,6 @@ export default async function ProductDetailPage({
             {product.name}
           </h1>
 
-          <p className="mt-2 text-sm text-brand-900/60">
-            Sold by{" "}
-            <span className="font-medium text-brand-900">{product.merchant.name}</span>
-          </p>
-
           {product.reviews.length > 0 ? (
             <div className="mt-3 flex items-center gap-2 text-sm text-brand-900/70">
               <StarRating

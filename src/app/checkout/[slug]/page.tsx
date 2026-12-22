@@ -32,7 +32,6 @@ export default async function CheckoutPage({
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">Checkout</h1>
       <div className="mt-4 rounded-xl border border-brand-100 bg-surface p-5 shadow-sm">
         <p className="font-semibold text-brand-950">{product.name}</p>
-        <p className="mt-1 text-sm text-brand-900/60">{product.merchant.name}</p>
       </div>
 
       <CheckoutForm

@@ -98,11 +98,13 @@ export default async function CartPage() {
             key={group.merchantId}
             className="rounded-2xl border border-brand-100 bg-surface shadow-sm"
           >
-            <header className="border-b border-brand-100 px-4 py-3">
-              <h2 className="text-sm font-semibold text-brand-950">
-                Sold by <span className="text-brand-700">{group.merchantName}</span>
-              </h2>
-            </header>
+            {groups.length > 1 ? (
+              <header className="border-b border-brand-100 px-4 py-3">
+                <h2 className="text-sm font-semibold text-brand-950">
+                  {group.merchantName}
+                </h2>
+              </header>
+            ) : null}
             <ul className="divide-y divide-brand-100">
               {group.lines.map((line) => (
                 <li
