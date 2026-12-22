@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
+import { sendOrderConfirmationForGroup } from "@/lib/email/order-confirmation";
 import { orderLinkPath } from "@/lib/order-link";
 import { createCheckout } from "./checkout-service";
 
@@ -54,6 +55,10 @@ export async function createCheckoutAction(
   });
 
   if (!result.ok) return { error: result.error };
+
+  // The buyer's only record of a COD order. Awaiting it keeps the send inside
+  // the request; the helper swallows failures so mail can never fail the order.
+  await sendOrderConfirmationForGroup(result.groupId);
 
   revalidatePath("/cart");
   revalidatePath("/account/orders");

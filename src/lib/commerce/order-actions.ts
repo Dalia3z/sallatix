@@ -20,6 +20,7 @@ import { multiplyByQuantity } from "@/lib/domain/money";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
 import { recordCodSettlement } from "./cod-settlement";
 import { nextSellerFulfilmentStep } from "./fulfillment";
+import { sendOrderConfirmationForOrder } from "@/lib/email/order-confirmation";
 import { orderLinkPath } from "@/lib/order-link";
 import { releaseInventory, reserveInventory } from "./inventory-db";
 
@@ -213,6 +214,10 @@ export async function createOrderAction(
     entityId: orderId,
     metadata: { reference, guest: buyerId === null },
   });
+
+  // The buyer's only record of a COD order. Awaiting it keeps the send inside
+  // the request; the helper swallows failures so mail can never fail the order.
+  await sendOrderConfirmationForOrder(orderId);
 
   revalidatePath("/account/orders");
 
