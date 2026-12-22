@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCartWithItems } from "@/lib/cart/cart-queries";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { CartItemControls, ClearCartButton } from "./cart-controls";
 
@@ -51,12 +52,10 @@ export default async function CartPage() {
   const groups: SellerGroup[] = [];
   const byMerchant = new Map<string, SellerGroup>();
   for (const item of cart.items) {
-    const unitPrice = item.variant
-      ? item.variant.priceMinor
-      : item.product.salePriceMinor &&
-          item.product.salePriceMinor < item.product.priceMinor
-        ? item.product.salePriceMinor
-        : item.product.priceMinor;
+    const unitPrice = resolveUnitPriceMinor(
+      item.product,
+      item.variant?.priceMinor ?? null,
+    );
     const lineTotal = unitPrice * item.quantity;
     const merchantId = item.product.merchant.id;
 
