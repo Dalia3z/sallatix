@@ -116,6 +116,9 @@ export function SiteFooter() {
       <div className="border-t border-brand-100 py-4 text-center text-xs text-brand-900/50">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span>© {new Date().getFullYear()} Sallatix. All rights reserved.</span>
+          <Link href="/delivery-and-returns" className="hover:text-brand-900">
+            Delivery and returns
+          </Link>
           <Link href="/privacy" className="hover:text-brand-900">
             Privacy Policy
           </Link>

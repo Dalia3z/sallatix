@@ -171,6 +171,13 @@ export default async function ProductDetailPage({
                 {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0
                   ? "Free"
                   : formatMinorUnits(product.deliveryFeeMinor, product.currency)}
+                {" · "}
+                <Link
+                  href="/delivery-and-returns"
+                  className="font-medium text-brand-600 hover:text-brand-700"
+                >
+                  Delivery and returns
+                </Link>
               </dd>
             </div>
             {product.weightGrams != null ? (
