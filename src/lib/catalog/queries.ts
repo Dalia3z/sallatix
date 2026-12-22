@@ -171,6 +171,7 @@ export function getPublicProductBySlug(slug: string) {
         heightCm: true,
         category: { select: { name: true, slug: true } },
         merchant: { select: { id: true, name: true, slug: true } },
+        inventory: { select: { onHand: true, reserved: true } },
         variants: {
           select: {
             id: true,
