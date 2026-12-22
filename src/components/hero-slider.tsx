@@ -23,30 +23,16 @@ const IMG_BASE = "https://pub-d1b8352f0d05427888cd891ad28745e4.r2.dev/hero";
 const SLIDES: Slide[] = [
   {
     slug: "moroccan-marketplace",
-    eyebrow: "Morocco's marketplace",
-    title: "Shop everything, from trusted Moroccan sellers",
-    subtitle: "Electronics, home, fashion, beauty and more — delivered with confidence.",
+    eyebrow: "Sallatix",
+    title: "Everything you need, delivered to your door",
+    subtitle: "Electronics, home, fashion and beauty. Pay cash on delivery.",
     cta: { label: "Shop now", href: "/products" },
   },
   {
-    slug: "sell-with-us",
-    eyebrow: "Sell with us",
-    title: "Open your store and grow your business",
-    subtitle: "List products in minutes and reach buyers across Morocco.",
-    cta: { label: "Become a seller", href: "/register?role=seller" },
-  },
-  {
-    slug: "deliver",
-    eyebrow: "Deliver",
-    title: "Deliver with the Sallatix network",
-    subtitle: "Earn on every delivery and build your own schedule.",
-    cta: { label: "Become a livreur", href: "/register?role=carrier_operator" },
-  },
-  {
     slug: "new-drops",
-    eyebrow: "New drops",
+    eyebrow: "New arrivals",
     title: "Fresh arrivals every day",
-    subtitle: "Discover new products from verified sellers.",
+    subtitle: "The latest additions to the catalogue, ready to ship.",
     cta: { label: "Explore", href: "/products" },
   },
   {
@@ -141,7 +127,10 @@ export function HeroSlider() {
         <div className="absolute inset-0 flex items-end">
           <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:pb-16">
             <div key={index} className="max-w-xl animate-[fade-up_0.5s_ease-out]">
-              <p className="text-xs font-semibold uppercase tracking-widest text-accent-400 sm:text-sm">
+              {/* The eyebrow used to be bare amber text over a photograph, which
+                  was unreadable on a phone. Amber on a dark chip keeps the accent
+                  colour and gets the contrast. */}
+              <p className="inline-block rounded bg-brand-950/75 px-2 py-1 text-xs font-semibold uppercase tracking-widest text-accent-400 sm:text-sm">
                 {active.eyebrow}
               </p>
               <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
