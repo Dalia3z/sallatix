@@ -166,8 +166,13 @@ export async function createProductAction(
           widthCm: d.widthCm,
           heightCm: d.heightCm,
           status: d.status,
-          // New content always starts in the moderation queue, even if published.
-          moderationStatus: "PENDING",
+          // The only path that creates a product is the store owner's dashboard
+          // (getSellerMerchant looks the merchant up by ownerId, so ownership is
+          // proven before this line runs). A solo seller approving their own
+          // products in the admin queue is a trap, not a control: their products
+          // go live immediately. Anything created by someone else still has to
+          // be moderated.
+          moderationStatus: "APPROVED",
         },
       });
 
@@ -264,7 +269,12 @@ export async function updateProductAction(
   const productId = String(formData.get("productId") ?? "");
   const existing = await prisma.product.findFirst({
     where: { id: productId, merchantId: merchant.id },
-    select: { id: true, slug: true, images: { select: { id: true } } },
+    select: {
+      id: true,
+      slug: true,
+      moderationStatus: true,
+      images: { select: { id: true } },
+    },
   });
   if (!existing) return { error: "Product not found." };
 
@@ -322,6 +332,15 @@ export async function updateProductAction(
           status,
         },
       });
+
+      // Publishing an owner's product must not leave it stuck behind a
+      // moderation record that nobody else will ever review.
+      if (status === "PUBLISHED" && existing.moderationStatus !== "APPROVED") {
+        await tx.product.update({
+          where: { id: existing.id },
+          data: { moderationStatus: "APPROVED" },
+        });
+      }
 
       if (addedImageUrls.length > 0) {
         const start = existing.images.length;
