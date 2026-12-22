@@ -49,6 +49,9 @@ export function SellerShell({
                 <Link href="/dashboard/products" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
                   Products
                 </Link>
+                <Link href="/dashboard/earnings" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
+                  Earnings
+                </Link>
                 <Link href="/dashboard/products/new" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
                   New product
                 </Link>
