@@ -56,6 +56,14 @@ export async function loginAction(
 
   await createSession(user.id);
   await mergeGuestCartOnLogin(user.id);
+
+  // Where the visitor came from wins over the role default: a buyer who was
+  // sent here from checkout must land back in their checkout, cart intact,
+  // not on their order history. Same-origin paths only.
+  const next = String(formData.get("next") ?? "").trim();
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : null;
+  if (safeNext) redirect(safeNext);
+
   if (isAdminRole(user.role)) redirect("/admin");
   if (user.role === "CARRIER_OPERATOR") redirect("/livreur");
   redirect((await getSellerMerchant(user.id)) ? "/dashboard" : "/account/orders");

@@ -62,14 +62,13 @@ export async function createOrderAction(
 ): Promise<OrderFormState> {
   const ctx = await getAuthContext();
   if (!ctx) {
-    // Guest checkout: send the visitor to register, then resume here.
+    // Not signed in: send the visitor to sign in and resume here afterwards.
+    // The sign-in page offers registration and keeps this return path too.
     const next = String(formData.get("next") ?? "").trim();
     const safeNext =
       next.startsWith("/") && !next.startsWith("//") ? next : null;
     redirect(
-      safeNext
-        ? `/register?role=buyer&next=${encodeURIComponent(safeNext)}`
-        : "/register?role=buyer",
+      safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login?next=/cart",
     );
   }
 

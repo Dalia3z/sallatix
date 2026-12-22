@@ -15,7 +15,7 @@ export async function createCheckoutAction(
   formData: FormData,
 ): Promise<CheckoutState> {
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/register?role=buyer&next=/checkout");
+  if (!ctx) redirect("/login?next=/checkout");
 
   const idempotencyKey =
     String(formData.get("idempotencyKey") ?? "").trim() || undefined;
