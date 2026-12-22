@@ -9,6 +9,7 @@ import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
+import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
@@ -164,12 +165,10 @@ export default async function ProductDetailPage({
             <div className="flex gap-2">
               <dt className="w-32 text-brand-900/60">Delivery</dt>
               <dd className="text-brand-950">
-                {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0
-                  ? "Free"
-                  : formatMinorUnits(product.deliveryFeeMinor, product.currency)}
+                {deliveryDisplayLabel()}
                 {" · "}
                 <Link
-                  href="/delivery-and-returns"
+                  href="/delivery"
                   className="font-medium text-brand-600 hover:text-brand-700"
                 >
                   Delivery and returns

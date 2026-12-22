@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
+import { resolveOrderTotals } from "./delivery";
 import { prisma } from "@/lib/db";
 import { reserveInventory } from "./inventory-db";
 
@@ -39,6 +40,8 @@ interface CheckoutGroup {
   merchantId: string;
   lines: CheckoutLine[];
   subtotal: number;
+  deliveryFeeMinor: number;
+  totalMinor: number;
 }
 
 /**
@@ -132,7 +135,13 @@ export async function createCheckout(input: {
 
           let group = groups.get(product.merchantId);
           if (!group) {
-            group = { merchantId: product.merchantId, lines: [], subtotal: 0 };
+            group = {
+              merchantId: product.merchantId,
+              lines: [],
+              subtotal: 0,
+              deliveryFeeMinor: 0,
+              totalMinor: 0,
+            };
             groups.set(product.merchantId, group);
           }
           group.lines.push({
@@ -149,11 +158,24 @@ export async function createCheckout(input: {
           group.subtotal += lineTotal;
         }
 
+        // One delivery charge per order (per seller shipment), from the single
+        // delivery rule. The rule judges the goods subtotal of that order, so a
+        // threshold is never met by adding the fee itself.
+        for (const group of groups.values()) {
+          const totals = resolveOrderTotals(group.subtotal);
+          group.deliveryFeeMinor = totals.deliveryFeeMinor;
+          group.totalMinor = totals.totalMinor;
+        }
+
         const subtotalMinor = [...groups.values()].reduce(
           (sum, g) => sum + g.subtotal,
           0,
         );
-        const totalMinor = subtotalMinor;
+        const deliveryTotalMinor = [...groups.values()].reduce(
+          (sum, g) => sum + g.deliveryFeeMinor,
+          0,
+        );
+        const totalMinor = subtotalMinor + deliveryTotalMinor;
 
         const address = await tx.address.create({
           data: {
@@ -174,7 +196,7 @@ export async function createCheckout(input: {
             idempotencyKey,
             shippingAddressId: address.id,
             subtotalMinor,
-            deliveryTotalMinor: 0,
+            deliveryTotalMinor,
             totalMinor,
           },
         });
@@ -193,8 +215,8 @@ export async function createCheckout(input: {
               currency: "MAD",
               subtotalMinor: group.subtotal,
               discountMinor: 0,
-              deliveryFeeMinor: 0,
-              totalMinor: group.subtotal,
+              deliveryFeeMinor: group.deliveryFeeMinor,
+              totalMinor: group.totalMinor,
               shippingAddressId: address.id,
               groupId: orderGroup.id,
             },

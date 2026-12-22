@@ -1,53 +1,121 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { SellerIdentityBlock } from "@/components/seller-identity";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = {
+  title: "Politique de confidentialité",
+  description:
+    "Quelles données personnelles sont collectées, pourquoi, combien de temps et comment exercer vos droits.",
+};
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-brand-950">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-brand-900/60">Last updated: 2026</p>
+    <main className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+        Politique de confidentialité
+      </h1>
+      <p className="mt-2 text-sm text-brand-900/60">
+        Version en vigueur au 22 décembre 2026.
+      </p>
 
-      <div className="mt-8 space-y-6 rounded-2xl border border-brand-100 bg-surface p-8 text-sm leading-relaxed text-brand-900/80 shadow-card">
+      <div className="mt-8 space-y-8 text-sm leading-relaxed text-brand-900/80">
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">1. Data we collect</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            1. Responsable du traitement
+          </h2>
           <p className="mt-2">
-            Sallatix collects the information you provide when you create an account
-            (name and email), place orders (shipping address and phone number), and
-            interact with the marketplace (orders, reviews, and messages).
+            Le vendeur identifié en bas de page est responsable des traitements
+            décrits ici. Contact : la{" "}
+            <Link href="/contact" className="font-medium text-brand-600 hover:text-brand-700">
+              page de contact
+            </Link>
+            .
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">2. How we use it</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            2. Données collectées
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              Commande : nom, numéro de téléphone, adresse de livraison, ville,
+              adresse e-mail, contenu de la commande.
+            </li>
+            <li>
+              Compte, si vous en créez un : nom, e-mail, mot de passe stocké sous
+              forme hachée (le mot de passe en clair n&apos;est jamais conservé).
+            </li>
+            <li>
+              Avis et messages que vous nous envoyez volontairement.
+            </li>
+            <li>
+              Données techniques minimales nécessaires au fonctionnement du site
+              (par exemple un identifiant de panier conservé dans un cookie).
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">
+            3. Finalités et bases légales
+          </h2>
           <p className="mt-2">
-            We use your information to operate the marketplace, fulfil orders, connect
-            buyers with sellers and couriers, and improve our services. We never sell
-            your personal data.
+            Ces données servent à traiter et livrer les commandes, envoyer la
+            confirmation de commande et le lien de suivi, répondre aux demandes de
+            retour ou de remboursement, et gérer les avis clients. Elles ne sont
+            utilisées ni pour de la prospection non sollicitée ni pour de la
+            revente.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">3. Data sharing</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            4. Destinataires
+          </h2>
           <p className="mt-2">
-            Order details are shared only with the seller fulfilling your order and the
-            courier delivering it. We do not share your data with third parties for
-            marketing.
+            Les informations nécessaires à la livraison (nom, téléphone, adresse)
+            sont transmises au transporteur ou au prestataire logistique qui livre
+            la commande. Les prestataires techniques qui hébergent le site et la
+            base de données y accèdent dans la limite de ce qui est nécessaire à
+            leur mission. Aucune donnée n&apos;est vendue.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">4. Security</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            5. Durée de conservation
+          </h2>
           <p className="mt-2">
-            Passwords are stored using strong one-way hashing, and sessions are
-            signed. Access to data is restricted by role and enforced server-side.
+            Les données de commande sont conservées le temps nécessaire à la
+            gestion des commandes, des retours et des obligations comptables. Les
+            données de compte sont conservées jusqu&apos;à la suppression du compte.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">5. Your rights</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            6. Vos droits
+          </h2>
           <p className="mt-2">
-            You may request access to, correction of, or deletion of your personal
-            data at any time by contacting us.
+            Conformément à la loi n° 09-08, vous pouvez demander l&apos;accès, la
+            rectification ou la suppression de vos données, et vous opposer à leur
+            traitement. Écrivez-nous depuis la page de contact en rappelant
+            l&apos;adresse e-mail ou la référence de commande concernée ; nous
+            répondons dans les meilleurs délais.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">7. Sécurité</h2>
+          <p className="mt-2">
+            Les mots de passe sont hachés, les sessions signées et l&apos;accès aux
+            données est limité par rôle et contrôlé côté serveur.
           </p>
         </section>
       </div>
+
+      <SellerIdentityBlock />
     </main>
   );
 }

@@ -1,14 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 
-const CATEGORIES = [
-  { name: "Electronics", slug: "test-electronics" },
-  { name: "Home & Kitchen", slug: "test-home-kitchen" },
-  { name: "Fashion", slug: "test-fashion" },
-  { name: "Beauty", slug: "test-beauty" },
-  { name: "Sports", slug: "test-sports" },
-];
-
 export function SiteFooter() {
   return (
     <footer className="border-t border-brand-100 bg-surface">
@@ -59,16 +51,6 @@ export function SiteFooter() {
                 All categories
               </Link>
             </li>
-            {CATEGORIES.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  href={`/products?category=${c.slug}`}
-                  className="text-brand-900/70 hover:text-brand-900"
-                >
-                  {c.name}
-                </Link>
-              </li>
-            ))}
           </ul>
         </div>
 
@@ -102,14 +84,17 @@ export function SiteFooter() {
       <div className="border-t border-brand-100 py-4 text-center text-xs text-brand-900/50">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span>© {new Date().getFullYear()} Sallatix. All rights reserved.</span>
-          <Link href="/delivery-and-returns" className="hover:text-brand-900">
-            Delivery and returns
+          <Link href="/delivery" className="hover:text-brand-900">
+            Livraison
           </Link>
-          <Link href="/privacy" className="hover:text-brand-900">
-            Privacy Policy
+          <Link href="/returns" className="hover:text-brand-900">
+            Retours
           </Link>
           <Link href="/terms" className="hover:text-brand-900">
-            Terms of Use
+            CGV
+          </Link>
+          <Link href="/privacy" className="hover:text-brand-900">
+            Confidentialité
           </Link>
           <Link href="/contact" className="hover:text-brand-900">
             Contact Us

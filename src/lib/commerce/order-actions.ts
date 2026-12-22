@@ -17,6 +17,7 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { multiplyByQuantity } from "@/lib/domain/money";
+import { resolveOrderTotals } from "./delivery";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
 import { recordCodSettlement } from "./cod-settlement";
 import { nextSellerFulfilmentStep } from "./fulfillment";
@@ -156,8 +157,8 @@ export async function createOrderAction(
         { amountMinor: unitPriceMinor, currency: product.currency },
         quantity,
       ).amountMinor;
-      const deliveryFeeMinor = 0;
-      const totalMinor = subtotalMinor + deliveryFeeMinor;
+      // The same delivery rule the cart uses; the buyer pays what the rule says.
+      const { deliveryFeeMinor, totalMinor } = resolveOrderTotals(subtotalMinor);
 
       const address = await tx.address.create({
         data: {

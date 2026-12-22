@@ -1,75 +1,23 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Spinner } from "@/components/spinner";
 import { registerAction } from "@/lib/auth/auth-actions";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
 
-const ROLES = [
-  { value: "BUYER", label: "Buyer", desc: "Shop products" },
-  { value: "SELLER", label: "Seller", desc: "Open a store" },
-  { value: "CARRIER_OPERATOR", label: "Livreur", desc: "Deliver orders" },
-] as const;
-
-function roleLabel(role: string): string {
-  if (role === "SELLER") return "Seller";
-  if (role === "CARRIER_OPERATOR") return "Livreur";
-  return "Buyer";
-}
-
-export function RegisterForm({
-  initialRole = "BUYER",
-  next,
-}: {
-  initialRole?: string;
-  next?: string;
-}) {
+/**
+ * Registration creates a buyer account. There is no seller, carrier or
+ * "livreur" choice: this store has one seller (the owner), and a visitor has
+ * nothing to sign up for beyond buying.
+ */
+export function RegisterForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(registerAction, {});
-  const [role, setRole] = useState(
-    ROLES.some((r) => r.value === initialRole) ? initialRole : "BUYER",
-  );
 
   return (
     <form action={formAction} className="mt-6 space-y-4">
       {next ? <input type="hidden" name="next" value={next} /> : null}
-      <div>
-        <span className="block text-sm font-medium text-brand-900">
-          I want to join as
-        </span>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {ROLES.map((r) => {
-            const selected = role === r.value;
-            return (
-              <label
-                key={r.value}
-                className={`cursor-pointer rounded-xl border p-3 text-center transition-colors ${
-                  selected
-                    ? "border-brand-500 bg-brand-50"
-                    : "border-brand-200 bg-surface hover:border-brand-300"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value={r.value}
-                  checked={selected}
-                  onChange={() => setRole(r.value)}
-                  className="sr-only"
-                />
-                <span className="block text-sm font-semibold text-brand-950">
-                  {r.label}
-                </span>
-                <span className="mt-0.5 block text-xs text-brand-900/60">
-                  {r.desc}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-brand-900">
           Name
@@ -116,10 +64,9 @@ export function RegisterForm({
             Creating account…
           </>
         ) : (
-          `Create ${roleLabel(role)} account`
+          "Create account"
         )}
       </button>
     </form>
   );
 }
-

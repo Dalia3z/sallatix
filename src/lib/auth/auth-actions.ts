@@ -79,8 +79,10 @@ export async function registerAction(
 
   if (!email || !email.includes("@")) return { error: "A valid email is required." };
   if (!name) return { error: "Name is required." };
-  const role = String(formData.get("role") ?? "BUYER").trim().toUpperCase();
-  if (!isSelfServiceRole(role)) return { error: "Invalid account type." };
+  // Every account created from /register is a buyer account. The store has one
+  // seller (the owner), so there is no seller or carrier role to choose, and a
+  // submitted `role` field is ignored rather than trusted.
+  const role = "BUYER" as const;
   const issues = passwordIssues(password);
   if (issues.length > 0) {
     return { error: `Password must include ${issues.join(", ")}.` };
@@ -106,8 +108,6 @@ export async function registerAction(
   await createSession(created.id);
   await mergeGuestCartOnLogin(created.id);
   void sendVerificationEmail(created.id, created.email);
-  if (role === "SELLER") redirect("/dashboard/onboarding");
-  if (role === "CARRIER_OPERATOR") redirect("/livreur");
   const next = String(formData.get("next") ?? "").trim();
   if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
   redirect((await getSellerMerchant(created.id)) ? "/dashboard" : "/account/orders");

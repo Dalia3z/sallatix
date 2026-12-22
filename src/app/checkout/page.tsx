@@ -4,6 +4,12 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { getCartWithItems } from "@/lib/cart/cart-queries";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
+import {
+  amountUntilFreeDeliveryMinor,
+  deliveryIsCharged,
+  getDeliveryConfig,
+  resolveOrderTotals,
+} from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { CheckoutForm } from "./checkout-form";
 
@@ -21,6 +27,8 @@ interface GroupSummary {
   merchantName: string;
   itemCount: number;
   subtotal: number;
+  deliveryFee: number;
+  total: number;
   currency: string;
   lines: GroupLine[];
 }
@@ -35,9 +43,10 @@ export default async function CheckoutPage() {
   const cart = result?.ok ? result.data : null;
   if (!cart || cart.items.length === 0) redirect("/cart");
 
+  const delivery = getDeliveryConfig();
   const groups: GroupSummary[] = [];
   const byMerchant = new Map<string, GroupSummary>();
-  let grandTotal = 0;
+  let grandSubtotal = 0;
   let currency = "MAD";
 
   for (const item of cart.items) {
@@ -47,7 +56,7 @@ export default async function CheckoutPage() {
     );
     const lineTotal = unitPrice * item.quantity;
     currency = item.product.currency;
-    grandTotal += lineTotal;
+    grandSubtotal += lineTotal;
 
     let group = byMerchant.get(item.product.merchant.id);
     if (!group) {
@@ -56,6 +65,8 @@ export default async function CheckoutPage() {
         merchantName: item.product.merchant.name,
         itemCount: 0,
         subtotal: 0,
+        deliveryFee: 0,
+        total: 0,
         currency,
         lines: [],
       };
@@ -71,6 +82,14 @@ export default async function CheckoutPage() {
       lineTotal,
     });
   }
+
+  for (const group of groups) {
+    const totals = resolveOrderTotals(group.subtotal, delivery);
+    group.deliveryFee = totals.deliveryFeeMinor;
+    group.total = totals.totalMinor;
+  }
+  const grandTotal = groups.reduce((sum, g) => sum + g.total, 0);
+  const untilFree = amountUntilFreeDeliveryMinor(grandSubtotal, delivery);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -105,20 +124,49 @@ export default async function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex items-center justify-between border-t border-brand-100 pt-3 text-sm">
-              <span className="text-brand-900/70">Subtotal</span>
-              <span className="font-semibold text-brand-950">
-                {formatMinorUnits(group.subtotal, group.currency)}
-              </span>
+            <div className="mt-3 space-y-1 border-t border-brand-100 pt-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-brand-900/70">Subtotal</span>
+                <span className="text-brand-950">
+                  {formatMinorUnits(group.subtotal, group.currency)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-brand-900/70">Delivery</span>
+                <span className="text-brand-950">
+                  {group.deliveryFee === 0
+                    ? "Included"
+                    : formatMinorUnits(group.deliveryFee, group.currency)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between font-semibold">
+                <span className="text-brand-950">Total</span>
+                <span className="text-brand-950">
+                  {formatMinorUnits(group.total, group.currency)}
+                </span>
+              </div>
             </div>
           </section>
         ))}
 
-        <div className="flex items-center justify-between rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
-          <span className="text-base text-brand-900/70">Total (cash on delivery)</span>
-          <span className="text-xl font-bold text-brand-700">
-            {formatMinorUnits(grandTotal, currency)}
-          </span>
+        <div className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-base text-brand-900/70">Total (cash on delivery)</span>
+            <span className="text-xl font-bold text-brand-700">
+              {formatMinorUnits(grandTotal, currency)}
+            </span>
+          </div>
+          {deliveryIsCharged(delivery) ? (
+            <p className="mt-1 text-right text-xs text-brand-900/60">
+              {formatMinorUnits(grandSubtotal, currency)} of items +{" "}
+              {formatMinorUnits(grandTotal - grandSubtotal, currency)} delivery
+            </p>
+          ) : null}
+          {untilFree != null ? (
+            <p className="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
+              Add {formatMinorUnits(untilFree, currency)} more for free delivery.
+            </p>
+          ) : null}
         </div>
       </div>
 

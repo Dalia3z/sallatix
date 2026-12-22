@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { StarRating } from "@/components/star-rating";
 import type { PublicProduct } from "@/lib/catalog/queries";
+import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
 
 const CATEGORY_EMOJI: Record<string, string> = {
@@ -105,15 +106,12 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           <p className="mt-1 truncate text-xs text-brand-900/50">
             {product.merchant.name}
           </p>
-          {product.deliveryFeeMinor == null || product.deliveryFeeMinor === 0 ? (
-            <span className="mt-1.5 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-700">
-              Free delivery
-            </span>
-          ) : (
-            <span className="mt-1.5 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-700">
-              Delivery {formatMinorUnits(product.deliveryFeeMinor, product.currency)}
-            </span>
-          )}
+          <span className="mt-1.5 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-700">
+            {(() => {
+              const label = deliveryDisplayLabel();
+              return label === "Included" ? "Delivery included" : `Delivery ${label}`;
+            })()}
+          </span>
         </div>
       </div>
     </Link>

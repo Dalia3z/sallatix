@@ -1,52 +1,169 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { SellerIdentityBlock } from "@/components/seller-identity";
 
-export const metadata: Metadata = { title: "Terms of Use" };
+export const metadata: Metadata = {
+  title: "Conditions générales de vente",
+  description:
+    "Conditions générales de vente : commande, prix, paiement à la livraison, livraison, rétractation, garanties et responsabilité.",
+};
 
+/**
+ * Conditions générales de vente.
+ *
+ * Neutral on the delivery figure: the fee is set by the seller's fulfilment
+ * agreement and appears in the order summary, so the CGV points there instead
+ * of stating a number that would have to be rewritten.
+ */
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-brand-950">Terms of Use</h1>
-      <p className="mt-2 text-sm text-brand-900/60">Last updated: 2026</p>
+    <main className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+        Conditions générales de vente
+      </h1>
+      <p className="mt-2 text-sm text-brand-900/60">
+        Version en vigueur au 22 décembre 2026.
+      </p>
 
-      <div className="mt-8 space-y-6 rounded-2xl border border-brand-100 bg-surface p-8 text-sm leading-relaxed text-brand-900/80 shadow-card">
+      <div className="mt-8 space-y-8 text-sm leading-relaxed text-brand-900/80">
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">1. The marketplace</h2>
+          <h2 className="text-lg font-semibold text-brand-950">1. Objet</h2>
           <p className="mt-2">
-            Sallatix is a marketplace that connects buyers, sellers, and couriers.
-            Products are listed and fulfilled by independent sellers. Sallatix is not
-            the seller of the products offered.
+            Les présentes conditions régissent la vente à distance des produits
+            proposés sur le site Sallatix aux clients consommateurs au Maroc. Toute
+            commande passée sur le site implique l&apos;acceptation sans réserve de
+            ces conditions. Le vendeur est identifié en bas de page.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">2. Accounts</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            2. Produits et disponibilité
+          </h2>
           <p className="mt-2">
-            You are responsible for maintaining the confidentiality of your account and
-            for all activity under it. Accounts are personal and non-transferable.
+            Les produits sont décrits et illustrés avec le plus grand soin ; les
+            photographies sont indicatives et de légères différences de teinte
+            peuvent exister. Les offres sont valables dans la limite des stocks
+            disponibles. En cas d&apos;indisponibilité après commande, le client est
+            informé et remboursé ou remplacé sans frais.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">3. Orders and payments</h2>
+          <h2 className="text-lg font-semibold text-brand-950">3. Prix</h2>
           <p className="mt-2">
-            Orders are subject to seller confirmation and product availability. Payment
-            is typically cash on delivery, collected by the courier at the time of
-            delivery.
+            Les prix sont indiqués en dirhams marocains (MAD), toutes taxes
+            comprises. Le montant total dû, frais de livraison compris lorsqu&apos;ils
+            s&apos;appliquent, est affiché dans le récapitulatif de la commande avant
+            sa validation : c&apos;est le montant réglé au livreur, sans frais
+            supplémentaires. Le vendeur peut modifier ses prix à tout moment ; le
+            prix applicable est celui affiché au moment de la commande.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">4. Prohibited conduct</h2>
+          <h2 className="text-lg font-semibold text-brand-950">
+            4. Commande et paiement
+          </h2>
           <p className="mt-2">
-            You may not list prohibited or counterfeit items, engage in fraud, or misuse
-            the platform. We may suspend accounts that violate these terms.
+            La commande peut être passée avec ou sans compte client, en indiquant un
+            nom, un téléphone, une adresse de livraison et un e-mail. Le paiement se
+            fait en espèces à la livraison (paiement à la livraison). Aucun paiement
+            n&apos;est prélevé à la commande et aucune carte bancaire n&apos;est
+            demandée. La commande est confirmée par e-mail avec une référence de
+            suivi.
           </p>
         </section>
+
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">5. Liability</h2>
+          <h2 className="text-lg font-semibold text-brand-950">5. Livraison</h2>
           <p className="mt-2">
-            Sallatix provides the platform &quot;as is&quot;. To the extent permitted by
-            law, we are not liable for disputes between buyers and sellers.
+            La livraison est assurée dans toutes les villes du Maroc sous 2 à 4 jours
+            ouvrables après confirmation de la commande. Les modalités et le coût de
+            la livraison sont détaillés sur la page{" "}
+            <Link href="/delivery" className="font-medium text-brand-600 hover:text-brand-700">
+              Livraison
+            </Link>{" "}
+            et rappelés dans le récapitulatif de commande.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">
+            6. Droit de rétractation et retours
+          </h2>
+          <p className="mt-2">
+            Conformément à la loi n° 31-08 édictant des mesures de protection du
+            consommateur, le client dispose d&apos;un délai de{" "}
+            <span className="font-semibold">7 jours</span> à compter de la réception
+            pour exercer son droit de rétractation, sans justification ni pénalité.
+            Les conditions, les exclusions (produits d&apos;hygiène descellés) et les
+            modalités de remboursement sont précisées sur la page{" "}
+            <Link href="/returns" className="font-medium text-brand-600 hover:text-brand-700">
+              Retours et remboursements
+            </Link>
+            .
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">
+            7. Garanties et produits défectueux
+          </h2>
+          <p className="mt-2">
+            Le client bénéficie de la garantie légale contre les vices cachés et les
+            défauts de conformité. Un article reçu endommagé, incomplet ou différent
+            de la commande est remplacé ou remboursé sans frais, à condition d&apos;être
+            signalé dans les 48 heures suivant la réception.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">
+            8. Responsabilité
+          </h2>
+          <p className="mt-2">
+            Le vendeur est responsable de la bonne exécution de la commande jusqu&apos;à
+            sa remise au client. Sa responsabilité ne peut être engagée en cas
+            d&apos;adresse ou de numéro de téléphone erronés communiqués par le
+            client, ni en cas d&apos;indisponibilité du client lors des tentatives de
+            livraison.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">
+            9. Données personnelles
+          </h2>
+          <p className="mt-2">
+            Les données collectées servent uniquement à traiter et livrer les
+            commandes. Elles sont traitées conformément à la{" "}
+            <Link href="/privacy" className="font-medium text-brand-600 hover:text-brand-700">
+              politique de confidentialité
+            </Link>{" "}
+            et à la loi n° 09-08 relative à la protection des personnes physiques à
+            l&apos;égard du traitement des données à caractère personnel.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-brand-950">
+            10. Réclamations et droit applicable
+          </h2>
+          <p className="mt-2">
+            Toute réclamation s&apos;adresse via la{" "}
+            <Link href="/contact" className="font-medium text-brand-600 hover:text-brand-700">
+              page de contact
+            </Link>{" "}
+            en rappelant la référence de commande. Les présentes conditions sont
+            soumises au droit marocain. En cas de litige, une solution amiable est
+            recherchée en priorité ; à défaut, les tribunaux marocains sont
+            compétents.
           </p>
         </section>
       </div>
+
+      <SellerIdentityBlock />
     </main>
   );
 }

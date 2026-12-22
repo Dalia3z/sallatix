@@ -5,16 +5,12 @@ import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = { title: "Create account" };
 
-const VALID_ROLES = new Set(["BUYER", "SELLER", "CARRIER_OPERATOR"]);
-
 export default async function RegisterPage({
   searchParams,
 }: {
   searchParams: Promise<{ role?: string; next?: string }>;
 }) {
   const sp = await searchParams;
-  const requested = String(sp.role ?? "").trim().toUpperCase();
-  const initialRole = VALID_ROLES.has(requested) ? requested : "BUYER";
   const next = String(sp.next ?? "").trim();
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : undefined;
 
@@ -26,9 +22,10 @@ export default async function RegisterPage({
           Create your account
         </h1>
         <p className="mt-1 text-center text-sm text-brand-900/70">
-          Join Sallatix as a buyer, seller, or delivery partner.
+          Create an account to follow your orders and check out faster. You can
+          order without one too.
         </p>
-        <RegisterForm initialRole={initialRole} next={safeNext} />
+        <RegisterForm next={safeNext} />
       </div>
       <p className="mt-6 text-center text-sm text-brand-900/70">
         Already have an account?{" "}
