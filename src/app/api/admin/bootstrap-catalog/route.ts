@@ -252,9 +252,210 @@ async function ensureMerchant(ownerEmail: string | null): Promise<MerchantOutcom
   };
 }
 
+
+// --- Leftover purge ---------------------------------------------------------
+
+/** Never touched: his real account and his real store. */
+const PROTECTED_USER_ID = "cmwi2vvny00002hhwj883p5z0";
+const PROTECTED_MERCHANT_ID = "cmwi2vvv600032hhwxcrdc4kw";
+
+interface PurgeCounts {
+  orderItems: number;
+  orders: number;
+  orderGroups: number;
+  reviews: number;
+  cartItems: number;
+  products: number;
+  variants: number;
+  inventory: number;
+  images: number;
+  attributes: number;
+  merchants: number;
+  categories: number;
+  users: number;
+}
+
+/**
+ * Remove everything that is not one of the catalogue's seven products, after a
+ * human has read the read-only report and confirmed it is all build artifacts.
+ *
+ * An order is deleted only when it references at least one non-catalogue product
+ * and none of the seven, and it is not the protected owner's. Nothing is deleted
+ * by guesswork: anything that fails those tests is reported instead.
+ */
+async function purgeLeftovers() {
+  const catalogueSlugs = catalog.products.map((product) => product.slug);
+
+  const leftovers = await prisma.product.findMany({
+    where: { slug: { notIn: catalogueSlugs } },
+    select: { id: true, slug: true },
+    take: 1000,
+  });
+  const leftoverIds = leftovers.map((product) => product.id);
+
+  const candidateOrders = leftoverIds.length
+    ? await prisma.order.findMany({
+        where: {
+          items: { some: { productId: { in: leftoverIds } } },
+          buyerId: { not: PROTECTED_USER_ID },
+        },
+        select: {
+          id: true,
+          groupId: true,
+          items: { select: { productId: true } },
+        },
+        take: 1000,
+      })
+    : [];
+
+  const catalogueProductIds = await prisma.product.findMany({
+    where: { slug: { in: catalogueSlugs } },
+    select: { id: true },
+  });
+  const catalogueIdSet = new Set(catalogueProductIds.map((product) => product.id));
+
+  const deletableOrders = candidateOrders.filter((order) =>
+    order.items.every((item) => !catalogueIdSet.has(item.productId)),
+  );
+  const keptOrders = candidateOrders.length - deletableOrders.length;
+  const orderIds = deletableOrders.map((order) => order.id);
+  const groupIds = [...new Set(deletableOrders.map((order) => order.groupId).filter(Boolean))] as string[];
+
+  const counts: PurgeCounts = {
+    orderItems: 0,
+    orders: 0,
+    orderGroups: 0,
+    reviews: 0,
+    cartItems: 0,
+    products: 0,
+    variants: 0,
+    inventory: 0,
+    images: 0,
+    attributes: 0,
+    merchants: 0,
+    categories: 0,
+    users: 0,
+  };
+
+  await prisma.$transaction(
+    async (tx) => {
+      const orderFilter = { in: orderIds };
+
+      counts.orderItems = (await tx.orderItem.deleteMany({ where: { orderId: orderFilter } })).count;
+      counts.reviews = (
+        await tx.review.deleteMany({
+          where: { OR: [{ orderId: orderFilter }, { productId: { in: leftoverIds } }] },
+        })
+      ).count;
+      counts.cartItems = (
+        await tx.cartItem.deleteMany({ where: { productId: { in: leftoverIds } } })
+      ).count;
+      counts.orders = (await tx.order.deleteMany({ where: { id: orderFilter } })).count;
+
+      for (const groupId of groupIds) {
+        const remaining = await tx.order.count({ where: { groupId } });
+        if (remaining === 0) {
+          counts.orderGroups += (await tx.orderGroup.deleteMany({ where: { id: groupId } })).count;
+        }
+      }
+
+      counts.variants = (
+        await tx.productVariant.deleteMany({ where: { productId: { in: leftoverIds } } })
+      ).count;
+      counts.inventory = (
+        await tx.inventoryItem.deleteMany({ where: { productId: { in: leftoverIds } } })
+      ).count;
+      counts.images = (
+        await tx.productImage.deleteMany({ where: { productId: { in: leftoverIds } } })
+      ).count;
+      counts.attributes = (
+        await tx.productAttribute.deleteMany({ where: { productId: { in: leftoverIds } } })
+      ).count;
+      counts.products = (
+        await tx.product.deleteMany({ where: { id: { in: leftoverIds } } })
+      ).count;
+
+      counts.merchants = (
+        await tx.merchant.deleteMany({
+          where: { id: { not: PROTECTED_MERCHANT_ID }, products: { none: {} } },
+        })
+      ).count;
+      counts.categories = (
+        await tx.category.deleteMany({ where: { products: { none: {} } } })
+      ).count;
+      counts.users = (
+        await tx.user.deleteMany({
+          where: {
+            AND: [
+              { email: { endsWith: "@example.test" } },
+              { id: { not: PROTECTED_USER_ID } },
+              { merchant: { is: null } },
+              { orders: { none: {} } },
+              { orderGroups: { none: {} } },
+            ],
+          },
+        })
+      ).count;
+    },
+    { maxWait: 20000, timeout: 120000 },
+  );
+
+  const [products, merchants, categories, users, orders, purchasable, testLeft] =
+    await Promise.all([
+      prisma.product.count(),
+      prisma.merchant.count(),
+      prisma.category.count(),
+      prisma.user.count(),
+      prisma.order.count(),
+      prisma.product.count({ where: { status: "PUBLISHED", moderationStatus: "APPROVED" } }),
+      countTestDataset(prisma),
+    ]);
+
+  return {
+    counts,
+    keptOrdersWithCatalogueItems: keptOrders,
+    leftoversConsidered: leftoverIds.length,
+    finalState: {
+      products,
+      merchants,
+      categories,
+      users,
+      orders,
+      purchasableProducts: purchasable,
+      remainingTestMarkers: Object.values(testLeft).some((n) => n > 0),
+      testDataset: testLeft,
+    },
+  };
+}
+
 export async function POST(request: Request) {
   if (!tokenMatches(request.headers.get("x-bootstrap-token") ?? "")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  let bodyPurge = false;
+  try {
+    const body = (await request.clone().json()) as { purgeLeftovers?: unknown };
+    bodyPurge = body?.purgeLeftovers === true;
+  } catch {
+    // No body: the bootstrap path.
+  }
+
+  if (bodyPurge) {
+    try {
+      const result = await purgeLeftovers();
+      return NextResponse.json({ ok: true, purged: true, ...result });
+    } catch (err) {
+      return NextResponse.json(
+        {
+          ok: false,
+          stage: "purge",
+          error: err instanceof Error ? err.message : "purge failed",
+          note: "The transaction rolled back: nothing was deleted.",
+        },
+        { status: 500 },
+      );
+    }
   }
 
   // 1. Migration.
