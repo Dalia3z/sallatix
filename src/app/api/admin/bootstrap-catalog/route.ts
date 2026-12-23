@@ -458,6 +458,131 @@ export async function POST(request: Request) {
   });
 }
 
-export async function GET() {
-  return NextResponse.json({ error: "POST only" }, { status: 405 });
+/**
+ * READ-ONLY REPORT. GET with the same token. Deletes nothing.
+ *
+ * Lists every product that is not one of the catalogue's, every order that
+ * references one of them, and every order that belongs to a non-test buyer, so a
+ * human can decide what is a build artifact and what is a customer's order.
+ */
+export async function GET(request: Request) {
+  if (!tokenMatches(request.headers.get("x-bootstrap-token") ?? "")) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const catalogueSlugs = catalog.products.map((product) => product.slug);
+
+  const others = await prisma.product.findMany({
+    where: { slug: { notIn: catalogueSlugs } },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      createdAt: true,
+      status: true,
+      moderationStatus: true,
+      priceMinor: true,
+      currency: true,
+      merchant: { select: { name: true, slug: true, status: true } },
+      images: { select: { id: true }, take: 1 },
+      inventory: { select: { onHand: true, reserved: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 300,
+  });
+
+  const otherIds = others.map((product) => product.id);
+
+  const orderSelect = {
+    id: true,
+    reference: true,
+    createdAt: true,
+    status: true,
+    paymentState: true,
+    totalMinor: true,
+    currency: true,
+    shippingAddressId: true,
+    buyer: { select: { email: true } },
+    contactEmail: true,
+    shipment: { select: { id: true, state: true } },
+    items: { select: { nameSnapshot: true, productId: true, quantity: true } },
+  } as const;
+
+  const ordersOnOthers = otherIds.length
+    ? await prisma.order.findMany({
+        where: { items: { some: { productId: { in: otherIds } } } },
+        select: orderSelect,
+        orderBy: { createdAt: "asc" },
+        take: 300,
+      })
+    : [];
+
+  const realBuyerOrders = await prisma.order.findMany({
+    where: {
+      OR: [
+        { buyer: { email: { not: { endsWith: "@example.test" } } } },
+        {
+          AND: [
+            { contactEmail: { not: null } },
+            { contactEmail: { not: { endsWith: "@example.test" } } },
+          ],
+        },
+      ],
+    },
+    select: orderSelect,
+    orderBy: { createdAt: "asc" },
+    take: 300,
+  });
+
+  const domainOf = (email: string | null | undefined): string | null => {
+    if (!email || !email.includes("@")) return null;
+    return email.split("@")[1] ?? null;
+  };
+
+  const shapeOrder = (order: (typeof realBuyerOrders)[number]) => ({
+    id: order.id,
+    reference: order.reference,
+    createdAt: order.createdAt,
+    status: order.status,
+    paymentState: order.paymentState,
+    totalMinor: order.totalMinor,
+    currency: order.currency,
+    buyerEmailDomain: domainOf(order.buyer?.email) ?? domainOf(order.contactEmail),
+    buyerIsTestAccount: (order.buyer?.email ?? "").endsWith("@example.test"),
+    hasDeliveryAddress: order.shippingAddressId !== null,
+    hasShipment: order.shipment !== null,
+    shipmentState: order.shipment?.state ?? null,
+    items: order.items.map((item) => ({
+      name: item.nameSnapshot,
+      quantity: item.quantity,
+      productId: item.productId,
+    })),
+  });
+
+  return NextResponse.json({
+    ok: true,
+    readOnly: true,
+    catalogueSlugs,
+    productsNotInCatalogue: others.map((product) => ({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      merchant: product.merchant.name,
+      merchantSlug: product.merchant.slug,
+      merchantStatus: product.merchant.status,
+      createdAt: product.createdAt,
+      hasImages: product.images.length > 0,
+      status: product.status,
+      moderationStatus: product.moderationStatus,
+      purchasable:
+        product.status === "PUBLISHED" &&
+        product.moderationStatus === "APPROVED" &&
+        product.merchant.status === "ACTIVE",
+      stock: product.inventory.reduce((sum, row) => sum + (row.onHand - row.reserved), 0),
+      priceMinor: product.priceMinor,
+      currency: product.currency,
+    })),
+    ordersReferencingThem: ordersOnOthers.map(shapeOrder),
+    ordersOwnedByRealBuyers: realBuyerOrders.map(shapeOrder),
+  });
 }
