@@ -380,7 +380,9 @@ export async function POST(request: Request) {
   // 4. Import first, so the store is never empty.
   let imported;
   try {
-    imported = await importCatalogData(prisma, catalog);
+    imported = await importCatalogData(prisma, catalog, {
+      merchantId: merchant.merchantId,
+    });
   } catch (err) {
     return NextResponse.json(
       {

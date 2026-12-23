@@ -91,6 +91,12 @@ export interface ImportOptions {
   imagesDir?: string;
   dryRun?: boolean;
   createMerchant?: boolean;
+  /**
+   * Import onto this merchant and skip the slug lookup entirely. The caller has
+   * already resolved the store's merchant, so a catalogue slug that does not
+   * match a live store must not stop the import or rename anything.
+   */
+  merchantId?: string;
 }
 
 export interface ImportSummary {
@@ -280,11 +286,23 @@ export async function importCatalogData(
     skipped: [],
   };
 
-  // --- Merchant: must already exist, or be created deliberately ------------
-  let merchant = await prisma.merchant.findUnique({
-    where: { slug: catalog.merchant.slug },
-    select: { id: true, slug: true },
-  });
+  // --- Merchant: the caller's choice first, then the catalogue's slug -------
+  let merchant: { id: string; slug: string } | null = null;
+
+  if (options.merchantId) {
+    merchant = await prisma.merchant.findUnique({
+      where: { id: options.merchantId },
+      select: { id: true, slug: true },
+    });
+    if (!merchant) {
+      fail(`No merchant with id "${options.merchantId}".`);
+    }
+  } else {
+    merchant = await prisma.merchant.findUnique({
+      where: { slug: catalog.merchant.slug },
+      select: { id: true, slug: true },
+    });
+  }
 
   if (!merchant && catalog.merchant.ownerEmail) {
     const owner = await prisma.user.findUnique({
