@@ -366,6 +366,33 @@ export async function advanceFulfillmentAction(
   redirect(`/dashboard/orders/${orderId}`);
 }
 
+/**
+ * Cancel an order the seller will not fulfil (seller).
+ *
+ * A cash-on-delivery store takes orders from anyone who types a phone number:
+ * a wrong number, a duplicate, a prank, or a buyer who changed their mind
+ * before dispatch. Until now the only action on a fresh order was "Confirm
+ * order", so an order the seller could not fulfil stayed in
+ * PENDING_CONFIRMATION for ever and its stock stayed reserved. The order state
+ * machine decides which states may reach CANCELLED; the client sends only the
+ * order id.
+ */
+export async function cancelSellerOrderAction(
+  _prev: OrderFormState,
+  formData: FormData,
+): Promise<OrderFormState> {
+  const orderId = String(formData.get("orderId") ?? "");
+  const ctx = await getAuthContext();
+  const seller = ctx ? await requireSellerOrder(orderId) : { error: "You must be signed in." };
+  if ("error" in seller) return { error: seller.error };
+  const result = await transitionOrder(orderId, seller.status, "CANCELLED", "SELLER", ctx!.userId, "ORDER_CANCELLED", true);
+  if (result.error) return result;
+  await writeAuditLog({ actorId: ctx!.userId, action: "ORDER_CANCELLED", entityType: "Order", entityId: orderId });
+  revalidatePath(`/dashboard/orders/${orderId}`);
+  revalidatePath("/dashboard/orders");
+  redirect(`/dashboard/orders/${orderId}`);
+}
+
 export async function approveCancellationAction(
   _prev: OrderFormState,
   formData: FormData,

@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 import {
   advanceFulfillmentAction,
   approveCancellationAction,
+  cancelSellerOrderAction,
   confirmOrderAction,
   startFulfillmentAction,
 } from "@/lib/commerce/order-actions";
 import { nextSellerFulfilmentStep } from "@/lib/commerce/fulfillment";
+import { canTransition, type OrderState } from "@/lib/domain/order-state";
 
 function ActionForm({
   action,
@@ -38,23 +40,40 @@ function ActionForm({
   );
 }
 
+/**
+ * The order's next seller action, plus cancellation whenever the state machine
+ * allows it. A buyer-requested cancellation is approved with its own button, so
+ * that state shows only that one.
+ */
 export function OrderActionButtons({ orderId, status }: { orderId: string; status: string }) {
+  const cancelForm =
+    status === "CANCELLATION_REQUESTED" || !canTransition(status as OrderState, "CANCELLED") ? null : (
+      <ActionForm action={cancelSellerOrderAction} orderId={orderId} label="Cancel order" />
+    );
+
+  let primary: ReactNode = null;
   if (status === "PENDING_CONFIRMATION") {
-    return <ActionForm action={confirmOrderAction} orderId={orderId} label="Confirm order" />;
-  }
-  if (status === "CONFIRMED") {
-    return <ActionForm action={startFulfillmentAction} orderId={orderId} label="Start fulfillment" />;
-  }
-  if (status === "CANCELLATION_REQUESTED") {
-    return (
+    primary = <ActionForm action={confirmOrderAction} orderId={orderId} label="Confirm order" />;
+  } else if (status === "CONFIRMED") {
+    primary = <ActionForm action={startFulfillmentAction} orderId={orderId} label="Start fulfillment" />;
+  } else if (status === "CANCELLATION_REQUESTED") {
+    primary = (
       <ActionForm action={approveCancellationAction} orderId={orderId} label="Approve cancellation" />
     );
+  } else {
+    // Everything between "ready to prepare" and "delivered" is the seller's own
+    // fulfilment work; without this the order stalled at preparation forever.
+    const step = nextSellerFulfilmentStep(status);
+    if (step) {
+      primary = <ActionForm action={advanceFulfillmentAction} orderId={orderId} label={step.label} />;
+    }
   }
-  // Everything between "ready to prepare" and "delivered" is the seller's own
-  // fulfilment work; without this the order stalled at preparation forever.
-  const step = nextSellerFulfilmentStep(status);
-  if (step) {
-    return <ActionForm action={advanceFulfillmentAction} orderId={orderId} label={step.label} />;
-  }
-  return null;
+
+  if (!primary && !cancelForm) return null;
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      {primary}
+      {cancelForm}
+    </div>
+  );
 }
