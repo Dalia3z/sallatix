@@ -360,6 +360,13 @@ export function listNotifications(limit = 50) {
         status: true,
         title: true,
         createdAt: true,
+        // The last delivery attempt, so a failed send shows why instead of
+        // only that it failed.
+        attempts: {
+          take: 1,
+          orderBy: { attemptedAt: "desc" },
+          select: { success: true, error: true },
+        },
       },
     }),
   );

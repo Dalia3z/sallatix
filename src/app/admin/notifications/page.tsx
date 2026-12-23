@@ -17,8 +17,17 @@ const notificationColumns: TableColumn[] = [
   { key: "type", header: "Type" },
   { key: "status", header: "Status" },
   { key: "title", header: "Title" },
+  { key: "detail", header: "Last delivery attempt" },
   { key: "created", header: "Created" },
 ];
+
+function describeLastAttempt(
+  attempt: { success: boolean; error: string | null } | undefined,
+): string {
+  if (!attempt) return "—";
+  if (attempt.success) return "delivered";
+  return attempt.error ?? "failed";
+}
 
 const ticketColumns: TableColumn[] = [
   { key: "subject", header: "Subject" },
@@ -61,6 +70,7 @@ export default async function AdminNotificationsPage() {
                 type: n.type,
                 status: <StatusBadge label={n.status} tone={autoTone(n.status)} />,
                 title: n.title,
+                detail: describeLastAttempt(n.attempts[0]),
                 created: formatDateTime(n.createdAt),
               }))}
             />
