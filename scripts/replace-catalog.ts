@@ -49,10 +49,8 @@ async function main(): Promise<void> {
 
     console.log("[replace] 2/2 removing the TEST dataset");
     const cleaned = await cleanupTestDataset(prisma, { allowProduction: production });
-    console.log(
-      `[replace] removed products=${cleaned.products} merchants=${cleaned.merchants} ` +
-        `users=${cleaned.users} categories=${cleaned.categories}`,
-    );
+    console.log(`[replace] deleted: ${JSON.stringify(cleaned.counts)}`);
+    console.log(`[replace] kept: ${JSON.stringify(cleaned.kept)}`);
 
     const finalCount = await prisma.product.count({
       where: { status: "PUBLISHED", moderationStatus: "APPROVED" },

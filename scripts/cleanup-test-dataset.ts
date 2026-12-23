@@ -60,10 +60,186 @@ export async function countTestDataset(db: PrismaClient) {
   };
 }
 
+export interface CleanupCounts {
+  orderItems: number;
+  orders: number;
+  orderGroups: number;
+  payments: number;
+  settlements: number;
+  shipments: number;
+  orderEvents: number;
+  disputes: number;
+  reviews: number;
+  cartItems: number;
+  carts: number;
+  products: number;
+  variants: number;
+  inventory: number;
+  images: number;
+  categories: number;
+  merchants: number;
+  users: number;
+  addresses: number;
+}
+
+export interface CleanupReport {
+  dryRun: boolean;
+  counts: CleanupCounts;
+  kept: {
+    ordersWithRealItems: number;
+    ordersOwnedByRealBuyers: number;
+    testProductsStillReferenced: number;
+    testMerchantsStillHoldingProducts: number;
+    testUsersStillOwningOrders: number;
+  };
+}
+
+const isTestSlug = (slug: string | null | undefined): boolean =>
+  typeof slug === "string" && slug.startsWith("test-");
+
+const isTestEmail = (email: string | null | undefined): boolean =>
+  typeof email === "string" && email.endsWith("@example.test");
+
+/**
+ * Work out what can go, without deleting anything.
+ *
+ * An order is deletable only when every item in it is a TEST product and the
+ * buyer is a guest or a @example.test account. An order that contains any real
+ * product is kept, and so is every TEST product it still references: a foreign
+ * key cannot be argued with, and deleting a real order to remove a test row
+ * would be the wrong trade.
+ */
+async function planCleanup(db: PrismaClient) {
+  const orders = await db.order.findMany({
+    where: { items: { some: {} } },
+    select: {
+      id: true,
+      groupId: true,
+      buyerId: true,
+      buyer: { select: { email: true } },
+      items: { select: { productId: true, product: { select: { slug: true } } } },
+    },
+    take: 5000,
+  });
+
+  const deletableOrders: string[] = [];
+  const keptOrderIds: string[] = [];
+  let ordersOwnedByRealBuyers = 0;
+  const referencedProductIds = new Set<string>();
+
+  for (const order of orders) {
+    const allTestItems = order.items.every((item) => isTestSlug(item.product.slug));
+    const testBuyer = order.buyerId === null || isTestEmail(order.buyer?.email);
+    if (allTestItems && testBuyer) {
+      deletableOrders.push(order.id);
+      continue;
+    }
+    keptOrderIds.push(order.id);
+    if (!testBuyer) ordersOwnedByRealBuyers += 1;
+    for (const item of order.items) {
+      if (isTestSlug(item.product.slug)) referencedProductIds.add(item.productId);
+    }
+  }
+
+  const groupIds = [
+    ...new Set(
+      orders.filter((o) => deletableOrders.includes(o.id) && o.groupId).map((o) => o.groupId!),
+    ),
+  ];
+
+  return {
+    deletableOrderIds: deletableOrders,
+    keptOrderIds,
+    groupIds,
+    referencedProductIds: [...referencedProductIds],
+    ordersOwnedByRealBuyers,
+  };
+}
+
+async function countPlan(db: PrismaClient) {
+  const plan = await planCleanup(db);
+  const orderFilter = { in: plan.deletableOrderIds };
+  const referenced = plan.referencedProductIds;
+
+  const [
+    orderItems,
+    payments,
+    settlements,
+    shipments,
+    orderEvents,
+    disputes,
+    reviews,
+    cartItems,
+    carts,
+    products,
+    variants,
+    inventory,
+    images,
+    categories,
+    merchants,
+    users,
+    addresses,
+  ] = await Promise.all([
+    db.orderItem.count({ where: { orderId: orderFilter } }),
+    db.payment.count({ where: { orderId: orderFilter } }),
+    db.settlement.count({ where: { orderId: orderFilter } }),
+    db.shipment.count({ where: { orderId: orderFilter } }),
+    db.orderEvent.count({ where: { orderId: orderFilter } }),
+    db.dispute.count({ where: { orderId: orderFilter } }),
+    db.review.count({ where: { OR: [{ orderId: orderFilter }, { product: testProduct }, { merchant: testMerchant }] } }),
+    db.cartItem.count({ where: { OR: [{ product: testProduct }, { cart: { user: testUser } }] } }),
+    db.cart.count({ where: { user: testUser } }),
+    db.product.count({ where: { AND: [testProduct, { id: { notIn: referenced } }] } }),
+    db.productVariant.count({ where: { product: { AND: [testProduct, { id: { notIn: referenced } }] } } }),
+    db.inventoryItem.count({ where: { product: { AND: [testProduct, { id: { notIn: referenced } }] } } }),
+    db.productImage.count({ where: { product: { AND: [testProduct, { id: { notIn: referenced } }] } } }),
+    db.category.count({ where: testCategory }),
+    db.merchant.count({ where: testMerchant }),
+    db.user.count({ where: testUser }),
+    db.address.count({ where: { user: testUser } }),
+  ]);
+
+  const counts: CleanupCounts = {
+    orderItems,
+    orders: plan.deletableOrderIds.length,
+    orderGroups: plan.groupIds.length,
+    payments,
+    settlements,
+    shipments,
+    orderEvents,
+    disputes,
+    reviews,
+    cartItems,
+    carts,
+    products,
+    variants,
+    inventory,
+    images,
+    categories,
+    merchants,
+    users,
+    addresses,
+  };
+
+  const kept = {
+    ordersWithRealItems: plan.keptOrderIds.length,
+    ordersOwnedByRealBuyers: plan.ordersOwnedByRealBuyers,
+    testProductsStillReferenced: referenced.length,
+    testMerchantsStillHoldingProducts: await db.merchant.count({
+      where: { AND: [testMerchant, { products: { some: {} } }] },
+    }),
+    testUsersStillOwningOrders: await db.user.count({
+      where: { AND: [testUser, { orders: { some: {} } }] },
+    }),
+  };
+
+  return { plan, counts, kept };
+}
+
 export async function cleanupTestDataset(
   db: PrismaClient,
   options: CleanupOptions = {},
-): Promise<CleanupSummary> {
+): Promise<CleanupReport> {
   if (options.allowProduction) {
     if (!options.confirmed && process.env.CONFIRM_DELETE !== CONFIRM_VALUE) {
       throw new Error(
@@ -76,67 +252,76 @@ export async function cleanupTestDataset(
     await verifyDevBranch(db);
   }
 
+  const { plan, counts, kept } = await countPlan(db);
+
   if (options.dryRun) {
-    const would = await countTestDataset(db);
-    console.log("[cleanup] DRY RUN - nothing deleted. Would delete:", JSON.stringify(would));
-    return { ...would, carts: 0, dryRun: true };
+    console.log("[cleanup] DRY RUN - nothing deleted.");
+    console.log("[cleanup] would delete:", JSON.stringify(counts));
+    console.log("[cleanup] would keep:", JSON.stringify(kept));
+    return { dryRun: true, counts, kept };
   }
 
-  const result = await db.$transaction(async (tx) => {
-    const testCarts = await tx.cart.findMany({
-      where: { user: testUser },
-      select: { id: true },
-    });
-    const testCartIds = testCarts.map((c) => c.id);
+  // Dependency order. Order children cascade from the order row, but order_items
+  // point at products with RESTRICT, so they go first.
+  const orderFilter = { in: plan.deletableOrderIds };
 
-    // 1. Cart items on test products OR in a test user's cart.
-    await tx.cartItem.deleteMany({
-      where: { OR: [{ product: testProduct }, { cartId: { in: testCartIds } }] },
-    });
+  await db.$transaction(
+    async (tx) => {
+      await tx.orderItem.deleteMany({ where: { orderId: orderFilter } });
+      await tx.order.deleteMany({ where: { id: orderFilter } });
 
-    // 2. Reviews on test products or test merchants.
-    await tx.review.deleteMany({
-      where: { OR: [{ product: testProduct }, { merchant: testMerchant }] },
-    });
+      // Order groups left with no orders at all.
+      for (const groupId of plan.groupIds) {
+        const remaining = await tx.order.count({ where: { groupId } });
+        if (remaining === 0) {
+          await tx.orderGroup.deleteMany({ where: { id: groupId } });
+        }
+      }
 
-    // 3. Test products (DB-level CASCADE removes variants, inventory,
-    //    inventory movements, attributes, images and moderation records).
-    const products = await tx.product.deleteMany({ where: testProduct });
+      await tx.cartItem.deleteMany({
+        where: { OR: [{ product: testProduct }, { cart: { user: testUser } }] },
+      });
+      await tx.review.deleteMany({
+        where: { OR: [{ product: testProduct }, { merchant: testMerchant }] },
+      });
 
-    // 4. Test merchants (CASCADE removes settings, verifications, carrier prefs).
-    const merchants = await tx.merchant.deleteMany({ where: testMerchant });
+      // TEST products, except any still referenced by an order we kept.
+      const deletableProducts = {
+        AND: [testProduct, { id: { notIn: plan.referencedProductIds } }],
+      };
+      await tx.product.deleteMany({ where: deletableProducts });
 
-    // 5. Test users' carts (any remaining non-test items were cleared in step 1).
-    const carts = await tx.cart.deleteMany({ where: { id: { in: testCartIds } } });
+      await tx.cart.deleteMany({ where: { user: testUser } });
+      await tx.address.deleteMany({ where: { user: testUser } });
 
-    // 6. Test users (CASCADE removes any remaining merchant/cart/address records).
-    const users = await tx.user.deleteMany({ where: testUser });
+      // Merchants only when nothing of theirs is left.
+      await tx.merchant.deleteMany({
+        where: { AND: [testMerchant, { products: { none: {} } }] },
+      });
+      // Users only when nothing of theirs is left: a kept order keeps its buyer.
+      await tx.user.deleteMany({
+        where: {
+          AND: [
+            testUser,
+            { merchant: { is: null } },
+            { orders: { none: {} } },
+            { orderGroups: { none: {} } },
+          ],
+        },
+      });
+      await tx.category.deleteMany({
+        where: { AND: [testCategory, { products: { none: {} } }] },
+      });
+    },
+    { maxWait: 20000, timeout: 120000 },
+  );
 
-    // 7. Test categories (products already removed, so no SetNull side effects).
-    const categories = await tx.category.deleteMany({ where: testCategory });
+  const after = await countTestDataset(db);
+  console.log("[cleanup] deleted:", JSON.stringify(counts));
+  console.log("[cleanup] kept:", JSON.stringify(kept));
+  console.log("[cleanup] remaining test-marked records:", JSON.stringify(after));
 
-    return {
-      products: products.count,
-      merchants: merchants.count,
-      carts: carts.count,
-      users: users.count,
-      categories: categories.count,
-      dryRun: false,
-    };
-  });
-
-  console.log("[cleanup] deleted:", JSON.stringify(result));
-
-  const remaining = await countTestDataset(db);
-  console.log("[cleanup] remaining test-marked records:", JSON.stringify(remaining));
-
-  if (Object.values(remaining).some((n) => n > 0)) {
-    console.warn("[cleanup] WARNING: some test-marked records remain — review manually.");
-  } else {
-    console.log("[cleanup] OK: no test-marked records remain.");
-  }
-
-  return result;
+  return { dryRun: false, counts, kept };
 }
 
 const invokedDirectly = process.argv[1]?.endsWith("cleanup-test-dataset.ts") ?? false;
