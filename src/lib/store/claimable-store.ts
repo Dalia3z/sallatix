@@ -27,6 +27,15 @@ export interface ClaimableStore {
   ownerEmail: string;
 }
 
+interface ClaimableStoreRow {
+  id: string;
+  name: string;
+  slug: string;
+  createdAt: Date;
+  owner: { email: string };
+  _count: { products: number };
+}
+
 /**
  * The single store worth offering: an ACTIVE merchant, owned by a fixture
  * account that has no password at all (so nobody can sign in as it), which is
@@ -34,32 +43,41 @@ export interface ClaimableStore {
  * keeps its normal onboarding path.
  */
 export async function findClaimableStore(): Promise<ClaimableStore | null> {
-  const merchants = await prisma.merchant.findMany({
-    where: {
-      status: "ACTIVE",
-      OR: FIXTURE_EMAIL_SUFFIXES.map((suffix) => ({
-        owner: {
-          email: { endsWith: suffix, mode: "insensitive" as const },
-          // No password means the account cannot be signed into at all.
-          passwordHash: null,
-        },
-      })),
-    },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      createdAt: true,
-      owner: { select: { email: true } },
-      _count: {
-        select: {
-          products: { where: { status: "PUBLISHED", moderationStatus: "APPROVED" } },
+  let merchants: ClaimableStoreRow[];
+  try {
+    merchants = await prisma.merchant.findMany({
+      where: {
+        status: "ACTIVE",
+        OR: FIXTURE_EMAIL_SUFFIXES.map((suffix) => ({
+          owner: {
+            email: { endsWith: suffix, mode: "insensitive" as const },
+            // No password means the account cannot be signed into at all.
+            passwordHash: null,
+          },
+        })),
+      },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        createdAt: true,
+        owner: { select: { email: true } },
+        _count: {
+          select: {
+            products: {
+              where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+            },
+          },
         },
       },
-    },
-    orderBy: { createdAt: "asc" },
-    take: 25,
-  });
+      orderBy: { createdAt: "asc" },
+      take: 25,
+    });
+  } catch {
+    // A recovery path must never be the reason a page fails: with no answer,
+    // the dashboard keeps its ordinary onboarding route.
+    return null;
+  }
 
   const selling = merchants.filter((merchant) => merchant._count.products > 0);
   if (selling.length === 0) return null;
