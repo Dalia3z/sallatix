@@ -150,6 +150,7 @@ export async function updateMerchantProfileAction(
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/store");
   return { ok: true };
 }
 

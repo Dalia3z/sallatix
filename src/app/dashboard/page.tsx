@@ -5,6 +5,9 @@ import { getSellerMerchant } from "@/lib/auth/seller";
 import { prisma } from "@/lib/db";
 import { getSellerStats, listSellerOrders } from "@/lib/commerce/order-queries";
 import { getSellerLowStock } from "@/lib/catalog/queries";
+import { STORE_BRAND_NAME } from "@/lib/store/brand";
+import { findClaimableStore } from "@/lib/store/claimable-store";
+import { ClaimStorePanel } from "./_components/claim-store-panel";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { StatCard } from "@/components/stat-card";
 import { autoTone, StatusBadge } from "@/app/admin/_components/ui";
@@ -14,7 +17,21 @@ export default async function DashboardPage() {
   if (!ctx) redirect("/login");
 
   const merchant = await getSellerMerchant(ctx.userId);
-  if (!merchant) redirect("/dashboard/onboarding");
+  if (!merchant) {
+    // A store whose owner is a leftover test account cannot be reached by
+    // anyone. Offer the signed-in person the chance to link it, rather than
+    // sending them to an application form that would create a second store.
+    const claimable = await findClaimableStore();
+    if (!claimable) redirect("/dashboard/onboarding");
+    return (
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-brand-950">Overview</h1>
+        <div className="mt-4">
+          <ClaimStorePanel store={claimable} defaultName={STORE_BRAND_NAME} />
+        </div>
+      </div>
+    );
+  }
 
   if (merchant.status === "PENDING_REVIEW") {
     return (

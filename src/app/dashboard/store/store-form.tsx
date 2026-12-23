@@ -31,6 +31,15 @@ export function StoreSetupForm({ profile }: { profile: StoreProfile | null }) {
 
   return (
     <form action={formAction} className="mt-6 space-y-4">
+      {state.error ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          {state.error}
+        </p>
+      ) : null}
+
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-brand-900">
           Store name
@@ -40,10 +49,14 @@ export function StoreSetupForm({ profile }: { profile: StoreProfile | null }) {
           name="name"
           type="text"
           required
+          maxLength={120}
           defaultValue={profile?.name ?? ""}
           className={inputClass}
         />
         <FieldError message={state.errors?.name} />
+        <p className="mt-1 text-xs text-brand-900/60">
+          This is the name buyers see on every product card and on their orders.
+        </p>
       </div>
 
       <div>
@@ -142,11 +155,6 @@ export function StoreSetupForm({ profile }: { profile: StoreProfile | null }) {
         />
       </div>
 
-      {state.error ? (
-        <p role="alert" className="text-sm text-red-600">
-          {state.error}
-        </p>
-      ) : null}
       {state.ok ? (
         <p className="text-sm font-medium text-green-600">Saved ✓</p>
       ) : null}
