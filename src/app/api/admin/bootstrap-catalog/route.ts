@@ -1,33 +1,27 @@
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import {
-  PENDING_MIGRATION,
-  migrationChecksum,
-} from "@/lib/admin/pending-migration";
+import { hashPassword } from "@/lib/auth/password";
+import { PENDING_MIGRATION, migrationChecksum } from "@/lib/admin/pending-migration";
 import catalogJson from "../../../../../catalog/products.json";
 import {
   cleanupTestDataset,
   countTestDataset,
 } from "../../../../../scripts/cleanup-test-dataset";
-import {
-  importCatalogData,
-  type CatalogFile,
-} from "../../../../../scripts/import-products";
+import { importCatalogData, type CatalogFile } from "../../../../../scripts/import-products";
 
 /**
- * ONE-SHOT CATALOGUE BOOTSTRAP.
+ * ONE-SHOT CATALOGUE BOOTSTRAP. Runs inside the deployment, where the database
+ * URL already exists, because the owner has a phone and no terminal.
  *
- * Runs inside the deployment, where the database URL already exists, because the
- * owner has a phone and no terminal:
  *   1. applies the one pending migration (guest checkout) if it is missing,
- *   2. imports the seven real products,
- *   3. deletes the TEST dataset, but only if the import left something to sell.
+ *   2. finds or creates the store's merchant,
+ *   3. imports the seven real products,
+ *   4. deletes the TEST dataset, but only if the import left something to sell.
  *
  * DISPOSABLE: guarded by one hardcoded token, meant to be called once and then
  * deleted from the codebase together with lib/admin/pending-migration.ts.
- *
- * POST only. Header: x-bootstrap-token. Compared in constant time.
+ * POST only. Header: x-bootstrap-token, compared in constant time.
  */
 
 export const dynamic = "force-dynamic";
@@ -47,19 +41,15 @@ function tokenMatches(provided: string): boolean {
 
 async function columnExists(table: string, column: string): Promise<boolean> {
   const rows = await prisma.$queryRaw<Array<{ column_name: string }>>`
-    SELECT column_name
-    FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = ${table}
-      AND column_name = ${column}
+    SELECT column_name FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = ${table} AND column_name = ${column}
   `;
   return rows.length > 0;
 }
 
 async function prismaMigrationsTableExists(): Promise<boolean> {
   const rows = await prisma.$queryRaw<Array<{ table_name: string }>>`
-    SELECT table_name
-    FROM information_schema.tables
+    SELECT table_name FROM information_schema.tables
     WHERE table_schema = 'public' AND table_name = '_prisma_migrations'
   `;
   return rows.length > 0;
@@ -67,20 +57,13 @@ async function prismaMigrationsTableExists(): Promise<boolean> {
 
 async function migrationRecorded(name: string): Promise<boolean> {
   const rows = await prisma.$queryRaw<Array<{ migration_name: string }>>`
-    SELECT migration_name
-    FROM _prisma_migrations
-    WHERE migration_name = ${name}
-      AND finished_at IS NOT NULL
-      AND rolled_back_at IS NULL
+    SELECT migration_name FROM _prisma_migrations
+    WHERE migration_name = ${name} AND finished_at IS NOT NULL AND rolled_back_at IS NULL
   `;
   return rows.length > 0;
 }
 
-/**
- * Split a migration file into statements on ";" and drop chunks that hold only
- * comments. The migration has no semicolons inside literals, so this is exact
- * for it; anything more clever would be guessing.
- */
+/** Split on ";" and drop chunks that hold only comments. */
 function splitStatements(sql: string): string[] {
   return sql
     .split(";")
@@ -114,12 +97,10 @@ class MigrationError extends Error {
 }
 
 async function applyPendingMigration(): Promise<MigrationOutcome> {
-  const name = PENDING_MIGRATION.name;
-  const sql = PENDING_MIGRATION.sql;
+  const { name, sql } = PENDING_MIGRATION;
   const checksum = migrationChecksum(sql);
   const statements = splitStatements(sql);
 
-  // Already applied? Either the schema says so, or Prisma already recorded it.
   if (await columnExists("orders", "contactEmail")) {
     return { status: "already-applied", name, statements: 0, checksum };
   }
@@ -127,8 +108,6 @@ async function applyPendingMigration(): Promise<MigrationOutcome> {
     return { status: "recorded-but-column-missing", name, statements: 0, checksum };
   }
 
-  // One transaction for the DDL and the _prisma_migrations row, so a failure
-  // leaves the database exactly as it was.
   await prisma.$transaction(
     async (tx) => {
       for (let i = 0; i < statements.length; i += 1) {
@@ -143,7 +122,6 @@ async function applyPendingMigration(): Promise<MigrationOutcome> {
           );
         }
       }
-
       const now = new Date();
       try {
         await tx.$executeRawUnsafe(
@@ -174,20 +152,120 @@ async function applyPendingMigration(): Promise<MigrationOutcome> {
   return { status: "applied", name, statements: statements.length, checksum };
 }
 
+interface MerchantOutcome {
+  status: "existing" | "created" | "ambiguous";
+  merchantId?: string;
+  merchantSlug?: string;
+  userId?: string;
+  userCreated?: boolean;
+  candidates?: Array<{ id: string; email: string; role: string; merchantSlug: string | null }>;
+}
+
+/**
+ * Find or create the store's merchant. The owner is the single non-test account
+ * on the site; with more than one, the route refuses to guess and returns the
+ * candidates, and an ownerEmail in the request body settles it.
+ */
+async function ensureMerchant(ownerEmail: string | null): Promise<MerchantOutcome> {
+  const nonTestUsers = await prisma.user.findMany({
+    where: { email: { not: { endsWith: "@example.test" } } },
+    select: { id: true, email: true, role: true, merchant: { select: { id: true, slug: true } } },
+    take: 10,
+    orderBy: { createdAt: "asc" },
+  });
+
+  const owned = nonTestUsers.find((user) => user.merchant !== null);
+  if (owned?.merchant) {
+    return {
+      status: "existing",
+      merchantId: owned.merchant.id,
+      merchantSlug: owned.merchant.slug,
+      userId: owned.id,
+    };
+  }
+
+  let ownerId: string | null = null;
+  let userCreated = false;
+
+  if (ownerEmail) {
+    const byEmail = nonTestUsers.find((user) => user.email === ownerEmail);
+    if (byEmail) {
+      ownerId = byEmail.id;
+    } else {
+      const created = await prisma.user.create({
+        data: {
+          email: ownerEmail,
+          name: catalog.merchant.name,
+          role: "SELLER",
+          status: "ACTIVE",
+          passwordHash: await hashPassword(randomBytes(24).toString("base64url")),
+        },
+        select: { id: true },
+      });
+      ownerId = created.id;
+      userCreated = true;
+    }
+  } else if (nonTestUsers.length === 1) {
+    ownerId = nonTestUsers[0]!.id;
+  } else if (nonTestUsers.length > 1) {
+    return {
+      status: "ambiguous",
+      candidates: nonTestUsers.map((user) => ({
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        merchantSlug: user.merchant?.slug ?? null,
+      })),
+    };
+  }
+
+  if (!ownerId) {
+    return { status: "ambiguous", candidates: [] };
+  }
+
+  const merchant = await prisma.merchant.create({
+    data: {
+      ownerId,
+      name: catalog.merchant.name,
+      slug: catalog.merchant.slug,
+      description: catalog.merchant.description ?? null,
+      status: "ACTIVE",
+    },
+    select: { id: true, slug: true },
+  });
+  await prisma.merchantSettings.upsert({
+    where: { merchantId: merchant.id },
+    update: {},
+    create: { merchantId: merchant.id, currency: "MAD", serviceArea: ["MA"], codEnabled: true },
+  });
+  await prisma.user.update({
+    where: { id: ownerId },
+    data: { role: "SELLER", status: "ACTIVE" },
+  });
+
+  return {
+    status: "created",
+    merchantId: merchant.id,
+    merchantSlug: merchant.slug,
+    userId: ownerId,
+    userCreated,
+  };
+}
+
 export async function POST(request: Request) {
   if (!tokenMatches(request.headers.get("x-bootstrap-token") ?? "")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  // 1. Migration. Stop rather than half-migrate.
+  // 1. Migration.
   if (!(await prismaMigrationsTableExists())) {
     return NextResponse.json(
       {
         ok: false,
         stage: "migration",
         error:
-          "_prisma_migrations does not exist in this database, so this route will " +
-          "not create it. Apply the schema with `npx prisma migrate deploy` first.",
+          "_prisma_migrations does not exist in this database, so this route will not " +
+          "create it. Apply the schema with `npx prisma migrate deploy` first.",
       },
       { status: 409 },
     );
@@ -227,8 +305,8 @@ export async function POST(request: Request) {
         stage: "migration",
         migration,
         error:
-          "Prisma records this migration as applied but orders.contactEmail is " +
-          "missing. Refusing to guess: the schema and the migration history disagree.",
+          "Prisma records this migration as applied but orders.contactEmail is missing. " +
+          "Refusing to guess: the schema and the migration history disagree.",
       },
       { status: 409 },
     );
@@ -236,7 +314,7 @@ export async function POST(request: Request) {
 
   const schemaCheck = {
     ordersContactEmail: await columnExists("orders", "contactEmail"),
-    addressesUserIdNullable: await columnExists("addresses", "userId"),
+    addressesUserId: await columnExists("addresses", "userId"),
   };
   if (!schemaCheck.ordersContactEmail) {
     return NextResponse.json(
@@ -245,7 +323,35 @@ export async function POST(request: Request) {
     );
   }
 
-  // 2. Idempotency.
+  // 2. Merchant.
+  let ownerEmailFromBody: string | null = null;
+  try {
+    const body = (await request.clone().json()) as { ownerEmail?: unknown };
+    if (typeof body?.ownerEmail === "string" && body.ownerEmail.includes("@")) {
+      ownerEmailFromBody = body.ownerEmail.trim().toLowerCase();
+    }
+  } catch {
+    // No body is the normal case.
+  }
+
+  const merchant = await ensureMerchant(ownerEmailFromBody);
+  if (merchant.status === "ambiguous") {
+    return NextResponse.json(
+      {
+        ok: false,
+        stage: "merchant",
+        migration,
+        schemaCheck,
+        error:
+          "No account here can be identified as the store owner. Call again with " +
+          '{"ownerEmail":"..."} in the body, or tell me which candidate is the owner.',
+        candidates: merchant.candidates,
+      },
+      { status: 409 },
+    );
+  }
+
+  // 3. Idempotency.
   const slugs = catalog.products.map((product) => product.slug);
   const before = await countTestDataset(prisma);
   const present = await prisma.product.count({ where: { slug: { in: slugs } } });
@@ -263,6 +369,7 @@ export async function POST(request: Request) {
       ok: true,
       alreadyApplied: true,
       migration,
+      merchant,
       schemaCheck,
       catalogueProductsPresent: present,
       purchasableProducts: purchasable,
@@ -270,7 +377,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // 3. Import first, so the store is never empty.
+  // 4. Import first, so the store is never empty.
   let imported;
   try {
     imported = await importCatalogData(prisma, catalog);
@@ -280,6 +387,7 @@ export async function POST(request: Request) {
         ok: false,
         stage: "import",
         migration,
+        merchant,
         schemaCheck,
         testDatasetBefore: before,
         error: err instanceof Error ? err.message : "import failed",
@@ -292,36 +400,34 @@ export async function POST(request: Request) {
     where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
   });
 
-  // 4. Never leave the store empty.
+  // 5. Never leave the store empty.
   if (purchasableAfterImport === 0) {
     return NextResponse.json(
       {
         ok: false,
         stage: "cleanup-refused",
         migration,
+        merchant,
         schemaCheck,
         imported,
         purchasableProducts: 0,
-        error:
-          "The import left no purchasable product. The TEST dataset was NOT deleted.",
+        error: "The import left no purchasable product. The TEST dataset was NOT deleted.",
       },
       { status: 500 },
     );
   }
 
-  // 5. Cleanup, confirmed by this route's token.
+  // 6. Cleanup, confirmed by this route's token.
   let cleaned;
   try {
-    cleaned = await cleanupTestDataset(prisma, {
-      allowProduction: true,
-      confirmed: true,
-    });
+    cleaned = await cleanupTestDataset(prisma, { allowProduction: true, confirmed: true });
   } catch (err) {
     return NextResponse.json(
       {
         ok: false,
         stage: "cleanup",
         migration,
+        merchant,
         schemaCheck,
         imported,
         error: err instanceof Error ? err.message : "cleanup failed",
@@ -339,6 +445,7 @@ export async function POST(request: Request) {
     ok: true,
     alreadyApplied: false,
     migration,
+    merchant,
     schemaCheck,
     imported,
     cleanup: cleaned,
