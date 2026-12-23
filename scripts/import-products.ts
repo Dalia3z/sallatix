@@ -337,6 +337,20 @@ export async function importCatalog(
   }
 
   if (!merchant) {
+    // No slug match and no owner e-mail: a store with exactly one active
+    // merchant is unambiguous, so use it instead of stopping the launch.
+    const actives = await prisma.merchant.findMany({
+      where: { status: "ACTIVE" },
+      select: { id: true, slug: true, name: true },
+      take: 2,
+    });
+    if (actives.length === 1) {
+      merchant = { id: actives[0]!.id, slug: actives[0]!.slug };
+      console.log(`[import] using the store's only active merchant: ${actives[0]!.name} (${actives[0]!.slug})`);
+    }
+  }
+
+  if (!merchant) {
     fail(
       `No merchant "${catalog.merchant.slug}" found. Create it first, or pass ` +
         `--create-merchant with merchant.ownerEmail in the catalogue.`,
