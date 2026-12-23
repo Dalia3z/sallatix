@@ -17,16 +17,29 @@ import { absoluteUrl } from "@/lib/site-url";
  * Nothing here may fail an order that is already committed: every step is
  * guarded, and a failed send is recorded rather than thrown.
  *
- * The recipient is the store owner's account email (SALLATIX_SELLER_NOTIFY_EMAIL
- * overrides it). Until a domain is verified, Resend's test sender
- * onboarding@resend.dev is the default From: it delivers to the Resend account
- * owner, who is the seller, and to nobody else.
+ * Who receives it:
+ * - SALLATIX_SELLER_NOTIFY_EMAIL when it is set;
+ * - while the From is Resend's test sender (onboarding@resend.dev), the Resend
+ *   account owner's address — the test sender delivers there and nowhere else,
+ *   and any other recipient is rejected by Resend;
+ * - otherwise the store owner's account email.
+ *
+ * So a verified domain (SALLATIX_SELLER_NOTIFY_FROM on that domain) is what
+ * moves the notification onto the store owner's own address.
  */
 
 const TEST_FROM = "Sallatix <onboarding@resend.dev>";
+const TEST_SENDER_RECIPIENT = "aissabssila1@gmail.com";
 
 function sellerFrom(): string {
   return process.env.SALLATIX_SELLER_NOTIFY_FROM ?? TEST_FROM;
+}
+
+function sellerRecipient(ownerEmail: string): string {
+  const override = (process.env.SALLATIX_SELLER_NOTIFY_EMAIL ?? "").trim();
+  if (override) return override;
+  if (sellerFrom() === TEST_FROM) return TEST_SENDER_RECIPIENT;
+  return ownerEmail.trim();
 }
 
 function isUniqueViolation(err: unknown): boolean {
@@ -195,9 +208,7 @@ export async function notifySellerOfOrder(orderId: string): Promise<void> {
     });
     if (!pending) return;
 
-    const to = (
-      process.env.SALLATIX_SELLER_NOTIFY_EMAIL ?? order.merchant.owner.email
-    ).trim();
+    const to = sellerRecipient(order.merchant.owner.email);
 
     const result = await sendEmail({
       to,
