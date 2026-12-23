@@ -70,8 +70,10 @@ export default function TermsPage() {
             nom, un téléphone, une adresse de livraison et un e-mail. Le paiement se
             fait en espèces à la livraison (paiement à la livraison). Aucun paiement
             n&apos;est prélevé à la commande et aucune carte bancaire n&apos;est
-            demandée. La commande est confirmée par e-mail avec une référence de
-            suivi.
+            demandée. La commande est confirmée par téléphone ou sur WhatsApp, au
+            numéro indiqué lors de la commande, en rappelant la référence de
+            commande ; le lien affiché après la commande permet de consulter son
+            état à tout moment.
           </p>
         </section>
 

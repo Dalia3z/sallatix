@@ -15,7 +15,7 @@ migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 | `DATABASE_URL` | yes (runtime) | — | Pooled PostgreSQL connection string (Prisma Client). |
 | `DATABASE_URL_UNPOOLED` | no (migrations only) | — | Direct connection string (`directUrl`). |
 | `SESSION_SECRET` | yes | — | Long random string used to sign sessions (≥ 32 chars). |
-| `APP_URL` | no (unused) | — | Public application URL; not yet consumed by source. |
+| `APP_URL` | no | Vercel production hostname, else `http://localhost:3000` | Public application URL (no trailing slash). Consumed by `src/lib/site-url.ts` for the absolute order link in the confirmation email. When unset, the Vercel production hostname (`VERCEL_PROJECT_PRODUCTION_URL`) is used, so a deployment without it still links to the real site; `http://localhost:3000` is the last resort for local dev only. |
 | `APP_ENV` | no (unused) | `development` | Environment label; not yet consumed by source. |
 | `NODE_ENV` | auto | — | Set by Next.js (`development` / `test` / `production`). |
 | `SHADOW_DATABASE_URL` | no | — | Shadow DB for `prisma migrate dev` in some setups. |
@@ -25,7 +25,11 @@ migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 | `R2_BUCKET_NAME` | no | `sallatix` | R2 bucket name. |
 | `R2_PUBLIC_BASE_URL` | no | — | Public base URL for stored objects. |
 | `UPLOAD_MAX_BYTES` | no | `10485760` | Max upload size (10 MB). |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | no | — | Email provider. Leave unset to disable email in dev. |
+| `RESEND_API_KEY` | no | — | Resend API key. With it unset, `sendEmail()` sends nothing and reports a failure (recorded on the order), never a false success. |
+| `EMAIL_FROM` (or `RESEND_FROM`) | no | — | From address for buyer email (order confirmation). Must be on a domain verified in Resend, or Resend rejects the send. |
+| `SALLATIX_SELLER_NOTIFY_EMAIL` | no | store owner's account email | Where the new-order email goes. Set it to override the owner's login email. |
+| `SALLATIX_SELLER_NOTIFY_FROM` | no | `Sallatix <onboarding@resend.dev>` | From address for the new-order email. Resend's test sender delivers only to the Resend account owner, which is why it is the default until a domain is verified. |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | no | — | Legacy SMTP placeholders. Not read by the source; email goes through Resend. |
 | `AI_PROVIDER` / `AI_API_KEY` / `AI_MODEL` / `AI_MAX_TOKENS_PER_REQUEST` | no | — | AI model provider (server-side only). Leave unset to keep AI disabled. |
 | `CARRIER_MOCK_ENABLED` | no | `true` | Enables the mock carrier in development. |
 | `DIGYLOG_API_BASE_URL` / `DIGYLOG_API_KEY` / `DIGYLOG_MODE` / `DIGYLOG_WEBHOOK_SECRET` | no | — | Digylog. **Unverified** — requires official docs, credentials and agreement. |

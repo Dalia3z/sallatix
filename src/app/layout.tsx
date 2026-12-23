@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s · Sallatix",
   },
   description:
-    "Sallatix — marketplace, seller operating system, trust, smart logistics and AI commerce platform.",
+    "Sallatix is a Moroccan online store. Shop electronics, home, fashion and beauty, and pay cash on delivery.",
 };
 
 export default async function RootLayout({

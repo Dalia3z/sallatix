@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
 import { sendOrderConfirmationForGroup } from "@/lib/email/order-confirmation";
+import { notifySellerOfNewOrder } from "@/lib/notifications/new-order";
 import { orderLinkPath } from "@/lib/order-link";
 import { createCheckout } from "./checkout-service";
 
@@ -59,6 +60,11 @@ export async function createCheckoutAction(
   // The buyer's only record of a COD order. Awaiting it keeps the send inside
   // the request; the helper swallows failures so mail can never fail the order.
   await sendOrderConfirmationForGroup(result.groupId);
+
+  // The order has to reach the seller. Both the in-app record and the email
+  // attempt are written before the redirect, and a failed send is recorded on
+  // the order instead of vanishing into the server log.
+  await notifySellerOfNewOrder(result.groupId);
 
   revalidatePath("/cart");
   revalidatePath("/account/orders");

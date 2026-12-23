@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { orderLinkPath } from "@/lib/order-link";
-import { sendEmail } from "./mailer";
+import { absoluteUrl } from "@/lib/site-url";
+import { sendEmail, type EmailResult } from "./mailer";
 
 /**
  * Order confirmation email.
@@ -11,33 +12,49 @@ import { sendEmail } from "./mailer";
  * to the address typed at checkout (Order.contactEmail), which is also the only
  * way to reach a guest about their order.
  *
- * Sent through the existing mailer, so with RESEND_API_KEY unset it is logged to
- * the server console instead of delivered, exactly like the verification email.
- * Failures are swallowed and logged: a mail problem must never fail an order
- * that is already committed.
+ * Sent through the existing mailer. With RESEND_API_KEY unset nothing is sent,
+ * and that failure is written to the order's own history (an order event with
+ * the reason) instead of only to the server log: a mail problem must never fail
+ * an order that is already committed, but it must not stay invisible either.
  */
-
-function absoluteUrl(path: string): string {
-  const base =
-    process.env.APP_URL ??
-    process.env.NEXT_PUBLIC_APP_URL ??
-    "http://localhost:3000";
-  return `${base.replace(/\/+$/, "")}${path}`;
-}
 
 function wrap(bodyHtml: string): string {
   return `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0e4238">${bodyHtml}</div>`;
 }
 
-async function deliver(to: string, subject: string, html: string): Promise<void> {
+async function deliver(to: string, subject: string, html: string): Promise<EmailResult> {
   try {
     const result = await sendEmail({ to, subject, html });
     if (!result.ok) {
       console.error("[email] order confirmation failed:", result.error ?? "unknown");
     }
+    return result;
+  } catch (err) {
+    const error = err instanceof Error ? err.message : "Email failed.";
+    console.error("[email] order confirmation threw:", error);
+    return { ok: false, error };
+  }
+}
+
+/** Write the confirmation's outcome onto every order it covered. */
+async function recordConfirmationOutcome(
+  orderIds: string[],
+  to: string,
+  result: EmailResult,
+): Promise<void> {
+  if (orderIds.length === 0) return;
+  try {
+    await prisma.orderEvent.createMany({
+      data: orderIds.map((orderId) => ({
+        orderId,
+        type: result.ok ? "BUYER_CONFIRMATION_SENT" : "BUYER_CONFIRMATION_FAILED",
+        source: "SYSTEM",
+        metadata: { channel: "EMAIL", to, error: result.error ?? null },
+      })),
+    });
   } catch (err) {
     console.error(
-      "[email] order confirmation threw:",
+      "[email] could not record confirmation outcome:",
       err instanceof Error ? err.message : err,
     );
   }
@@ -53,6 +70,7 @@ export async function sendOrderConfirmationForGroup(groupId: string): Promise<vo
       currency: true,
       orders: {
         select: {
+          id: true,
           reference: true,
           totalMinor: true,
           contactEmail: true,
@@ -70,7 +88,7 @@ export async function sendOrderConfirmationForGroup(groupId: string): Promise<vo
   const link = orderLinkPath({ kind: "group", id: group.id });
   const references = group.orders.map((order) => order.reference).join(", ");
 
-  await deliver(
+  const result = await deliver(
     to,
     `Your Sallatix order ${references}`,
     wrap(`
@@ -100,6 +118,12 @@ export async function sendOrderConfirmationForGroup(groupId: string): Promise<vo
       }
     `),
   );
+
+  await recordConfirmationOutcome(
+    group.orders.map((order) => order.id),
+    to,
+    result,
+  );
 }
 
 /** Confirmation for a single-product order (Buy now). */
@@ -124,7 +148,7 @@ export async function sendOrderConfirmationForOrder(orderId: string): Promise<vo
 
   const link = orderLinkPath({ kind: "order", id: order.id });
 
-  await deliver(
+  const result = await deliver(
     to,
     `Your Sallatix order ${order.reference}`,
     wrap(`
@@ -154,4 +178,6 @@ export async function sendOrderConfirmationForOrder(orderId: string): Promise<vo
       }
     `),
   );
+
+  await recordConfirmationOutcome([order.id], to, result);
 }

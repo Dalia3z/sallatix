@@ -144,7 +144,7 @@ export default async function Home() {
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-brand-900/70">
             Create an account to keep your orders in one place, or check out as a
-            guest and use the link we email you.
+            guest and keep the order link shown after checkout.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link

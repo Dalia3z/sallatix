@@ -22,6 +22,7 @@ import { canTransition, type OrderState } from "@/lib/domain/order-state";
 import { recordCodSettlement } from "./cod-settlement";
 import { nextSellerFulfilmentStep } from "./fulfillment";
 import { sendOrderConfirmationForOrder } from "@/lib/email/order-confirmation";
+import { notifySellerOfOrder } from "@/lib/notifications/new-order";
 import { orderLinkPath } from "@/lib/order-link";
 import { releaseInventory, reserveInventory } from "./inventory-db";
 
@@ -246,6 +247,9 @@ export async function createOrderAction(
   // The buyer's only record of a COD order. Awaiting it keeps the send inside
   // the request; the helper swallows failures so mail can never fail the order.
   await sendOrderConfirmationForOrder(orderId);
+
+  // Buy-now is an order like any other: the seller has to hear about it.
+  await notifySellerOfOrder(orderId);
 
   revalidatePath("/account/orders");
 

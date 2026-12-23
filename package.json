@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Sallatix — marketplace, seller operating system, trust, smart logistics and AI commerce platform.",
+  "description": "Sallatix — Moroccan online store with cash on delivery.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20.9.0"

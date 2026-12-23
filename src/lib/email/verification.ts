@@ -1,12 +1,9 @@
+import { absoluteUrl } from "@/lib/site-url";
 import { createEmailVerificationToken } from "./token";
 import { sendEmail } from "./mailer";
 
 export function verificationUrl(token: string): string {
-  const base =
-    process.env.APP_URL ??
-    process.env.NEXT_PUBLIC_APP_URL ??
-    "http://localhost:3000";
-  return `${base.replace(/\/+$/, "")}/verify-email?token=${encodeURIComponent(token)}`;
+  return absoluteUrl(`/verify-email?token=${encodeURIComponent(token)}`);
 }
 
 export async function sendVerificationEmail(
