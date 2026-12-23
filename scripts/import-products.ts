@@ -264,13 +264,12 @@ async function uploadImage(
   return result.url;
 }
 
-export async function importCatalog(
+/** Import an already-parsed catalogue (used by the bootstrap route). */
+export async function importCatalogData(
   prisma: PrismaClient,
-  options: ImportOptions,
+  catalog: CatalogFile,
+  options: Omit<ImportOptions, "file"> = {},
 ): Promise<ImportSummary> {
-  const absolute = resolve(options.file);
-  if (!existsSync(absolute)) fail(`Catalogue file not found: ${absolute}`);
-  const catalog = parseCatalog(JSON.parse(readFileSync(absolute, "utf8")));
 
   const summary: ImportSummary = {
     merchant: catalog.merchant.slug,
@@ -511,6 +510,21 @@ export async function importCatalog(
   }
 
   return summary;
+}
+
+/** Read a catalogue file, validate it, then import it. */
+export async function importCatalog(
+  prisma: PrismaClient,
+  options: ImportOptions,
+): Promise<ImportSummary> {
+  const absolute = resolve(options.file);
+  if (!existsSync(absolute)) fail(`Catalogue file not found: ${absolute}`);
+  const catalog = parseCatalog(JSON.parse(readFileSync(absolute, "utf8")));
+  return importCatalogData(prisma, catalog, {
+    imagesDir: options.imagesDir,
+    dryRun: options.dryRun,
+    createMerchant: options.createMerchant,
+  });
 }
 
 // ---------------------------------------------------------------------------

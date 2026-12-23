@@ -31,6 +31,11 @@ export interface CleanupOptions {
   allowProduction?: boolean;
   /** Report only, delete nothing. */
   dryRun?: boolean;
+  /**
+   * The caller has already established confirmation through its own channel
+   * (the bootstrap route's token), so the CONFIRM_DELETE variable is not needed.
+   */
+  confirmed?: boolean;
 }
 
 export interface CleanupSummary {
@@ -60,7 +65,7 @@ export async function cleanupTestDataset(
   options: CleanupOptions = {},
 ): Promise<CleanupSummary> {
   if (options.allowProduction) {
-    if (process.env.CONFIRM_DELETE !== CONFIRM_VALUE) {
+    if (!options.confirmed && process.env.CONFIRM_DELETE !== CONFIRM_VALUE) {
       throw new Error(
         `Refusing to delete on the live database without confirmation. ` +
           `Re-run with CONFIRM_DELETE=${CONFIRM_VALUE} in the environment.`,
