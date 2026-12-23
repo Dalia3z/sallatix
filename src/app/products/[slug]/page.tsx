@@ -11,6 +11,8 @@ import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
 import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
+import { absoluteUrl } from "@/lib/site-url";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 
@@ -21,8 +23,49 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const result = await getProduct(slug);
-  if (result.ok && result.data) return { title: result.data.name };
-  return { title: "Product" };
+  if (!result.ok || !result.data) return { title: "Product", robots: { index: false, follow: false } };
+
+  const product = result.data;
+  const cover = product.images[0] ?? null;
+  const coverUrl = cover ? productImageUrl(cover.objectKey) : null;
+  const coverSize = coverUrl ? await probeImageSize(coverUrl) : null;
+  const description = productMetaDescription(
+    product.description,
+    `${product.name} chez Sallatix. Paiement à la livraison partout au Maroc.`,
+  );
+  const url = absoluteUrl(`/products/${product.slug}`);
+
+  // The product's own first photo, at its real pixel size, so WhatsApp and the
+  // other unfurlers lay the card out before downloading it.
+  const images = coverUrl
+    ? [
+        {
+          url: coverUrl,
+          alt: cover?.altText ?? product.name,
+          ...(coverSize ? { width: coverSize.width, height: coverSize.height } : {}),
+        },
+      ]
+    : undefined;
+
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      siteName: "Sallatix",
+      title: product.name,
+      description,
+      url,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: coverUrl ? [coverUrl] : undefined,
+    },
+  };
 }
 
 export default async function ProductDetailPage({
