@@ -3,6 +3,12 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { getSellerOrder } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
+import {
+  buildOrderConfirmationMessage,
+  buildWhatsAppConfirmationUrl,
+  formatMoroccanDirhams,
+  normalizeMoroccanPhoneToInternationalDigits,
+} from "@/lib/commerce/order-contact-links";
 import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
 import { OrderActionButtons } from "./order-actions";
 
@@ -28,6 +34,21 @@ export default async function SellerOrderDetailPage({
   }
   const order = result.data;
   if (!order) notFound();
+
+  const buyerPhone = order.shippingAddress?.phone ?? null;
+  const internationalPhone = buyerPhone
+    ? normalizeMoroccanPhoneToInternationalDigits(buyerPhone)
+    : null;
+  const confirmationMessage = buildOrderConfirmationMessage({
+    reference: order.reference,
+    items: order.items.map((item) => ({ name: item.nameSnapshot, quantity: item.quantity })),
+    totalLabel: order.currency === "MAD"
+      ? formatMoroccanDirhams(order.totalMinor)
+      : formatMinorUnits(order.totalMinor, order.currency),
+  });
+  const whatsappUrl = buyerPhone
+    ? buildWhatsAppConfirmationUrl(buyerPhone, confirmationMessage)
+    : null;
 
   return (
     <div>
@@ -72,7 +93,27 @@ export default async function SellerOrderDetailPage({
               <p className="font-medium text-brand-950">{order.shippingAddress.recipientName}</p>
               <p>{order.shippingAddress.line1}{order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ""}</p>
               <p>{order.shippingAddress.city}</p>
-              <p>{order.shippingAddress.phone}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-brand-900/80">
+                <span>{order.shippingAddress.phone}</span>
+                {internationalPhone ? (
+                  <a
+                    href={`tel:+${internationalPhone}`}
+                    className="inline-flex items-center rounded-md border border-brand-200 px-2.5 py-1 font-medium text-brand-900 hover:bg-brand-50"
+                  >
+                    Call
+                  </a>
+                ) : null}
+                {whatsappUrl ? (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center rounded-md bg-brand-900 px-2.5 py-1 font-medium text-white hover:bg-brand-800"
+                  >
+                    WhatsApp
+                  </a>
+                ) : null}
+              </div>
             </div>
           ) : (
             <p className="mt-2 text-sm text-brand-900/60">—</p>
