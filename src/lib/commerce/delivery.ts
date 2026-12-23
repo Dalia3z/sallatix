@@ -148,3 +148,75 @@ export function deliveryDisplayLabel(
     ? formatMinorUnits(config.feeMinor, config.currency)
     : "Included";
 }
+
+/**
+ * The customer-facing wording, derived from the same rule that charges the
+ * money.
+ *
+ * The product card badge, the delivery page and the returns page all read from
+ * here, so a sentence cannot promise something the checkout does not do. When
+ * DELIVERY_MODE changes, the wording changes with it and no page needs editing.
+ *
+ * The pages under /delivery and /returns are written in French (the site's
+ * legal copy), so those paragraphs are French; the badge is English like the
+ * rest of the catalogue UI.
+ */
+export interface DeliveryCopy {
+  mode: DeliveryMode;
+  /** Badge under the price on a product card. */
+  badge: string;
+  /** Delivery page: what delivery costs the buyer. */
+  feeParagraph: string;
+  /** Delivery page: how a cash-on-delivery order is paid. */
+  paymentParagraph: string;
+  /** Returns page: what a refund covers, given how delivery is priced. */
+  returnParagraph: string;
+}
+
+export function deliveryCopy(
+  config: DeliveryConfig = getDeliveryConfig(),
+): DeliveryCopy {
+  const paymentParagraph =
+    "Vous payez la totalité du montant en espèces au moment de la remise du colis. " +
+    "Aucun paiement n'est demandé à la commande et aucune carte bancaire n'est " +
+    "nécessaire. Préparez le montant exact : le livreur ne dispose pas toujours de monnaie.";
+
+  if (deliveryIsCharged(config)) {
+    const fee = formatMinorUnits(config.feeMinor, config.currency);
+    const threshold = config.freeAboveMinor;
+    const thresholdLabel =
+      threshold != null ? formatMinorUnits(threshold, config.currency) : null;
+    const amount =
+      thresholdLabel != null
+        ? `La livraison coûte ${fee} et devient gratuite à partir de ${thresholdLabel} d'achat.`
+        : `La livraison coûte ${fee}.`;
+
+    return {
+      mode: "charged",
+      badge: `Delivery ${fee}`,
+      feeParagraph:
+        `${amount} Le montant est ajouté au récapitulatif de votre commande avant ` +
+        "sa validation, et le total affiché est celui que vous réglez au livreur.",
+      paymentParagraph,
+      returnParagraph:
+        `Les frais de livraison payés (${fee}` +
+        (thresholdLabel != null ? `, ou rien au-delà de ${thresholdLabel}` : "") +
+        ") ne sont remboursés que si l'article est défectueux, incomplet ou ne " +
+        "correspond pas à la commande.",
+    };
+  }
+
+  return {
+    mode: "included",
+    badge: "Delivery included",
+    feeParagraph:
+      "La livraison est incluse dans le prix affiché : aucun frais de livraison " +
+      "n'est ajouté au moment du paiement. Le total affiché avant la validation de " +
+      "la commande est exactement ce que vous réglez au livreur.",
+    paymentParagraph,
+    returnParagraph:
+      "La livraison est comprise dans le prix de l'article : elle ne fait pas " +
+      "l'objet d'un montant séparé au moment du paiement, et le remboursement d'un " +
+      "article retourné porte sur le prix payé.",
+  };
+}

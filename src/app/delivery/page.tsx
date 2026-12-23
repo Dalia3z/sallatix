@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SellerIdentityBlock } from "@/components/seller-identity";
+import { deliveryCopy } from "@/lib/commerce/delivery";
 
 export const metadata: Metadata = {
   title: "Livraison",
@@ -11,12 +12,13 @@ export const metadata: Metadata = {
 /**
  * Delivery terms.
  *
- * Neutral on the delivery figure on purpose: the fee depends on the
- * cash-on-delivery fulfilment agreement and is decided by the seller, so this
- * page states how delivery works and where the amount appears, never a number
- * that would have to be rewritten when the agreement changes.
+ * The delivery paragraphs come from deliveryCopy(), which reads the same
+ * DELIVERY_MODE the checkout charges from: the page cannot claim delivery is
+ * included while the checkout adds a fee, or the reverse.
  */
 export default function DeliveryPage() {
+  const delivery = deliveryCopy();
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">Livraison</h1>
@@ -51,24 +53,14 @@ export default function DeliveryPage() {
         <h2 className="text-lg font-bold tracking-tight text-brand-950">
           Frais de livraison
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
-          Les frais de livraison applicables sont indiqués dans le récapitulatif de
-          votre commande, avant sa validation : le montant total affiché au moment
-          du paiement est celui que vous réglez au livreur, sans frais
-          supplémentaires.
-        </p>
+        <p className="mt-2 text-sm text-brand-900/80">{delivery.feeParagraph}</p>
       </section>
 
       <section className="mt-8">
         <h2 className="text-lg font-bold tracking-tight text-brand-950">
           Paiement à la livraison
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
-          Vous payez en espèces au moment de la remise du colis. Aucun paiement
-          n&apos;est demandé à la commande et aucune carte bancaire n&apos;est
-          nécessaire. Préparez le montant exact : le livreur ne dispose pas toujours
-          de monnaie.
-        </p>
+        <p className="mt-2 text-sm text-brand-900/80">{delivery.paymentParagraph}</p>
       </section>
 
       <section className="mt-8">

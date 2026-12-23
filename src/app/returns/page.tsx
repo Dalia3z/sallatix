@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SellerIdentityBlock } from "@/components/seller-identity";
+import { deliveryCopy } from "@/lib/commerce/delivery";
 
 export const metadata: Metadata = {
   title: "Retours et remboursements",
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function ReturnsPage() {
+  const delivery = deliveryCopy();
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">
@@ -79,6 +82,14 @@ export default function ReturnsPage() {
 
       <section className="mt-8">
         <h2 className="text-lg font-bold tracking-tight text-brand-950">
+          Livraison et paiement
+        </h2>
+        <p className="mt-2 text-sm text-brand-900/80">{delivery.feeParagraph}</p>
+        <p className="mt-2 text-sm text-brand-900/80">{delivery.paymentParagraph}</p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-bold tracking-tight text-brand-950">
           Remboursement
         </h2>
         <p className="mt-2 text-sm text-brand-900/80">
@@ -88,6 +99,7 @@ export default function ReturnsPage() {
           préférez. Nous vous confirmons le montant et la date par e-mail ou par
           téléphone.
         </p>
+        <p className="mt-2 text-sm text-brand-900/80">{delivery.returnParagraph}</p>
       </section>
 
       <section className="mt-8">
@@ -97,7 +109,7 @@ export default function ReturnsPage() {
         <p className="mt-2 text-sm text-brand-900/80">
           Si le colis revient après plusieurs tentatives de livraison ou un refus,
           la commande est annulée et aucun montant n&apos;est dû. Les frais de
-          transport aller-restour restent à la charge du client en cas de refus
+          transport aller-retour restent à la charge du client en cas de refus
           injustifié.
         </p>
       </section>
