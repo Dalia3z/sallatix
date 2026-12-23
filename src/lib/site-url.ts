@@ -6,13 +6,22 @@
  * used, so a deployment that never had APP_URL configured still sends a link
  * that points at the real store instead of http://localhost:3000.
  */
+function isLocalHost(value: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/i.test(value);
+}
+
 export function appBaseUrl(): string {
   const explicit = (
     process.env.APP_URL ??
     process.env.NEXT_PUBLIC_APP_URL ??
     ""
   ).trim();
-  if (explicit) return explicit.replace(/\/+$/, "");
+  // A localhost URL is never right in production: it would put a dead link in a
+  // buyer's email. Ignore it there and use the deployed hostname instead.
+  const explicitIsUsable =
+    explicit.length > 0 &&
+    !(process.env.NODE_ENV === "production" && isLocalHost(explicit));
+  if (explicitIsUsable) return explicit.replace(/\/+$/, "");
 
   const vercel = (
     process.env.VERCEL_PROJECT_PRODUCTION_URL ??
