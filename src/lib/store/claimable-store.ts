@@ -62,13 +62,7 @@ export async function findClaimableStore(): Promise<ClaimableStore | null> {
         slug: true,
         createdAt: true,
         owner: { select: { email: true } },
-        _count: {
-          select: {
-            products: {
-              where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
-            },
-          },
-        },
+        _count: { select: { products: true } },
       },
       orderBy: { createdAt: "asc" },
       take: 25,
@@ -90,11 +84,20 @@ export async function findClaimableStore(): Promise<ClaimableStore | null> {
   );
   const chosen = selling[0]!;
 
+  // What the panel shows is what buyers can actually see on the storefront.
+  const published = await prisma.product.count({
+    where: {
+      merchantId: chosen.id,
+      status: "PUBLISHED",
+      moderationStatus: "APPROVED",
+    },
+  });
+
   return {
     id: chosen.id,
     name: chosen.name,
     slug: chosen.slug,
-    productCount: chosen._count.products,
+    productCount: published,
     ownerEmail: chosen.owner.email,
   };
 }
