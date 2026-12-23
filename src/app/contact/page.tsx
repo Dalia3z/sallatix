@@ -14,20 +14,18 @@ export default function ContactPage() {
         </p>
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        <ContactCard
-          emoji="📧"
-          title="Email"
-          value="support@sallatix.com"
-          href="mailto:support@sallatix.com"
-        />
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <ContactCard
           emoji="📞"
           title="Phone"
-          value="+212 5 00 00 00 00"
-          href="tel:+212500000000"
+          value="+212 716 481 333"
+          href="tel:+212716481333"
         />
-        <ContactCard emoji="📍" title="Address" value="Casablanca, Morocco" />
+        <ContactCard
+          emoji="📍"
+          title="Address"
+          value="Sidi Yahya du Gharb, Rabat-Salé-Kénitra, Morocco"
+        />
       </div>
 
       <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-6 shadow-card">

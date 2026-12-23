@@ -4,12 +4,13 @@
  *
  * It is NOT invented here. Under Moroccan e-commerce practice the seller must
  * publish its legal name, address, ICE (identifiant commun de l'entreprise),
- * phone and email; the owner fills them in. Until then the block is visibly
- * marked as incomplete on the page, so it cannot be mistaken for a finished
- * legal notice.
+ * phone and email. The values below are the ones the owner supplied; the
+ * SALLATIX_SELLER_* environment variables still override any of them.
  *
- * To complete it, either fill the values below or set the SALLATIX_SELLER_*
- * environment variables - no other file needs to change.
+ * The owner has no ICE yet (the business is not registered as a company), so
+ * the ICE line is left out of the rendered block until he registers and the
+ * value is set. It is never replaced by a placeholder that could be mistaken
+ * for a real number.
  */
 export interface SellerIdentity {
   legalName: string | null;
@@ -19,6 +20,19 @@ export interface SellerIdentity {
   email: string | null;
 }
 
+/**
+ * Values supplied by the owner. Env vars win over these, so the block can be
+ * completed or corrected from the Vercel project settings without a code change.
+ */
+const OWNER_VALUES: SellerIdentity = {
+  legalName: "Sallatix",
+  address:
+    "RN4, Hay Al Wahda, Sidi Yahya du Gharb 14250, Province de Sidi Slimane, Rabat-Salé-Kénitra, Maroc",
+  ice: null,
+  phone: "+212 716 481 333",
+  email: null,
+};
+
 function clean(value: string | undefined | null): string | null {
   const trimmed = (value ?? "").trim();
   return trimmed.length > 0 ? trimmed : null;
@@ -26,16 +40,20 @@ function clean(value: string | undefined | null): string | null {
 
 export function getSellerIdentity(): SellerIdentity {
   return {
-    legalName: clean(process.env.SALLATIX_SELLER_LEGAL_NAME),
-    address: clean(process.env.SALLATIX_SELLER_ADDRESS),
-    ice: clean(process.env.SALLATIX_SELLER_ICE),
-    phone: clean(process.env.SALLATIX_SELLER_PHONE),
-    email: clean(process.env.SALLATIX_SELLER_EMAIL),
+    legalName:
+      clean(process.env.SALLATIX_SELLER_LEGAL_NAME) ?? OWNER_VALUES.legalName,
+    address: clean(process.env.SALLATIX_SELLER_ADDRESS) ?? OWNER_VALUES.address,
+    ice: clean(process.env.SALLATIX_SELLER_ICE) ?? OWNER_VALUES.ice,
+    phone: clean(process.env.SALLATIX_SELLER_PHONE) ?? OWNER_VALUES.phone,
+    email: clean(process.env.SALLATIX_SELLER_EMAIL) ?? OWNER_VALUES.email,
   };
 }
 
+/** The fields a buyer can rely on to identify and reach the seller. */
+const REQUIRED_KEYS: Array<keyof SellerIdentity> = ["legalName", "address", "phone"];
+
 export function isSellerIdentityComplete(identity: SellerIdentity): boolean {
-  return Object.values(identity).every((value) => value !== null);
+  return REQUIRED_KEYS.every((key) => identity[key] !== null);
 }
 
 const FIELDS: Array<{ key: keyof SellerIdentity; label: string }> = [
@@ -47,13 +65,18 @@ const FIELDS: Array<{ key: keyof SellerIdentity; label: string }> = [
 ];
 
 /**
- * The identity block for the legal pages. Every field the owner has not filled
- * yet is shown as an explicit placeholder, and the whole block is flagged until
- * all of them are set.
+ * The identity block for the legal pages. A field that has no value is only
+ * shown as a placeholder when it is one of the required ones; optional fields
+ * the owner has not supplied (ICE, email) are simply absent rather than
+ * displayed as an unfinished form.
  */
 export function SellerIdentityBlock() {
   const identity = getSellerIdentity();
   const complete = isSellerIdentityComplete(identity);
+
+  const visibleFields = FIELDS.filter(
+    (field) => identity[field.key] !== null || REQUIRED_KEYS.includes(field.key),
+  );
 
   return (
     <section
@@ -75,7 +98,7 @@ export function SellerIdentityBlock() {
       ) : null}
 
       <dl className="mt-3 space-y-1 text-sm">
-        {FIELDS.map((field) => (
+        {visibleFields.map((field) => (
           <div key={field.key} className="flex flex-wrap gap-x-2">
             <dt className="text-brand-900/60">{field.label} :</dt>
             <dd className={identity[field.key] ? "text-brand-950" : "font-medium text-amber-800"}>
