@@ -44,7 +44,9 @@ function longEdge(size: ImageSize | null): number {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (request.headers.get("x-swap-key") !== SWAP_KEY) {
+  const url = new URL(request.url);
+  const providedKey = request.headers.get("x-swap-key") ?? url.searchParams.get("key");
+  if (providedKey !== SWAP_KEY) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
   if (!isR2Configured()) {
@@ -52,12 +54,16 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const body = (await request.json().catch(() => null)) as
-    | { slug?: string; imageUrl?: string }
+    | { slug?: string; imageUrl?: string; imageBase64?: string; contentType?: string }
     | null;
   const slug = String(body?.slug ?? "").trim();
   const imageUrl = String(body?.imageUrl ?? "").trim();
-  if (!slug || !/^https:\/\//i.test(imageUrl)) {
-    return NextResponse.json({ error: "slug and https imageUrl are required." }, { status: 400 });
+  const imageBase64 = String(body?.imageBase64 ?? "").trim();
+  if (!slug || (!/^https:\/\//i.test(imageUrl) && !imageBase64)) {
+    return NextResponse.json(
+      { error: "slug and either an https imageUrl or imageBase64 are required." },
+      { status: 400 },
+    );
   }
 
   const product = await prisma.product.findFirst({
@@ -77,7 +83,15 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const cover = product.images.find((image) => image.isPrimary) ?? product.images[0] ?? null;
 
-  const incoming = await fetchImage(imageUrl);
+  const incoming = imageBase64
+    ? (() => {
+        const type = String(body?.contentType ?? "image/jpeg").split(";")[0]!.trim().toLowerCase();
+        if (!EXT_BY_TYPE[type]) return null;
+        const bytes = new Uint8Array(Buffer.from(imageBase64, "base64"));
+        if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) return null;
+        return { bytes, type };
+      })()
+    : await fetchImage(imageUrl);
   if (!incoming) return NextResponse.json({ error: "Could not download the new image." }, { status: 502 });
   const incomingSize = parseImageSize(incoming.bytes);
   if (!incomingSize) return NextResponse.json({ error: "Could not read the new image's size." }, { status: 422 });
