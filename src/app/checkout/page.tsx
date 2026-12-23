@@ -131,14 +131,14 @@ export default async function CheckoutPage() {
                   {formatMinorUnits(group.subtotal, group.currency)}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-brand-900/70">Delivery</span>
-                <span className="text-brand-950">
-                  {group.deliveryFee === 0
-                    ? "Included"
-                    : formatMinorUnits(group.deliveryFee, group.currency)}
-                </span>
-              </div>
+              {group.deliveryFee > 0 ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-brand-900/70">Delivery</span>
+                  <span className="text-brand-950">
+                    {formatMinorUnits(group.deliveryFee, group.currency)}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between font-semibold">
                 <span className="text-brand-950">Total</span>
                 <span className="text-brand-950">

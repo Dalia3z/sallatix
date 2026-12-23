@@ -160,14 +160,14 @@ export default async function CartPage() {
                   {formatMinorUnits(group.subtotal, group.lines[0]!.currency)}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-brand-900/70">Delivery</span>
-                <span className="text-sm text-brand-950">
-                  {group.deliveryFee === 0
-                    ? "Included"
-                    : formatMinorUnits(group.deliveryFee, group.lines[0]!.currency)}
-                </span>
-              </div>
+              {group.deliveryFee > 0 ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-brand-900/70">Delivery</span>
+                  <span className="text-sm text-brand-950">
+                    {formatMinorUnits(group.deliveryFee, group.lines[0]!.currency)}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-brand-950">Total</span>
                 <span className="text-sm font-bold text-brand-950">
