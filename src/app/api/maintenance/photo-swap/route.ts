@@ -54,7 +54,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const body = (await request.json().catch(() => null)) as
-    | { slug?: string; imageUrl?: string; imageBase64?: string; contentType?: string; force?: boolean }
+    | { slug?: string; imageUrl?: string; imageBase64?: string; contentType?: string; force?: boolean; mode?: string }
     | null;
   const slug = String(body?.slug ?? "").trim();
   const imageUrl = String(body?.imageUrl ?? "").trim();
