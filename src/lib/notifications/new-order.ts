@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { sendEmail } from "@/lib/email/mailer";
+import { DEFAULT_EMAIL_FROM, sendEmail } from "@/lib/email/mailer";
 import { orderLinkPath } from "@/lib/order-link";
 import { absoluteUrl } from "@/lib/site-url";
 
@@ -19,26 +19,20 @@ import { absoluteUrl } from "@/lib/site-url";
  *
  * Who receives it:
  * - SALLATIX_SELLER_NOTIFY_EMAIL when it is set;
- * - while the From is Resend's test sender (onboarding@resend.dev), the Resend
- *   account owner's address — the test sender delivers there and nowhere else,
- *   and any other recipient is rejected by Resend;
  * - otherwise the store owner's account email.
  *
- * So a verified domain (SALLATIX_SELLER_NOTIFY_FROM on that domain) is what
- * moves the notification onto the store owner's own address.
+ * The verified-domain default sender lets Resend deliver to the store owner.
+ * SALLATIX_SELLER_NOTIFY_FROM and SALLATIX_SELLER_NOTIFY_EMAIL remain explicit
+ * overrides for deployments that need different values.
  */
 
-const TEST_FROM = "Sallatix <onboarding@resend.dev>";
-const TEST_SENDER_RECIPIENT = "aissabssila1@gmail.com";
-
 function sellerFrom(): string {
-  return process.env.SALLATIX_SELLER_NOTIFY_FROM ?? TEST_FROM;
+  return process.env.SALLATIX_SELLER_NOTIFY_FROM ?? DEFAULT_EMAIL_FROM;
 }
 
 function sellerRecipient(ownerEmail: string): string {
   const override = (process.env.SALLATIX_SELLER_NOTIFY_EMAIL ?? "").trim();
   if (override) return override;
-  if (sellerFrom() === TEST_FROM) return TEST_SENDER_RECIPIENT;
   return ownerEmail.trim();
 }
 

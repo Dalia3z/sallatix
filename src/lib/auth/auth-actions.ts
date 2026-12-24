@@ -130,6 +130,7 @@ export async function resendVerificationAction(
   });
   if (!user) return { error: "Account not found." };
   if (user.emailVerifiedAt) return { ok: true };
-  await sendVerificationEmail(ctx.userId, user.email);
+  const result = await sendVerificationEmail(ctx.userId, user.email);
+  if (!result.ok) return { error: result.error ?? "Verification email was not accepted." };
   return { ok: true };
 }

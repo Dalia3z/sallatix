@@ -26,9 +26,9 @@ migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 | `R2_PUBLIC_BASE_URL` | no | — | Public base URL for stored objects. |
 | `UPLOAD_MAX_BYTES` | no | `10485760` | Max upload size (10 MB). |
 | `RESEND_API_KEY` | no | — | Resend API key. With it unset, `sendEmail()` sends nothing and reports a failure (recorded on the order), never a false success. |
-| `EMAIL_FROM` (or `RESEND_FROM`) | no | — | From address for buyer email (order confirmation). Must be on a domain verified in Resend, or Resend rejects the send. |
+| `EMAIL_FROM` (or `RESEND_FROM`) | no | `Sallatix <service@cinevoapp.com>` | From address for buyer email and account verification. `EMAIL_FROM` takes precedence over the legacy `RESEND_FROM`; both override the code default. Must be on a domain verified in Resend, or Resend rejects the send. |
 | `SALLATIX_SELLER_NOTIFY_EMAIL` | no | store owner's account email | Where the new-order email goes. Set it to override the owner's login email. |
-| `SALLATIX_SELLER_NOTIFY_FROM` | no | `Sallatix <onboarding@resend.dev>` | From address for the new-order email. Resend's test sender delivers only to the Resend account owner, which is why it is the default until a domain is verified. |
+| `SALLATIX_SELLER_NOTIFY_FROM` | no | `Sallatix <service@cinevoapp.com>` | From address for the new-order email. If unset, the same code default as buyer and verification emails is used. |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | no | — | Legacy SMTP placeholders. Not read by the source; email goes through Resend. |
 | `AI_PROVIDER` / `AI_API_KEY` / `AI_MODEL` / `AI_MAX_TOKENS_PER_REQUEST` | no | — | AI model provider (server-side only). Leave unset to keep AI disabled. |
 | `CARRIER_MOCK_ENABLED` | no | `true` | Enables the mock carrier in development. |

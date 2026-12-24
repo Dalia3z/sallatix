@@ -1,6 +1,6 @@
 import { absoluteUrl } from "@/lib/site-url";
 import { createEmailVerificationToken } from "./token";
-import { sendEmail } from "./mailer";
+import { sendEmail, type EmailResult } from "./mailer";
 
 export function verificationUrl(token: string): string {
   return absoluteUrl(`/verify-email?token=${encodeURIComponent(token)}`);
@@ -9,11 +9,11 @@ export function verificationUrl(token: string): string {
 export async function sendVerificationEmail(
   userId: string,
   email: string,
-): Promise<void> {
+): Promise<EmailResult> {
   const token = createEmailVerificationToken(userId);
-  if (!token) return;
+  if (!token) return { ok: false, error: "Could not create an email verification link." };
   const url = verificationUrl(token);
-  await sendEmail({
+  return sendEmail({
     to: email,
     subject: "Verify your Sallatix account",
     html: `

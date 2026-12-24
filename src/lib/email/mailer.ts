@@ -9,15 +9,14 @@ import { Resend } from "resend";
  * that and can record it instead of believing the buyer was emailed.
  */
 
+export const DEFAULT_EMAIL_FROM = "Sallatix <service@cinevoapp.com>";
+
 export interface EmailMessage {
   to: string;
   subject: string;
   html: string;
   /**
-   * Overrides EMAIL_FROM for this message only. Resend's test sender
-   * (onboarding@resend.dev) delivers to the Resend account owner without a
-   * verified domain, which is what the seller notification uses until a domain
-   * exists.
+   * Overrides the configured/default sender for this message only.
    */
   from?: string;
 }
@@ -31,13 +30,17 @@ export interface EmailResult {
 export function isEmailConfigured(): boolean {
   return Boolean(
     process.env.RESEND_API_KEY &&
-      (process.env.EMAIL_FROM ?? process.env.RESEND_FROM),
+      (process.env.EMAIL_FROM ?? process.env.RESEND_FROM ?? DEFAULT_EMAIL_FROM),
   );
 }
 
 export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = message.from ?? process.env.EMAIL_FROM ?? process.env.RESEND_FROM;
+  const from =
+    message.from ??
+    process.env.EMAIL_FROM ??
+    process.env.RESEND_FROM ??
+    DEFAULT_EMAIL_FROM;
 
   if (!apiKey) {
     console.log(
