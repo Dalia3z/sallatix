@@ -13,6 +13,7 @@ import { DEFAULT_EMAIL_FROM, isEmailConfigured, sendEmail } from "./mailer";
 describe("email sender defaults", () => {
   beforeEach(() => {
     vi.stubEnv("RESEND_API_KEY", "re_test_key");
+    vi.stubEnv("SALLATIX_EMAIL_FROM", undefined);
     vi.stubEnv("EMAIL_FROM", undefined);
     vi.stubEnv("RESEND_FROM", undefined);
     sendMock.mockReset().mockResolvedValue({ data: { id: "email_123" }, error: null });
@@ -31,19 +32,20 @@ describe("email sender defaults", () => {
     );
   });
 
-  it("allows EMAIL_FROM to override the default", async () => {
-    vi.stubEnv("EMAIL_FROM", "Store <orders@example.com>");
+  it("allows SALLATIX_EMAIL_FROM to override the default", async () => {
+    vi.stubEnv("SALLATIX_EMAIL_FROM", "Store <orders@example.com>");
     await sendEmail({ to: "buyer@example.com", subject: "Order", html: "ok" });
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({ from: "Store <orders@example.com>" }),
     );
   });
 
-  it("keeps the legacy RESEND_FROM override when EMAIL_FROM is unset", async () => {
+  it("ignores the generic EMAIL_FROM and RESEND_FROM variables", async () => {
+    vi.stubEnv("EMAIL_FROM", "Store <stale@cinevo.com>");
     vi.stubEnv("RESEND_FROM", "Store <legacy@example.com>");
     await sendEmail({ to: "buyer@example.com", subject: "Order", html: "ok" });
     expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({ from: "Store <legacy@example.com>" }),
+      expect.objectContaining({ from: DEFAULT_EMAIL_FROM }),
     );
   });
 

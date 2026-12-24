@@ -26,7 +26,7 @@ migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 | `R2_PUBLIC_BASE_URL` | no | — | Public base URL for stored objects. |
 | `UPLOAD_MAX_BYTES` | no | `10485760` | Max upload size (10 MB). |
 | `RESEND_API_KEY` | no | — | Resend API key. With it unset, `sendEmail()` sends nothing and reports a failure (recorded on the order), never a false success. |
-| `EMAIL_FROM` (or `RESEND_FROM`) | no | `Sallatix <service@cinevoapp.com>` | From address for buyer email and account verification. `EMAIL_FROM` takes precedence over the legacy `RESEND_FROM`; both override the code default. Must be on a domain verified in Resend, or Resend rejects the send. |
+| `SALLATIX_EMAIL_FROM` | no | `Sallatix <service@cinevoapp.com>` | The only override for the From address of buyer and account email. Must be on a domain verified in Resend, or Resend rejects the send. `EMAIL_FROM` and `RESEND_FROM` are deliberately **not read**: a stale value in a deployment environment silently replaced the sender with an unverified domain and every buyer email was refused. |
 | `SALLATIX_SELLER_NOTIFY_EMAIL` | no | store owner's account email | Where the new-order email goes. Set it to override the owner's login email. |
 | `SALLATIX_SELLER_NOTIFY_FROM` | no | `Sallatix <service@cinevoapp.com>` | From address for the new-order email. If unset, the same code default as buyer and verification emails is used. |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | no | — | Legacy SMTP placeholders. Not read by the source; email goes through Resend. |

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { DEFAULT_EMAIL_FROM, sendEmail } from "@/lib/email/mailer";
+import { configuredEmailFrom, sendEmail } from "@/lib/email/mailer";
 import { orderLinkPath } from "@/lib/order-link";
 import { absoluteUrl } from "@/lib/site-url";
 
@@ -27,7 +27,10 @@ import { absoluteUrl } from "@/lib/site-url";
  */
 
 function sellerFrom(): string {
-  return process.env.SALLATIX_SELLER_NOTIFY_FROM ?? DEFAULT_EMAIL_FROM;
+  return (
+    (process.env.SALLATIX_SELLER_NOTIFY_FROM ?? "").trim() ||
+    configuredEmailFrom()
+  );
 }
 
 function sellerRecipient(ownerEmail: string): string {
