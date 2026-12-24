@@ -54,7 +54,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const body = (await request.json().catch(() => null)) as
-    | { slug?: string; imageUrl?: string; imageBase64?: string; contentType?: string }
+    | { slug?: string; imageUrl?: string; imageBase64?: string; contentType?: string; force?: boolean }
     | null;
   const slug = String(body?.slug ?? "").trim();
   const imageUrl = String(body?.imageUrl ?? "").trim();
@@ -102,8 +102,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (current) currentSize = parseImageSize(current.bytes);
   }
 
-  // Never downgrade a photo: the replacement has to be bigger than what it replaces.
-  if (currentSize && longEdge(incomingSize) <= longEdge(currentSize)) {
+  // Never downgrade a photo by accident: the replacement has to be bigger than
+  // what it replaces, unless the caller is deliberately swapping a marketing
+  // graphic for a clean product shot.
+  const force = body?.force === true;
+  if (!force && currentSize && longEdge(incomingSize) <= longEdge(currentSize)) {
     return NextResponse.json(
       {
         error: "Replacement is not sharper than the current photo.",
