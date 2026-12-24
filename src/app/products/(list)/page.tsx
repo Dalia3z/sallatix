@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
-import { ProductFilters, type FilterParams } from "./_components/filters";
-import { FiltersDrawer } from "./_components/filters-drawer";
-import { InfiniteProducts } from "./_components/infinite-products";
-import { SortControl } from "./_components/sort-control";
+import { ProductFilters, type FilterParams } from "../_components/filters";
+import { FiltersDrawer } from "../_components/filters-drawer";
+import { InfiniteProducts } from "../_components/infinite-products";
+import { SortControl } from "../_components/sort-control";
 
 export async function generateMetadata({
   searchParams,
