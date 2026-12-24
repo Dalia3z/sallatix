@@ -106,7 +106,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   // what it replaces, unless the caller is deliberately swapping a marketing
   // graphic for a clean product shot.
   const force = body?.force === true;
-  if (!force && currentSize && longEdge(incomingSize) <= longEdge(currentSize)) {
+  const mode = String(body?.mode ?? "cover");
+  if (mode !== "add" && !force && currentSize && longEdge(incomingSize) <= longEdge(currentSize)) {
     return NextResponse.json(
       {
         error: "Replacement is not sharper than the current photo.",
@@ -120,7 +121,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   const key = `products/${product.merchantId}/${randomUUID()}.${EXT_BY_TYPE[incoming.type]}`;
   const stored = await putObjectToR2({ key, body: incoming.bytes, contentType: incoming.type });
 
-  const mode = String(body?.mode ?? "cover");
   if (mode === "add") {
     const nextPosition = product.images.reduce((max, image) => Math.max(max, image.position), 0) + 1;
     await prisma.productImage.create({
