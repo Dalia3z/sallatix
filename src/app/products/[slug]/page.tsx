@@ -18,6 +18,13 @@ import {
   serializeJsonLd,
 } from "@/lib/seo/structured-data";
 import { absoluteUrl } from "@/lib/site-url";
+import { t } from "@/lib/i18n";
+
+const CONDITION_LABEL: Record<string, string> = {
+  NEW: t.card.conditionNew,
+  USED: t.card.conditionUsed,
+  REFURBISHED: t.card.conditionRefurbished,
+};
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 
@@ -46,15 +53,13 @@ export async function generateMetadata({
     maximumFractionDigits: 2,
   })} MAD`;
   // What a Moroccan buyer types into Google: the product, its price in dirhams,
-  // delivery, and cash on delivery. French first because that is how the
-  // catalogue is written and how most of the country searches; one Arabic line
-  // for the Arabic queries.
+  // delivery, and cash on delivery. French, because that is the language of the
+  // storefront and of the catalogue.
   const description = productMetaDescription(
     [
       `${product.name} à ${priceLabel}.`,
       product.description ?? "",
       "Livraison partout au Maroc, paiement à la livraison.",
-      "الدفع عند الاستلام والتوصيل لجميع المدن المغربية.",
     ]
       .filter(Boolean)
       .join(" "),
@@ -108,12 +113,12 @@ export default async function ProductDetailPage({
   if (!result.ok) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-xl font-bold text-brand-950">Product unavailable</h1>
+        <h1 className="text-xl font-bold text-brand-950">{t.product.unavailableTitle}</h1>
         <p className="mt-2 text-sm text-brand-900/70">
-          We could not load this product. Please try again later.
+          {t.product.unavailableBody}
         </p>
         <Link href="/products" className="mt-4 inline-block text-sm font-medium text-brand-600">
-          Back to products
+          {t.product.backToProducts}
         </Link>
       </main>
     );
@@ -165,9 +170,9 @@ export default async function ProductDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <nav className="text-sm text-brand-900/60" aria-label="Breadcrumb">
+      <nav className="text-sm text-brand-900/60" aria-label="Fil d'Ariane">
         <Link href="/products" className="hover:text-brand-900">
-          Products
+          {t.nav.products}
         </Link>
         {product.category ? (
           <>
@@ -196,10 +201,12 @@ export default async function ProductDetailPage({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
-              {product.condition}
+              {CONDITION_LABEL[product.condition] ?? product.condition}
             </span>
             {product.brand ? (
-              <span className="text-sm text-brand-900/60">Brand: {product.brand}</span>
+              <span className="text-sm text-brand-900/60">
+                {t.product.brand} : {product.brand}
+              </span>
             ) : null}
           </div>
 
@@ -220,8 +227,7 @@ export default async function ProductDetailPage({
                   product.reviews.reduce((s, r) => s + r.rating, 0) /
                   product.reviews.length
                 ).toFixed(1)}{" "}
-                · {product.reviews.length} review
-                {product.reviews.length === 1 ? "" : "s"}
+                · {t.product.reviewCount(product.reviews.length)}
               </span>
             </div>
           ) : null}
@@ -237,11 +243,13 @@ export default async function ProductDetailPage({
 
           <p className="mt-3 text-sm">
             {soldOut ? (
-              <span className="font-medium text-red-600">Sold out</span>
+              <span className="font-medium text-red-600">{t.product.soldOut}</span>
             ) : available <= 5 ? (
-              <span className="font-medium text-amber-600">Only {available} left</span>
+              <span className="font-medium text-amber-600">
+                {t.product.onlyLeft(available)}
+              </span>
             ) : (
-              <span className="font-medium text-green-700">In stock</span>
+              <span className="font-medium text-green-700">{t.product.inStock}</span>
             )}
           </p>
 
@@ -249,14 +257,14 @@ export default async function ProductDetailPage({
             <div className="flex flex-wrap items-center gap-3">
               {soldOut ? (
                 <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/50">
-                  Sold out
+                  {t.product.soldOut}
                 </span>
               ) : (
                 <Link
                   href={`/checkout/${product.slug}`}
                   className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                 >
-                  Buy now
+                  {t.product.buyNow}
                 </Link>
               )}
             </div>
@@ -267,17 +275,17 @@ export default async function ProductDetailPage({
               available={available}
             />
             <p className="text-xs text-brand-900/60">
-              Cash on delivery. Stock is checked again when the order is placed.
+              {t.product.codNote}
             </p>
           </div>
 
           <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/60">Category</dt>
+              <dt className="w-32 text-brand-900/60">{t.product.category}</dt>
               <dd className="text-brand-950">{product.category?.name ?? "—"}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/60">Delivery</dt>
+              <dt className="w-32 text-brand-900/60">{t.product.delivery}</dt>
               <dd className="text-brand-950">
                 {deliveryDisplayLabel()}
                 {" · "}
@@ -285,13 +293,13 @@ export default async function ProductDetailPage({
                   href="/delivery"
                   className="font-medium text-brand-600 hover:text-brand-700"
                 >
-                  Delivery and returns
+                  {t.product.deliveryAndReturns}
                 </Link>
               </dd>
             </div>
             {product.weightGrams != null ? (
               <div className="flex gap-2">
-                <dt className="w-32 text-brand-900/60">Weight</dt>
+                <dt className="w-32 text-brand-900/60">{t.product.weight}</dt>
                 <dd className="text-brand-950">{product.weightGrams} g</dd>
               </div>
             ) : null}
@@ -299,7 +307,7 @@ export default async function ProductDetailPage({
             product.widthCm != null ||
             product.heightCm != null ? (
               <div className="flex gap-2">
-                <dt className="w-32 text-brand-900/60">Dimensions</dt>
+                <dt className="w-32 text-brand-900/60">{t.product.dimensions}</dt>
                 <dd className="text-brand-950">
                   {[product.lengthCm, product.widthCm, product.heightCm]
                     .filter((v) => v != null)
@@ -316,7 +324,7 @@ export default async function ProductDetailPage({
       {product.description ? (
         <section className="mt-10 max-w-3xl">
           <h2 className="text-lg font-bold tracking-tight text-brand-950">
-            Description
+            {t.product.description}
           </h2>
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-brand-900/80">
             {product.description}
@@ -326,7 +334,9 @@ export default async function ProductDetailPage({
 
       {/* Reviews */}
       <section className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">Reviews</h2>
+        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+          {t.product.reviews}
+        </h2>
 
         {product.reviews.length > 0 ? (
           <>
@@ -342,7 +352,7 @@ export default async function ProductDetailPage({
                   product.reviews.reduce((s, r) => s + r.rating, 0) /
                   product.reviews.length
                 ).toFixed(1)}{" "}
-                · {product.reviews.length} review{product.reviews.length === 1 ? "" : "s"}
+                · {t.product.reviewCount(product.reviews.length)}
               </span>
             </div>
             <ul className="mt-4 space-y-4">
@@ -356,20 +366,21 @@ export default async function ProductDetailPage({
                   </div>
                   <p className="mt-2 text-sm text-brand-900/80">{r.body}</p>
                   <p className="mt-2 text-xs text-brand-900/50">
-                    {r.buyer.name ?? "Buyer"} · {r.createdAt.toLocaleDateString()}
+                    {r.buyer.name ?? t.product.buyer} ·{" "}
+                    {r.createdAt.toLocaleDateString("fr-MA")}
                   </p>
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <p className="mt-2 text-sm text-brand-900/60">No reviews yet.</p>
+          <p className="mt-2 text-sm text-brand-900/60">{t.product.noReviews}</p>
         )}
 
         <div className="mt-6 border-t border-brand-100 pt-4">
-          <h3 className="text-sm font-semibold text-brand-950">Write a review</h3>
+          <h3 className="text-sm font-semibold text-brand-950">{t.product.writeReview}</h3>
           <p className="mt-1 text-xs text-brand-900/60">
-            You can review this product after purchasing it.
+            {t.product.reviewAfterPurchase}
           </p>
           <div className="mt-3">
             <ReviewForm productId={product.id} slug={product.slug} />
@@ -381,7 +392,7 @@ export default async function ProductDetailPage({
       {related.ok && related.data.length > 0 ? (
         <section className="mt-8">
           <h2 className="text-lg font-bold tracking-tight text-brand-950">
-            You may also like
+            {t.product.related}
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {related.data.map((p) => (

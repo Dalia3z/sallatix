@@ -103,7 +103,7 @@ export function parseDecimalToMinorUnits(
 export function formatMinorUnits(
   amountMinor: number,
   currency: CurrencyCode = DEFAULT_CURRENCY,
-  locale = "en",
+  locale = "fr-MA",
 ): string {
   const exp = getMinorUnitExponent(currency);
   const major = amountMinor / 10 ** exp; // display only

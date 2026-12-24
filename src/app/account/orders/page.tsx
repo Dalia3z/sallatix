@@ -4,6 +4,7 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { listBuyerOrders } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { t } from "@/lib/i18n";
 
 export default async function BuyerOrdersPage() {
   const ctx = await getAuthContext();
@@ -13,27 +14,27 @@ export default async function BuyerOrdersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">My orders</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">{t.header.orders}</h1>
 
       <div className="mt-6">
         {!result.ok ? (
           <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-            Could not load your orders. Please try again later.
+            {t.account.ordersUnavailable}
           </div>
         ) : result.data.length === 0 ? (
           <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-            You have no orders yet.
+            {t.account.noOrders}
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-brand-100 bg-surface">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-brand-100 text-start text-brand-900/60">
-                  <th className="px-4 py-2 text-start font-medium">Reference</th>
-                  <th className="px-4 py-2 text-start font-medium">Items</th>
-                  <th className="px-4 py-2 text-start font-medium">Total</th>
-                  <th className="px-4 py-2 text-start font-medium">Status</th>
-                  <th className="px-4 py-2 text-start font-medium">Placed</th>
+                  <th className="px-4 py-2 text-start font-medium">{t.account.reference}</th>
+                  <th className="px-4 py-2 text-start font-medium">{t.account.items}</th>
+                  <th className="px-4 py-2 text-start font-medium">{t.cart.total}</th>
+                  <th className="px-4 py-2 text-start font-medium">{t.account.status}</th>
+                  <th className="px-4 py-2 text-start font-medium">{t.account.placed}</th>
                 </tr>
               </thead>
               <tbody>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
+import { t } from "@/lib/i18n";
 
 interface ReviewState {
   ok?: boolean;
@@ -15,7 +16,7 @@ export async function createReviewAction(
   formData: FormData,
 ): Promise<ReviewState> {
   const ctx = await getAuthContext();
-  if (!ctx) return { error: "You must be signed in to write a review." };
+  if (!ctx) return { error: t.errors.reviewSignIn };
 
   const productId = String(formData.get("productId") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -24,9 +25,9 @@ export async function createReviewAction(
   const body = String(formData.get("body") ?? "").trim();
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return { error: "Please choose a rating from 1 to 5." };
+    return { error: t.errors.reviewRating };
   }
-  if (!body) return { error: "Please write a short review." };
+  if (!body) return { error: t.errors.reviewBody };
 
   // Verified purchase: the buyer must have an order containing this product.
   const orderItem = await prisma.orderItem.findFirst({
@@ -34,7 +35,7 @@ export async function createReviewAction(
     select: { orderId: true },
   });
   if (!orderItem) {
-    return { error: "You can only review products you have purchased." };
+    return { error: t.errors.reviewPurchase };
   }
 
   const existing = await prisma.review.findUnique({
@@ -47,7 +48,7 @@ export async function createReviewAction(
     },
     select: { id: true },
   });
-  if (existing) return { error: "You already reviewed this product." };
+  if (existing) return { error: t.errors.reviewExists };
 
   await prisma.review.create({
     data: {

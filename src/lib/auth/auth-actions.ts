@@ -9,6 +9,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { t } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { authenticate } from "./login";
@@ -52,7 +53,7 @@ export async function loginAction(
   }
 
   const user = await authenticate(email, password);
-  if (!user) return { error: "Invalid email or password." };
+  if (!user) return { error: t.errors.invalidCredentials };
 
   await createSession(user.id);
   await mergeGuestCartOnLogin(user.id);
@@ -77,28 +78,28 @@ export async function registerAction(
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
 
-  if (!email || !email.includes("@")) return { error: "A valid email is required." };
-  if (!name) return { error: "Name is required." };
+  if (!email || !email.includes("@")) return { error: t.errors.validEmail };
+  if (!name) return { error: t.errors.nameRequired };
   // Every account created from /register is a buyer account. The store has one
   // seller (the owner), so there is no seller or carrier role to choose, and a
   // submitted `role` field is ignored rather than trusted.
   const role = "BUYER" as const;
   const issues = passwordIssues(password);
   if (issues.length > 0) {
-    return { error: `Password must include ${issues.join(", ")}.` };
+    return { error: t.errors.passwordWeak(issues.join(", ")) };
   }
 
   const ip = await getClientIp();
   const rl = checkRateLimit(`register:${ip}`);
   if (!rl.allowed) {
-    return { error: "Too many attempts. Try again later." };
+    return { error: t.errors.tooManyAttempts };
   }
 
   const existing = await prisma.user.findUnique({
     where: { email },
     select: { id: true },
   });
-  if (existing) return { error: "An account with this email already exists." };
+  if (existing) return { error: t.errors.accountExists };
 
   const passwordHash = await hashPassword(password);
   const created = await prisma.user.create({
@@ -123,14 +124,14 @@ export async function resendVerificationAction(
 ): Promise<AuthFormState> {
   void _prev;
   const ctx = await getAuthContext();
-  if (!ctx) return { error: "You must be signed in." };
+  if (!ctx) return { error: t.errors.mustSignIn };
   const user = await prisma.user.findUnique({
     where: { id: ctx.userId },
     select: { email: true, emailVerifiedAt: true },
   });
-  if (!user) return { error: "Account not found." };
+  if (!user) return { error: t.errors.accountNotFound };
   if (user.emailVerifiedAt) return { ok: true };
   const result = await sendVerificationEmail(ctx.userId, user.email);
-  if (!result.ok) return { error: result.error ?? "Verification email was not accepted." };
+  if (!result.ok) return { error: result.error ?? t.errors.emailNotAccepted };
   return { ok: true };
 }

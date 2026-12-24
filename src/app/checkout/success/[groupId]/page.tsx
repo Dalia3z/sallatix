@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +35,10 @@ export default async function CheckoutSuccessPage({
       <div className="text-center">
         <div className="text-4xl">🎉</div>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-950">
-          Order placed
+          {t.order.successTitle}
         </h1>
         <p className="mt-2 text-sm text-brand-900/70">
-          Thanks for your order. You will pay cash on delivery.
+          {t.order.successBody}
         </p>
       </div>
 
@@ -64,7 +65,7 @@ export default async function CheckoutSuccessPage({
               ))}
             </ul>
             <div className="mt-3 flex items-center justify-between border-t border-brand-100 pt-3 text-sm">
-              <span className="text-brand-900/70">Total</span>
+              <span className="text-brand-900/70">{t.order.total}</span>
               <span className="font-semibold text-brand-950">
                 {formatMinorUnits(order.totalMinor, order.currency)}
               </span>
@@ -74,7 +75,7 @@ export default async function CheckoutSuccessPage({
       </div>
 
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
-        <span className="text-base text-brand-900/70">Grand total</span>
+        <span className="text-base text-brand-900/70">{t.cart.total}</span>
         <span className="text-xl font-bold text-brand-700">
           {formatMinorUnits(group.totalMinor, group.currency)}
         </span>
@@ -85,13 +86,13 @@ export default async function CheckoutSuccessPage({
           href="/account/orders"
           className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
         >
-          View my orders
+          {t.header.orders}
         </Link>
         <Link
           href="/products"
           className="ml-3 inline-block rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
         >
-          Continue shopping
+          {t.cart.continueShopping}
         </Link>
       </div>
     </main>

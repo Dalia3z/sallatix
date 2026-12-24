@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
+import { t } from "@/lib/i18n";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
 import { sendOrderConfirmationForGroup } from "@/lib/email/order-confirmation";
 import { notifySellerOfNewOrder } from "@/lib/notifications/new-order";
@@ -27,7 +28,7 @@ export async function createCheckoutAction(
   const ctx = await getAuthContext();
 
   const cartId = await resolveCartIdReadOnly();
-  if (!cartId) return { error: "Your cart is empty." };
+  if (!cartId) return { error: t.checkout.errorCartEmpty };
 
   const idempotencyKey =
     String(formData.get("idempotencyKey") ?? "").trim() || undefined;
@@ -45,7 +46,7 @@ export async function createCheckoutAction(
     };
   }
   if (!email || !email.includes("@")) {
-    return { error: "Please enter an email address so we can confirm your order." };
+    return { error: t.checkout.errorEmail };
   }
 
   const result = await createCheckout({

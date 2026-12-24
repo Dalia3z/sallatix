@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { createOrderAction } from "@/lib/commerce/order-actions";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { t } from "@/lib/i18n";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -56,7 +57,7 @@ export function CheckoutForm({
 
       {variants.length > 0 ? (
         <div>
-          <span className="block text-sm font-medium text-brand-900">Option</span>
+          <span className="block text-sm font-medium text-brand-900">{t.product.option}</span>
           <div className="mt-2 flex flex-wrap gap-2">
             {variants.map((v) => (
               <label key={v.id} className="cursor-pointer">
@@ -79,7 +80,7 @@ export function CheckoutForm({
 
       <div>
         <label htmlFor="quantity" className="block text-sm font-medium text-brand-900">
-          Quantity
+          {t.product.quantity}
         </label>
         <input
           id="quantity"
@@ -104,22 +105,22 @@ export function CheckoutForm({
       </div>
 
       <fieldset className="space-y-4 rounded-lg border border-brand-100 p-4">
-        <legend className="px-1 text-sm font-medium text-brand-900">Shipping information</legend>
+        <legend className="px-1 text-sm font-medium text-brand-900">{t.checkout.shipping}</legend>
         <div>
           <label htmlFor="recipientName" className="block text-sm font-medium text-brand-900">
-            Full name
+            {t.checkout.fullName}
           </label>
           <input id="recipientName" name="recipientName" type="text" required className={inputClass} />
         </div>
         <div>
           <label htmlFor="phone" className="block text-sm font-medium text-brand-900">
-            Phone
+            {t.checkout.phone}
           </label>
           <input id="phone" name="phone" type="tel" required autoComplete="tel" className={inputClass} />
         </div>
         <div>
           <label htmlFor="email" className="block text-sm font-medium text-brand-900">
-            Email
+            {t.checkout.email}
           </label>
           <input
             id="email"
@@ -130,32 +131,32 @@ export function CheckoutForm({
             className={inputClass}
           />
           <p className="mt-1 text-xs text-brand-900/60">
-            We send your order confirmation here. No account needed.
+            {t.checkout.emailHint}
           </p>
         </div>
         <div>
           <label htmlFor="line1" className="block text-sm font-medium text-brand-900">
-            Address
+            {t.checkout.address}
           </label>
           <input id="line1" name="line1" type="text" required className={inputClass} />
         </div>
         <div>
           <label htmlFor="line2" className="block text-sm font-medium text-brand-900">
-            Address line 2 (optional)
+            {t.checkout.address2}
           </label>
           <input id="line2" name="line2" type="text" className={inputClass} />
         </div>
         <div>
           <label htmlFor="city" className="block text-sm font-medium text-brand-900">
-            City
+            {t.checkout.city}
           </label>
           <input id="city" name="city" type="text" required className={inputClass} />
         </div>
       </fieldset>
 
       <p className="text-sm text-brand-900/70">
-        Payment method: <span className="font-medium">Cash on delivery</span>. You will
-        pay when your order is delivered.
+        {t.checkout.payment} : <span className="font-medium">{t.checkout.cashOnDelivery}</span>.{" "}
+        {t.checkout.payWhenDelivered}
       </p>
 
       {state.error ? (
@@ -169,7 +170,7 @@ export function CheckoutForm({
         disabled={pending}
         className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? "Placing order…" : "Place order"}
+        {pending ? t.checkout.placing : t.checkout.placeOrder}
       </button>
     </form>
   );

@@ -150,6 +150,51 @@ export function listPublicProducts(
   });
 }
 
+/**
+ * Products whose price is currently reduced.
+ *
+ * Prisma cannot compare two columns in a `where`, so the sale flag is filtered
+ * in memory over a bounded page of reduced products. The homepage hides the
+ * whole section when this comes back empty, rather than showing a shelf that
+ * claims a discount the catalogue does not have.
+ */
+export function listSaleProducts(limit = 8) {
+  const safeLimit = Math.min(24, Math.max(1, limit));
+  return safeQuery(async (): Promise<PublicProduct[]> => {
+    const rows = await prisma.product.findMany({
+      where: { ...PUBLIC_WHERE, salePriceMinor: { not: null } },
+      orderBy: { createdAt: "desc" },
+      take: 24,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        priceMinor: true,
+        salePriceMinor: true,
+        deliveryFeeMinor: true,
+        condition: true,
+        currency: true,
+        brand: true,
+        category: { select: { name: true, slug: true } },
+        merchant: { select: { name: true } },
+        images: {
+          select: { objectKey: true, altText: true },
+          orderBy: { position: "asc" },
+          take: 1,
+        },
+        reviews: {
+          where: { status: "PUBLISHED", type: "PRODUCT" },
+          select: { rating: true },
+        },
+        createdAt: true,
+      },
+    });
+    return rows
+      .filter((row) => row.salePriceMinor != null && row.salePriceMinor < row.priceMinor)
+      .slice(0, safeLimit);
+  });
+}
+
 export function getPublicProductBySlug(slug: string) {
   return safeQuery(() =>
     prisma.product.findFirst({

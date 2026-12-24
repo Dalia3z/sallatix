@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Spinner } from "@/components/spinner";
 import { loginAction } from "@/lib/auth/auth-actions";
+import { t } from "@/lib/i18n";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -15,7 +16,7 @@ export function LoginForm({ next }: { next?: string }) {
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-brand-900">
-          Email
+          {t.auth.email}
         </label>
         <input
           id="email"
@@ -28,7 +29,7 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
       <div>
         <label htmlFor="password" className="block text-sm font-medium text-brand-900">
-          Password
+          {t.auth.password}
         </label>
         <input
           id="password"
@@ -54,10 +55,10 @@ export function LoginForm({ next }: { next?: string }) {
         {pending ? (
           <>
             <Spinner />
-            Signing in…
+            {t.auth.signingIn}
           </>
         ) : (
-          "Sign in"
+          t.auth.signIn
         )}
       </button>
     </form>

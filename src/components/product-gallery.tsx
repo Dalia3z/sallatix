@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { t } from "@/lib/i18n";
 
 /** Product image gallery: main image + thumbnail strip. */
 export function ProductGallery({
@@ -34,7 +35,7 @@ export function ProductGallery({
               key={i}
               type="button"
               onClick={() => setActive(i)}
-              aria-label={`View image ${i + 1}`}
+              aria-label={t.product.viewImage(i + 1)}
               className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${
                 i === active ? "border-brand-600" : "border-transparent hover:border-brand-200"
               }`}

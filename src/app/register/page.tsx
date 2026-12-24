@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { RegisterForm } from "./register-form";
+import { t } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Create account" };
+export const metadata: Metadata = { title: t.auth.createAccount };
 
 export default async function RegisterPage({
   searchParams,
@@ -19,18 +20,17 @@ export default async function RegisterPage({
       <div className="rounded-2xl border border-brand-100 bg-surface p-8 shadow-card">
         <Logo className="mx-auto mb-6 h-10 w-auto" />
         <h1 className="text-center text-2xl font-bold tracking-tight text-brand-950">
-          Create your account
+          {t.auth.createTitle}
         </h1>
         <p className="mt-1 text-center text-sm text-brand-900/70">
-          Create an account to follow your orders and check out faster. You can
-          order without one too.
+          {t.auth.createSubtitle}
         </p>
         <RegisterForm next={safeNext} />
       </div>
       <p className="mt-6 text-center text-sm text-brand-900/70">
-        Already have an account?{" "}
+        {t.auth.haveAccount}{" "}
         <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
-          Sign in
+          {t.auth.signIn}
         </Link>
       </p>
     </main>

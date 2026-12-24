@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { createCheckoutAction } from "@/lib/commerce/checkout-actions";
+import { t } from "@/lib/i18n";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -21,23 +22,23 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
 
       <fieldset className="space-y-4 rounded-lg border border-brand-100 p-4">
         <legend className="px-1 text-sm font-medium text-brand-900">
-          Shipping information
+          {t.checkout.shipping}
         </legend>
         <div>
           <label htmlFor="recipientName" className="block text-sm font-medium text-brand-900">
-            Full name
+            {t.checkout.fullName}
           </label>
           <input id="recipientName" name="recipientName" type="text" required className={inputClass} />
         </div>
         <div>
           <label htmlFor="phone" className="block text-sm font-medium text-brand-900">
-            Phone
+            {t.checkout.phone}
           </label>
           <input id="phone" name="phone" type="tel" required autoComplete="tel" className={inputClass} />
         </div>
         <div>
           <label htmlFor="email" className="block text-sm font-medium text-brand-900">
-            Email
+            {t.checkout.email}
           </label>
           <input
             id="email"
@@ -48,24 +49,24 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
             className={inputClass}
           />
           <p className="mt-1 text-xs text-brand-900/60">
-            We send your order confirmation here.
+            {t.checkout.emailHint}
           </p>
         </div>
         <div>
           <label htmlFor="line1" className="block text-sm font-medium text-brand-900">
-            Address
+            {t.checkout.address}
           </label>
           <input id="line1" name="line1" type="text" required className={inputClass} />
         </div>
         <div>
           <label htmlFor="line2" className="block text-sm font-medium text-brand-900">
-            Address line 2 (optional)
+            {t.checkout.address2}
           </label>
           <input id="line2" name="line2" type="text" className={inputClass} />
         </div>
         <div>
           <label htmlFor="city" className="block text-sm font-medium text-brand-900">
-            City
+            {t.checkout.city}
           </label>
           <input id="city" name="city" type="text" required className={inputClass} />
         </div>
@@ -78,14 +79,13 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
       ) : null}
 
       <p className="text-sm text-brand-900/70">
-        Payment method: <span className="font-medium">Cash on delivery</span>. You will
-        pay when your order is delivered.
+        {t.checkout.payment} : <span className="font-medium">{t.checkout.cashOnDelivery}</span>.{" "}
+        {t.checkout.payWhenDelivered}
       </p>
 
       {!signedIn ? (
         <p className="text-xs text-brand-900/60">
-          No account needed. After your order you can create one with the same
-          email to track future orders.
+          {t.checkout.noAccount}
         </p>
       ) : null}
 
@@ -97,10 +97,10 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
         {pending ? (
           <>
             <Spinner />
-            Placing order…
+            {t.checkout.placing}
           </>
         ) : (
-          "Place order"
+          {t.checkout.placeOrder}
         )}
       </button>
     </form>

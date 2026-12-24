@@ -9,6 +9,7 @@ import {
   resolveOrderTotals,
 } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { t } from "@/lib/i18n";
 import { CartItemControls, ClearCartButton } from "./cart-controls";
 
 export const dynamic = "force-dynamic";
@@ -41,16 +42,16 @@ export default async function CartPage() {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-brand-950">
-          Your cart is empty
+          {t.cart.empty}
         </h1>
         <p className="mt-2 text-sm text-brand-900/70">
-          Browse products and add what you love.
+          {t.cart.emptyBody}
         </p>
         <Link
           href="/products"
           className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
         >
-          Start shopping
+          {t.cart.startShopping}
         </Link>
       </main>
     );
@@ -107,7 +108,7 @@ export default async function CartPage() {
     <main className="mx-auto max-w-3xl px-4 py-10">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight text-brand-950">
-          Your cart
+          {t.cart.title}
         </h1>
         <ClearCartButton />
       </div>
@@ -137,11 +138,11 @@ export default async function CartPage() {
                     </p>
                     {line.variantName ? (
                       <p className="mt-0.5 text-xs text-brand-900/60">
-                        Option: {line.variantName}
+                        {t.cart.option} : {line.variantName}
                       </p>
                     ) : null}
                     <p className="mt-1 text-xs text-brand-900/50">
-                      {formatMinorUnits(line.unitPrice, line.currency)} each
+                      {t.cart.each(formatMinorUnits(line.unitPrice, line.currency))}
                     </p>
                   </div>
                   <div className="flex items-center justify-between gap-4">
@@ -155,21 +156,21 @@ export default async function CartPage() {
             </ul>
             <footer className="space-y-1 border-t border-brand-100 px-4 py-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-brand-900/70">Subtotal</span>
+                <span className="text-sm text-brand-900/70">{t.cart.subtotal}</span>
                 <span className="text-sm text-brand-950">
                   {formatMinorUnits(group.subtotal, group.lines[0]!.currency)}
                 </span>
               </div>
               {group.deliveryFee > 0 ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-brand-900/70">Delivery</span>
+                  <span className="text-sm text-brand-900/70">{t.cart.delivery}</span>
                   <span className="text-sm text-brand-950">
                     {formatMinorUnits(group.deliveryFee, group.lines[0]!.currency)}
                   </span>
                 </div>
               ) : null}
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-brand-950">Total</span>
+                <span className="text-sm font-semibold text-brand-950">{t.cart.total}</span>
                 <span className="text-sm font-bold text-brand-950">
                   {formatMinorUnits(group.total, group.lines[0]!.currency)}
                 </span>
@@ -181,32 +182,34 @@ export default async function CartPage() {
 
       <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
         <div className="flex items-center justify-between text-base">
-          <span className="text-brand-900/70">Total (cash on delivery)</span>
+          <span className="text-brand-900/70">{t.cart.totalCod}</span>
           <span className="text-xl font-bold text-brand-700">
             {formatMinorUnits(grandTotal, currency)}
           </span>
         </div>
         {deliveryIsCharged(delivery) ? (
           <p className="mt-1 text-right text-xs text-brand-900/60">
-            {formatMinorUnits(grandSubtotal, currency)} of items +{" "}
-            {formatMinorUnits(grandTotal - grandSubtotal, currency)} delivery
+            {t.cart.itemsPlusDelivery(
+              formatMinorUnits(grandSubtotal, currency),
+              formatMinorUnits(grandTotal - grandSubtotal, currency),
+            )}
           </p>
         ) : null}
         {untilFree != null ? (
           <p className="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-center text-xs font-medium text-brand-700">
-            Add {formatMinorUnits(untilFree, currency)} more for free delivery.
+            {t.cart.addMoreForFree(formatMinorUnits(untilFree, currency))}
           </p>
         ) : null}
         <Link
           href="/checkout"
           className="mt-4 block w-full rounded-lg bg-brand-600 px-4 py-3 text-center text-sm font-medium text-white hover:bg-brand-700"
         >
-          Proceed to checkout
+          {t.cart.checkout}
         </Link>
         <p className="mt-2 text-center text-xs text-brand-900/60">
-          You will pay when your order is delivered.{" "}
+          {t.cart.payOnDelivery}{" "}
           <Link href="/delivery" className="font-medium text-brand-600 hover:text-brand-700">
-            Delivery and returns
+            {t.product.deliveryAndReturns}
           </Link>
         </p>
       </div>

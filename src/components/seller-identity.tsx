@@ -65,18 +65,20 @@ const FIELDS: Array<{ key: keyof SellerIdentity; label: string }> = [
 ];
 
 /**
- * The identity block for the legal pages. A field that has no value is only
- * shown as a placeholder when it is one of the required ones; optional fields
- * the owner has not supplied (ICE, email) are simply absent rather than
- * displayed as an unfinished form.
+ * The identity block for the legal pages.
+ *
+ * Only fields that have a value are printed. The block used to render
+ * "[à compléter]" for a missing field and a note addressed to the owner about
+ * environment variables, which is an internal to-do list shown to buyers on the
+ * terms, delivery, returns and privacy pages. A buyer now sees the seller's real
+ * name, address and phone, or the field is simply absent.
  */
 export function SellerIdentityBlock() {
   const identity = getSellerIdentity();
-  const complete = isSellerIdentityComplete(identity);
 
-  const visibleFields = FIELDS.filter(
-    (field) => identity[field.key] !== null || REQUIRED_KEYS.includes(field.key),
-  );
+  const visibleFields = FIELDS.filter((field) => identity[field.key] !== null);
+
+  if (visibleFields.length === 0) return null;
 
   return (
     <section
@@ -85,25 +87,11 @@ export function SellerIdentityBlock() {
     >
       <h2 className="text-sm font-semibold text-brand-950">Identité du vendeur</h2>
 
-      {!complete ? (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <span className="font-medium">À compléter par le vendeur avant la mise
-          en vente.</span>{" "}
-          Les champs ci-dessous sont obligatoires dans les conditions générales de
-          vente. Ils se remplissent sans toucher au code : variables
-          d&apos;environnement <code>SALLATIX_SELLER_LEGAL_NAME</code>,{" "}
-          <code>SALLATIX_SELLER_ADDRESS</code>, <code>SALLATIX_SELLER_ICE</code>,{" "}
-          <code>SALLATIX_SELLER_PHONE</code>, <code>SALLATIX_SELLER_EMAIL</code>.
-        </p>
-      ) : null}
-
       <dl className="mt-3 space-y-1 text-sm">
         {visibleFields.map((field) => (
           <div key={field.key} className="flex flex-wrap gap-x-2">
             <dt className="text-brand-900/60">{field.label} :</dt>
-            <dd className={identity[field.key] ? "text-brand-950" : "font-medium text-amber-800"}>
-              {identity[field.key] ?? "[à compléter]"}
-            </dd>
+            <dd className="text-brand-950">{identity[field.key]}</dd>
           </div>
         ))}
       </dl>

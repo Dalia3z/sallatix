@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Spinner } from "@/components/spinner";
 import { registerAction } from "@/lib/auth/auth-actions";
+import { t } from "@/lib/i18n";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -20,19 +21,19 @@ export function RegisterForm({ next }: { next?: string }) {
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-brand-900">
-          Name
+          {t.auth.name}
         </label>
         <input id="name" name="name" type="text" required autoComplete="name" className={inputClass} />
       </div>
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-brand-900">
-          Email
+          {t.auth.email}
         </label>
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
       </div>
       <div>
         <label htmlFor="password" className="block text-sm font-medium text-brand-900">
-          Password
+          {t.auth.password}
         </label>
         <input
           id="password"
@@ -43,7 +44,7 @@ export function RegisterForm({ next }: { next?: string }) {
           className={inputClass}
         />
         <p className="mt-1 text-xs text-brand-900/60">
-          At least 12 characters, including a letter and a digit.
+          {t.auth.passwordHint}
         </p>
       </div>
 

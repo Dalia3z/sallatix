@@ -6,6 +6,7 @@ import {
   removeCartItemAction,
   updateCartItemAction,
 } from "@/lib/cart/cart-actions";
+import { t } from "@/lib/i18n";
 
 export function CartItemControls({
   itemId,
@@ -33,7 +34,7 @@ export function CartItemControls({
           min={1}
           max={100}
           defaultValue={quantity}
-          aria-label="Quantity"
+          aria-label={t.cart.quantity}
           className="w-16 rounded-lg border border-brand-200 bg-surface px-2 py-1 text-sm text-brand-950 outline-none focus:border-brand-500"
         />
         <button
@@ -41,7 +42,7 @@ export function CartItemControls({
           disabled={updatePending}
           className="rounded-lg border border-brand-200 px-2.5 py-1 text-sm text-brand-900 hover:bg-brand-50 disabled:opacity-60"
         >
-          Update
+          {t.cart.update}
         </button>
       </form>
       <form action={removeAction}>
@@ -51,7 +52,7 @@ export function CartItemControls({
           disabled={removePending}
           className="rounded-lg px-2.5 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
         >
-          Remove
+          {t.cart.remove}
         </button>
       </form>
       {updateState.error ?? removeState.error ? (
@@ -73,7 +74,7 @@ export function ClearCartButton() {
         disabled={pending}
         className="rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900 hover:bg-brand-50 disabled:opacity-60"
       >
-        Clear cart
+        {t.cart.clear}
       </button>
       {state.error ? (
         <p className="mt-1 text-xs text-red-600">{state.error}</p>

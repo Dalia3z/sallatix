@@ -158,8 +158,7 @@ export function deliveryDisplayLabel(
  * DELIVERY_MODE changes, the wording changes with it and no page needs editing.
  *
  * The pages under /delivery and /returns are written in French (the site's
- * legal copy), so those paragraphs are French; the badge is English like the
- * rest of the catalogue UI.
+ * legal copy), and the badge follows the storefront, which is French too.
  */
 export interface DeliveryCopy {
   mode: DeliveryMode;
@@ -193,7 +192,7 @@ export function deliveryCopy(
 
     return {
       mode: "charged",
-      badge: `Delivery ${fee}`,
+      badge: `Livraison ${fee}`,
       feeParagraph:
         `${amount} Le montant est ajouté au récapitulatif de votre commande avant ` +
         "sa validation, et le total affiché est celui que vous réglez au livreur.",
@@ -208,7 +207,7 @@ export function deliveryCopy(
 
   return {
     mode: "included",
-    badge: "Delivery included",
+    badge: "Livraison incluse",
     feeParagraph:
       "La livraison est incluse dans le prix affiché : aucun frais de livraison " +
       "n'est ajouté au moment du paiement. Le total affiché avant la validation de " +

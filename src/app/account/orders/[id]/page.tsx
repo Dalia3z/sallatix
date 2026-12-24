@@ -4,6 +4,7 @@ import { getBuyerOrder } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
 import { CancelOrderButton } from "./cancel-button";
+import { t } from "@/lib/i18n";
 
 const CANCELLABLE = ["PENDING_CONFIRMATION", "CONFIRMED", "AWAITING_SHIPMENT_PREPARATION"];
 
@@ -21,7 +22,7 @@ export default async function BuyerOrderDetailPage({
   if (!result.ok) {
     return (
       <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-        Could not load this order. Please try again later.
+        {t.account.orderUnavailable}
       </div>
     );
   }
@@ -31,16 +32,16 @@ export default async function BuyerOrderDetailPage({
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">
-        Order {order.reference}
+        {t.order.title} {order.reference}
       </h1>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-brand-900/70">
         <StatusBadge label={order.status} tone={autoTone(order.status)} />
-        <span>· {order.paymentMethod === "CASH_ON_DELIVERY" ? "Cash on delivery" : order.paymentMethod}</span>
-        <span>· Placed {formatDateTime(order.createdAt)}</span>
+        <span>· {order.paymentMethod === "CASH_ON_DELIVERY" ? t.checkout.cashOnDelivery : order.paymentMethod}</span>
+        <span>· {t.account.placedLower} {formatDateTime(order.createdAt)}</span>
       </div>
 
       <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-brand-950">Items</h2>
+        <h2 className="text-base font-semibold text-brand-950">{t.account.items}</h2>
         <div className="mt-3 space-y-3">
           {order.items.map((item) => (
             <div key={item.id} className="flex items-start justify-between gap-4 text-sm">
@@ -49,7 +50,7 @@ export default async function BuyerOrderDetailPage({
                   {item.quantity}× {item.nameSnapshot}
                 </p>
                 <p className="text-brand-900/60">
-                  {formatMinorUnits(item.unitPriceMinor, item.currency)} each
+                  {formatMinorUnits(item.unitPriceMinor, item.currency)} {t.account.each}
                 </p>
               </div>
               <p className="font-semibold text-brand-950">

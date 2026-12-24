@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { Spinner } from "@/components/spinner";
 import { addToCartAction } from "@/lib/cart/cart-actions";
+import { t } from "@/lib/i18n";
 
 export interface CartVariantOption {
   id: string;
@@ -33,7 +34,7 @@ export function AddToCartForm({
 
       {variants && variants.length > 0 ? (
         <div>
-          <span className="block text-sm font-medium text-brand-900">Option</span>
+          <span className="block text-sm font-medium text-brand-900">{t.product.option}</span>
           <div className="mt-2 flex flex-wrap gap-2">
             {variants.map((v, i) => (
               <label key={v.id} className="cursor-pointer">
@@ -62,7 +63,7 @@ export function AddToCartForm({
           min={1}
           max={available != null && available > 0 ? Math.min(100, available) : 100}
           defaultValue={1}
-          aria-label="Quantity"
+          aria-label={t.product.quantity}
           disabled={soldOut}
           className="w-20 rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500"
         />
@@ -74,12 +75,12 @@ export function AddToCartForm({
           {pending ? (
             <>
               <Spinner />
-              Adding…
+              {t.product.adding}
             </>
           ) : soldOut ? (
-            "Sold out"
+            t.product.soldOut
           ) : (
-            "Add to cart"
+            t.product.addToCart
           )}
         </button>
       </div>
@@ -90,7 +91,7 @@ export function AddToCartForm({
         </p>
       ) : null}
       {state.ok ? (
-        <p className="text-sm font-medium text-green-600">Added to cart ✓</p>
+        <p className="text-sm font-medium text-green-600">{t.product.added}</p>
       ) : null}
     </form>
   );

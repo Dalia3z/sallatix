@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listActiveCategoriesWithCounts } from "@/lib/catalog/queries";
+import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "All categories",
-  description: "Every category in the Sallatix catalogue.",
+  title: "Toutes les catégories",
+  description: "Toutes les catégories du catalogue Sallatix.",
 };
 
 export const dynamic = "force-dynamic";
@@ -34,31 +35,30 @@ export default async function CategoriesPage() {
     <main className="mx-auto max-w-7xl px-4 py-10">
       <nav className="text-sm text-brand-900/60">
         <Link href="/" className="hover:text-brand-900">
-          Home
+          {t.nav.home}
         </Link>
         {" / "}
-        <span className="text-brand-900">Categories</span>
+        <span className="text-brand-900">{t.nav.categories}</span>
       </nav>
 
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-brand-950">
-        All categories
+        {t.categories.title}
       </h1>
       <p className="mt-1 text-sm text-brand-900/70">
-        {categories.length} categor{categories.length === 1 ? "y" : "ies"}. Browse
-        everything in{" "}
+        {t.categories.subtitle(categories.length)}{" "}
         <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
-          all products
+          {t.categories.allProducts}
         </Link>
         .
       </p>
 
       {!result.ok ? (
         <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-          Could not load categories. Please try again later.
+          {t.categories.unavailable}
         </div>
       ) : categories.length === 0 ? (
         <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-          No categories yet.
+          {t.categories.empty}
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -78,8 +78,7 @@ export default async function CategoriesPage() {
                     {category.name}
                   </span>
                   <span className="mt-0.5 block text-xs text-brand-900/60">
-                    {category.productCount} product
-                    {category.productCount === 1 ? "" : "s"}
+                    {t.categories.productsCount(category.productCount)}
                   </span>
                 </span>
               </Link>

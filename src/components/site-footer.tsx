@@ -1,104 +1,137 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { t } from "@/lib/i18n";
+import { getSellerIdentity } from "@/components/seller-identity";
 
+/**
+ * Storefront footer.
+ *
+ * Every line here is something the store can back up: the delivery and returns
+ * terms it actually applies, the phone number the owner answers, the legal
+ * pages it publishes. The previous version carried an e-mail newsletter form
+ * that collected an address and did nothing with it, which reads as a broken
+ * promise to a buyer, so it is gone rather than wired to nowhere.
+ */
 export function SiteFooter() {
-  return (
-    <footer className="border-t border-brand-100 bg-surface">
-      <div className="border-b border-brand-100">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row">
-          <div>
-            <h3 className="text-lg font-bold tracking-tight text-brand-950">
-              Stay in the loop
-            </h3>
-            <p className="text-sm text-brand-900/60">
-              Get the latest deals and new arrivals straight to your inbox.
-            </p>
-          </div>
-          <div className="flex w-full max-w-sm gap-2">
-            <input
-              type="email"
-              placeholder="Your email address"
-              className="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500"
-            />
-            <button
-              type="button"
-              className="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-            >
-              Subscribe
-            </button>
-          </div>
-        </div>
-      </div>
+  const seller = getSellerIdentity();
+  const year = new Date().getFullYear();
 
+  return (
+    <footer className="mt-4 border-t border-brand-100 bg-surface">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-8 w-auto" />
-          <p className="mt-3 text-sm text-brand-900/70">
-            Products delivered across Morocco. Pay cash on delivery.
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-brand-900/70">
+            {t.footer.about}
           </p>
+          <p className="mt-4 text-sm font-medium text-brand-950">
+            {t.footer.serviceTitle}
+          </p>
+          {seller.phone ? (
+            <a
+              href={`tel:${seller.phone.replace(/\s+/g, "")}`}
+              className="mt-1 block text-sm text-brand-700 hover:underline"
+            >
+              {seller.phone}
+            </a>
+          ) : null}
+          <p className="mt-1 text-xs text-brand-900/60">{t.announce.hours}</p>
+          {seller.address ? (
+            <p className="mt-2 max-w-xs text-xs leading-relaxed text-brand-900/60">
+              {seller.address}
+            </p>
+          ) : null}
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-brand-950">Shop</h3>
+          <h3 className="text-sm font-semibold text-brand-950">{t.footer.shopTitle}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
               <Link href="/products" className="text-brand-900/70 hover:text-brand-900">
-                All products
+                {t.footer.allProducts}
               </Link>
             </li>
             <li>
               <Link href="/categories" className="text-brand-900/70 hover:text-brand-900">
-                All categories
+                {t.footer.categories}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/products?sort=newest"
+                className="text-brand-900/70 hover:text-brand-900"
+              >
+                {t.footer.newArrivals}
+              </Link>
+            </li>
+            <li>
+              <Link href="/cart" className="text-brand-900/70 hover:text-brand-900">
+                {t.footer.cart}
               </Link>
             </li>
           </ul>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-brand-950">Account</h3>
+          <h3 className="text-sm font-semibold text-brand-950">{t.footer.helpTitle}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
+              <Link href="/delivery" className="text-brand-900/70 hover:text-brand-900">
+                {t.footer.delivery}
+              </Link>
+            </li>
+            <li>
+              <Link href="/returns" className="text-brand-900/70 hover:text-brand-900">
+                {t.footer.returns}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/account/orders"
+                className="text-brand-900/70 hover:text-brand-900"
+              >
+                {t.footer.trackOrder}
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="text-brand-900/70 hover:text-brand-900">
+                {t.footer.contact}
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-brand-950">{t.footer.legalTitle}</h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <Link href="/terms" className="text-brand-900/70 hover:text-brand-900">
+                {t.footer.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="text-brand-900/70 hover:text-brand-900">
+                {t.footer.privacy}
+              </Link>
+            </li>
+            <li>
               <Link href="/login" className="text-brand-900/70 hover:text-brand-900">
-                Sign in
+                {t.footer.signIn}
               </Link>
             </li>
             <li>
               <Link href="/register" className="text-brand-900/70 hover:text-brand-900">
-                Create account
-              </Link>
-            </li>
-            <li>
-              <Link href="/account/orders" className="text-brand-900/70 hover:text-brand-900">
-                My orders
-              </Link>
-            </li>
-            <li>
-              <Link href="/cart" className="text-brand-900/70 hover:text-brand-900">
-                Cart
+                {t.footer.register}
               </Link>
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-brand-100 py-4 text-center text-xs text-brand-900/50">
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <span>© {new Date().getFullYear()} Sallatix. All rights reserved.</span>
-          <Link href="/delivery" className="hover:text-brand-900">
-            Livraison
-          </Link>
-          <Link href="/returns" className="hover:text-brand-900">
-            Retours
-          </Link>
-          <Link href="/terms" className="hover:text-brand-900">
-            CGV
-          </Link>
-          <Link href="/privacy" className="hover:text-brand-900">
-            Confidentialité
-          </Link>
-          <Link href="/contact" className="hover:text-brand-900">
-            Contact Us
-          </Link>
+      <div className="border-t border-brand-100">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-brand-900/60 sm:flex-row">
+          <p>{t.footer.rights(year)}</p>
+          <p className="font-medium text-brand-900/70">{t.footer.paymentNote}</p>
         </div>
       </div>
     </footer>

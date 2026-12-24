@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { isAdminRole } from "@/lib/auth/permissions";
+import { t } from "@/lib/i18n";
 import {
   addCartItem,
   clearCart,
@@ -44,7 +45,7 @@ async function resolveCartId(): Promise<
   const ctx = await getAuthContext();
   if (ctx) {
     if (isAdminRole(ctx.role)) {
-      return { ok: false, error: "Staff accounts do not have shopping carts." };
+      return { ok: false, error: t.errors.staffCart };
     }
     const cart = await getOrCreateUserCart(ctx.userId);
     return { ok: true, cartId: cart.id };
@@ -63,7 +64,7 @@ export async function addToCartAction(
     variantId: formData.get("variantId") || undefined,
     quantity: formData.get("quantity") ?? "1",
   });
-  if (!parsed.success) return { error: "Invalid input." };
+  if (!parsed.success) return { error: t.errors.invalidInput };
 
   const resolved = await resolveCartId();
   if (!resolved.ok) return { error: resolved.error };
@@ -89,7 +90,7 @@ export async function updateCartItemAction(
     itemId: formData.get("itemId"),
     quantity: formData.get("quantity"),
   });
-  if (!parsed.success) return { error: "Invalid input." };
+  if (!parsed.success) return { error: t.errors.invalidInput };
 
   const resolved = await resolveCartId();
   if (!resolved.ok) return { error: resolved.error };
@@ -111,7 +112,7 @@ export async function removeCartItemAction(
   formData: FormData,
 ): Promise<CartActionState> {
   const parsed = removeSchema.safeParse({ itemId: formData.get("itemId") });
-  if (!parsed.success) return { error: "Invalid input." };
+  if (!parsed.success) return { error: t.errors.invalidInput };
 
   const resolved = await resolveCartId();
   if (!resolved.ok) return { error: resolved.error };

@@ -25,7 +25,7 @@
     {
       "slug": "tensiometre-bras-connecte",
       "name": "Tensiomètre électronique de bras avec mémoire",
-      "description": "Tensiomètre automatique au bras : tension systolique, diastolique et pouls sur écran LCD, mémoire des mesures, alimentation piles ou USB. Utile pour les personnes âgées et les hypertendus suivis.\n\nجهاز قياس الضغط كيبان فيه الضغط والنبض بوضوح على شاشة كبيرة، وكيسجل القياسات. كيخدم بالبطاريات ولا بالـUSB، مناسب لكبار السن وللي كيتابعو الضغط.",
+      "description": "Tensiomètre automatique au bras : tension systolique, diastolique et pouls sur écran LCD, mémoire des mesures, alimentation piles ou USB. Utile pour les personnes âgées et les hypertendus suivis.",
       "category": "sante",
       "price": "199.00",
       "stock": 25,
@@ -38,7 +38,7 @@
     {
       "slug": "projecteur-solaire-3-faces",
       "name": "Projecteur solaire 138 LED à 3 têtes avec détecteur de mouvement et télécommande",
-      "description": "Projecteur solaire extérieur à trois panneaux orientables, 138 LED, détecteur de mouvement et télécommande. Se charge au soleil, aucun câblage électrique, pour cour, garage, portail ou terrasse.\n\nضوء شمسي للبرا فيه 3 رؤوس و138 LED، كيتشحن بالشمس وكيتحكم فيه بالتيليكوموند. كيشتغل ملي كيحس بالحركة، مناسب للحوش، الڭاراج، والباب.",
+      "description": "Projecteur solaire extérieur à trois panneaux orientables, 138 LED, détecteur de mouvement et télécommande. Se charge au soleil, aucun câblage électrique, pour cour, garage, portail ou terrasse.",
       "category": "maison",
       "price": "249.00",
       "stock": 25,
@@ -51,7 +51,7 @@
     {
       "slug": "etagere-angle-cuisine",
       "name": "Étagère d'angle 4 niveaux à tringle, sans perçage",
-      "description": "Colonne d'angle à quatre clayettes qui se bloque entre le sol et le plafond par pression, sans percer. Pour shampooings, produits de douche et accessoires dans une petite salle de bain.\n\nرفوف الزاوية 4 طوابق كيتشدو بين الأرض والسقف بلا ثقب. كيستعملو للشامبو، الصابون، والمنتوجات فالحمام الصغير.",
+      "description": "Colonne d'angle à quatre clayettes qui se bloque entre le sol et le plafond par pression, sans percer. Pour shampooings, produits de douche et accessoires dans une petite salle de bain.",
       "category": "maison",
       "price": "189.00",
       "stock": 25,
@@ -64,7 +64,7 @@
     {
       "slug": "correcteur-de-posture",
       "name": "Correcteur de posture réglable (dos et épaules)",
-      "description": "Sangle réglable qui ramène les épaules en arrière et redresse le dos. Se porte sous les vêtements, quelques minutes par jour, pour les personnes qui travaillent assises ou penchées sur un téléphone.\n\nحزام كيتلبس تحت الحوايج وكيرجع الكتاف للور وكيصحح الوقفة. كيتستعمل شوية دالدقايق فالنهار، مناسب للي كيخدم قاعد ولا كيبقى محني على التيليفون.",
+      "description": "Sangle réglable qui ramène les épaules en arrière et redresse le dos. Se porte sous les vêtements, quelques minutes par jour, pour les personnes qui travaillent assises ou penchées sur un téléphone.",
       "category": "sante",
       "price": "119.00",
       "stock": 25,
@@ -77,7 +77,7 @@
     {
       "slug": "anti-peluches-reutilisable",
       "name": "Rasoir anti-peluches électrique pour vêtements et canapés",
-      "description": "Appareil électrique qui retire les bouloches et les poils des pulls, manteaux, canapés et couvertures. Réservoir amovible pour vider les résidus.\n\nرازوار كهربائي كيحيّد الحبيبات والشعر من الصوف، الحوايج، والسالون. فيه خزان كيتفرغ، وكيخدم بالتيليفون ولا بالبريز.",
+      "description": "Appareil électrique qui retire les bouloches et les poils des pulls, manteaux, canapés et couvertures. Réservoir amovible pour vider les résidus.",
       "category": "maison",
       "price": "129.00",
       "stock": 25,
@@ -90,7 +90,7 @@
     {
       "slug": "mini-telephone-l8star",
       "name": "Mini téléphone portable L8STAR (double SIM)",
-      "description": "Téléphone mobile ultra-compact de la taille d'un pouce, double SIM, clavier physique et batterie longue durée. Sert de téléphone d'appoint, de secours ou d'anti-distraction.\n\nتيليفون صغير بزاف، بحجم الصبع، كيدخل فالجيب وكيخدم بجوج شرائح. مناسب كتيليفون احتياطي، للرياضة، ولا للي بغى يتجنب السمارتفون.",
+      "description": "Téléphone mobile ultra-compact de la taille d'un pouce, double SIM, clavier physique et batterie longue durée. Sert de téléphone d'appoint, de secours ou d'anti-distraction.",
       "category": "telephonie",
       "price": "196.00",
       "stock": 25,
@@ -103,7 +103,7 @@
     {
       "slug": "sac-de-boxe-enfant",
       "name": "Sac de boxe debout pour enfants, 1,20 m",
-      "description": "Sac de frappe sur pied en PVC épais, hauteur 1,20 m, base large à remplir d'eau ou de sable. Pour que les enfants se dépensent à la maison sans matériel de salle.\n\nكيس ملاكمة واقف للدراري، 1.20 متر، PVC قاسح وقاعدة عريضة كتمتلأ بالما ولا بالرمل. كيخلي الدراري يلعبو ويحرقو الطاقة فالدار.",
+      "description": "Sac de frappe sur pied en PVC épais, hauteur 1,20 m, base large à remplir d'eau ou de sable. Pour que les enfants se dépensent à la maison sans matériel de salle.",
       "category": "sport",
       "price": "179.00",
       "stock": 25,

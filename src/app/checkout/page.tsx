@@ -11,6 +11,7 @@ import {
   resolveOrderTotals,
 } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { t } from "@/lib/i18n";
 import { CheckoutForm } from "./checkout-form";
 
 export const dynamic = "force-dynamic";
@@ -93,7 +94,7 @@ export default async function CheckoutPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">Checkout</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">{t.checkout.title}</h1>
 
       <div className="mt-6 space-y-4">
         {groups.map((group) => (
@@ -110,7 +111,7 @@ export default async function CheckoutPage() {
                 <span />
               )}
               <span className="text-sm text-brand-900/60">
-                {group.itemCount} item{group.itemCount === 1 ? "" : "s"}
+                {t.checkout.itemsCount(group.itemCount)}
               </span>
             </div>
             <ul className="mt-3 space-y-1 text-sm text-brand-900/80">
@@ -126,21 +127,21 @@ export default async function CheckoutPage() {
             </ul>
             <div className="mt-3 space-y-1 border-t border-brand-100 pt-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-brand-900/70">Subtotal</span>
+                <span className="text-brand-900/70">{t.cart.subtotal}</span>
                 <span className="text-brand-950">
                   {formatMinorUnits(group.subtotal, group.currency)}
                 </span>
               </div>
               {group.deliveryFee > 0 ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-brand-900/70">Delivery</span>
+                  <span className="text-brand-900/70">{t.cart.delivery}</span>
                   <span className="text-brand-950">
                     {formatMinorUnits(group.deliveryFee, group.currency)}
                   </span>
                 </div>
               ) : null}
               <div className="flex items-center justify-between font-semibold">
-                <span className="text-brand-950">Total</span>
+                <span className="text-brand-950">{t.cart.total}</span>
                 <span className="text-brand-950">
                   {formatMinorUnits(group.total, group.currency)}
                 </span>
@@ -151,20 +152,22 @@ export default async function CheckoutPage() {
 
         <div className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-base text-brand-900/70">Total (cash on delivery)</span>
+            <span className="text-base text-brand-900/70">{t.cart.totalCod}</span>
             <span className="text-xl font-bold text-brand-700">
               {formatMinorUnits(grandTotal, currency)}
             </span>
           </div>
           {deliveryIsCharged(delivery) ? (
             <p className="mt-1 text-right text-xs text-brand-900/60">
-              {formatMinorUnits(grandSubtotal, currency)} of items +{" "}
-              {formatMinorUnits(grandTotal - grandSubtotal, currency)} delivery
+              {t.cart.itemsPlusDelivery(
+                formatMinorUnits(grandSubtotal, currency),
+                formatMinorUnits(grandTotal - grandSubtotal, currency),
+              )}
             </p>
           ) : null}
           {untilFree != null ? (
             <p className="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
-              Add {formatMinorUnits(untilFree, currency)} more for free delivery.
+              {t.cart.addMoreForFree(formatMinorUnits(untilFree, currency))}
             </p>
           ) : null}
         </div>
@@ -172,9 +175,9 @@ export default async function CheckoutPage() {
 
       {!ctx ? (
         <p className="mt-6 rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-900/80">
-          You can order without an account. Already have one?{" "}
+          {t.checkout.signInPrompt}{" "}
           <Link href="/login?next=/checkout" className="font-medium text-brand-600 hover:text-brand-700">
-            Sign in
+            {t.checkout.signIn}
           </Link>
           .
         </p>

@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 export function StarRating({
   value,
   className = "text-sm",
@@ -8,7 +10,7 @@ export function StarRating({
   return (
     <span
       className={`inline-flex items-center gap-0.5 ${className}`}
-      aria-label={`${value} out of 5 stars`}
+      aria-label={t.product.ratingAria(value)}
     >
       {[1, 2, 3, 4, 5].map((n) => (
         <span

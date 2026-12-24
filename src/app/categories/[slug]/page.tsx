@@ -7,6 +7,7 @@ import {
   listActiveCategories,
   listPublicProducts,
 } from "@/lib/catalog/queries";
+import { t } from "@/lib/i18n";
 import {
   breadcrumbJsonLd,
   itemListJsonLd,
@@ -48,8 +49,8 @@ export async function generateMetadata({
   const title = `${category.name} au Maroc : acheter en ligne`;
   const description =
     category.productCount > 0
-      ? `${category.productCount} produits ${category.name} à prix en dirhams chez Sallatix. Livraison partout au Maroc, paiement à la livraison. الدفع عند الاستلام.`
-      : `${category.name} chez Sallatix : livraison partout au Maroc, paiement à la livraison. الدفع عند الاستلام.`;
+      ? `${category.productCount} produits ${category.name} à prix en dirhams chez Sallatix. Livraison partout au Maroc, paiement à la livraison.`
+      : `${category.name} chez Sallatix : livraison partout au Maroc, paiement à la livraison.`;
 
   return {
     title,
@@ -80,12 +81,12 @@ export default async function CategoryPage({
   if (!categoryResult.ok) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-xl font-bold text-brand-950">Category unavailable</h1>
+        <h1 className="text-xl font-bold text-brand-950">{t.categories.unavailableTitle}</h1>
         <p className="mt-2 text-sm text-brand-900/70">
-          We could not load this category. Please try again later.
+          {t.categories.unavailable}
         </p>
         <Link href="/categories" className="mt-4 inline-block text-sm font-medium text-brand-600">
-          All categories
+          {t.categories.title}
         </Link>
       </main>
     );
@@ -123,13 +124,13 @@ export default async function CategoryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <nav className="text-sm text-brand-900/60" aria-label="Breadcrumb">
+      <nav className="text-sm text-brand-900/60" aria-label="Fil d'Ariane">
         <Link href="/" className="hover:text-brand-900">
-          Home
+          {t.nav.home}
         </Link>
         {" / "}
         <Link href="/categories" className="hover:text-brand-900">
-          Categories
+          {t.nav.categories}
         </Link>
         {" / "}
         <span className="text-brand-900">{category.name}</span>
@@ -142,22 +143,19 @@ export default async function CategoryPage({
         <p className="mt-2 text-sm leading-relaxed text-brand-900/70">
           {category.productCount > 0
             ? `${category.productCount} produit${category.productCount === 1 ? "" : "s"} ${category.name} sélectionné${category.productCount === 1 ? "" : "s"} chez Sallatix, à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.`
-            : `Cette catégorie est en cours de réapprovisionnement.`}{" "}
-          <span lang="ar" dir="rtl">
-            الدفع عند الاستلام والتوصيل لجميع المدن المغربية.
-          </span>
+            : `Cette catégorie est en cours de réapprovisionnement.`}
         </p>
       </header>
 
       {!products.ok ? (
         <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-          Could not load this category. Please try again later.
+          {t.categories.unavailable}
         </div>
       ) : items.length === 0 ? (
         <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
-          Nothing is for sale in this category yet.{" "}
+          {t.categories.empty}{" "}
           <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
-            Browse all products
+            {t.nav.products}
           </Link>
           .
         </div>
@@ -176,18 +174,18 @@ export default async function CategoryPage({
               href={`/categories/${category.slug}?page=${page - 1}`}
               className="rounded-lg border border-brand-200 px-3 py-2 font-medium text-brand-700 hover:bg-brand-50"
             >
-              ← Previous
+              ← {t.categories.previous}
             </Link>
           ) : null}
           <span className="text-brand-900/60">
-            Page {page} of {totalPages}
+            {t.categories.pageOf(page, totalPages)}
           </span>
           {page < totalPages ? (
             <Link
               href={`/categories/${category.slug}?page=${page + 1}`}
               className="rounded-lg border border-brand-200 px-3 py-2 font-medium text-brand-700 hover:bg-brand-50"
             >
-              Next →
+              {t.categories.next} →
             </Link>
           ) : null}
         </nav>
@@ -195,7 +193,7 @@ export default async function CategoryPage({
 
       {siblings.length > 0 ? (
         <section className="mt-12 border-t border-brand-100 pt-6">
-          <h2 className="text-lg font-bold tracking-tight text-brand-950">Other categories</h2>
+          <h2 className="text-lg font-bold tracking-tight text-brand-950">{t.categories.others}</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {siblings.map((sibling) => (
               <li key={sibling.id}>
@@ -212,7 +210,7 @@ export default async function CategoryPage({
                 href="/categories"
                 className="inline-block rounded-full border border-brand-200 px-3 py-1.5 text-sm text-brand-800 hover:bg-brand-50"
               >
-                All categories
+                {t.categories.title}
               </Link>
             </li>
           </ul>

@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { logoutAction } from "@/lib/auth/auth-actions";
 import { isAdminRole } from "@/lib/auth/permissions";
+import { t } from "@/lib/i18n";
 
 export interface HeaderUser {
   role: string;
@@ -14,17 +15,33 @@ export interface HeaderUser {
   name: string | null;
 }
 
+export interface HeaderCategory {
+  name: string;
+  slug: string;
+}
+
 /**
- * Public storefront header. Hidden on the admin/dashboard/account/livreur
- * areas, which render their own shells/navigation. Auth-aware: shows account
- * links + sign out when signed in.
+ * Public storefront header.
+ *
+ * Three bands, the way the large Moroccan and international stores do it: a
+ * thin strip with the delivery and payment promise (the two things a first-time
+ * visitor needs before anything else), the search-and-account row, then the
+ * category row. The category row is real catalogue data passed from the layout,
+ * so the header never advertises a department the store does not have.
+ *
+ * Hidden on the admin/dashboard/account/livreur areas, which render their own
+ * shells.
  */
 export function SiteHeader({
   cartCount = 0,
   user = null,
+  categories = [],
+  phone = null,
 }: {
   cartCount?: number;
   user?: HeaderUser | null;
+  categories?: HeaderCategory[];
+  phone?: string | null;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -40,20 +57,39 @@ export function SiteHeader({
   const accountLinks: { href: string; label: string }[] = [];
   if (user) {
     if (user.role === "CARRIER_OPERATOR") {
-      accountLinks.push({ href: "/livreur", label: "Deliveries" });
+      accountLinks.push({ href: "/livreur", label: t.header.deliveries });
     }
-    if (user.isSeller) accountLinks.push({ href: "/dashboard", label: "Seller" });
-    if (isAdminRole(user.role)) accountLinks.push({ href: "/admin", label: "Admin" });
-    accountLinks.push({ href: "/account/orders", label: "Orders" });
+    if (user.isSeller) accountLinks.push({ href: "/dashboard", label: t.header.seller });
+    if (isAdminRole(user.role)) accountLinks.push({ href: "/admin", label: t.header.admin });
+    accountLinks.push({ href: "/account/orders", label: t.header.orders });
   }
 
   return (
     <header className="sticky top-0 z-40 border-b border-brand-100 bg-surface/95 backdrop-blur">
+      {/* Promise strip */}
+      <div className="bg-brand-950 text-white">
+        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-3 px-4 text-[11px] sm:text-xs">
+          <p className="flex items-center gap-2">
+            <span>{t.announce.delivery}</span>
+            <span aria-hidden className="text-white/30">·</span>
+            <span className="font-medium text-accent-400">{t.announce.payment}</span>
+          </p>
+          {phone ? (
+            <a
+              href={`tel:${phone.replace(/\s+/g, "")}`}
+              className="hidden shrink-0 hover:text-accent-400 sm:inline"
+            >
+              {phone}
+            </a>
+          ) : null}
+        </div>
+      </div>
+
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
-          aria-label="Toggle menu"
+          aria-label={menuOpen ? t.nav.closeMenu : t.nav.menu}
           aria-expanded={menuOpen}
           className="rounded-lg p-2 text-brand-900 hover:bg-brand-50 md:hidden"
         >
@@ -68,7 +104,7 @@ export function SiteHeader({
           )}
         </button>
 
-        <Link href="/" className="shrink-0" aria-label="Sallatix home">
+        <Link href="/" className="shrink-0" aria-label={`${t.brand.name} – ${t.nav.home}`}>
           <Logo className="h-8 w-auto" />
         </Link>
 
@@ -80,7 +116,7 @@ export function SiteHeader({
         <nav className="ml-auto flex shrink-0 items-center gap-1.5">
           <Link
             href="/cart"
-            aria-label={`Cart, ${cartCount} items`}
+            aria-label={t.header.cartAria(cartCount)}
             className="relative rounded-lg p-2 text-brand-900 hover:bg-brand-50"
           >
             <svg
@@ -109,7 +145,7 @@ export function SiteHeader({
             {user ? (
               <>
                 <span className="hidden max-w-32 truncate px-2 text-sm font-medium text-brand-900/70 lg:inline">
-                  Hi, {user.name ?? "there"}
+                  {t.header.hello(user.name ?? "")}
                 </span>
                 {accountLinks.map((l) => (
                   <Link
@@ -125,7 +161,7 @@ export function SiteHeader({
                     type="submit"
                     className="rounded-lg border border-brand-200 px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
                   >
-                    Sign out
+                    {t.header.signOut}
                   </button>
                 </form>
               </>
@@ -135,13 +171,13 @@ export function SiteHeader({
                   href="/login"
                   className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
                 >
-                  Sign in
+                  {t.header.signIn}
                 </Link>
                 <Link
                   href="/register"
                   className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
                 >
-                  Register
+                  {t.header.register}
                 </Link>
               </>
             )}
@@ -158,6 +194,38 @@ export function SiteHeader({
         />
       </div>
 
+      {/* Category row: the departments the catalogue actually has. */}
+      {categories.length > 0 ? (
+        <div className="hidden border-t border-brand-100 md:block">
+          <nav
+            aria-label={t.nav.categories}
+            className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/categories/${c.slug}`}
+                className="whitespace-nowrap px-3 py-2.5 text-sm font-medium text-brand-900/80 transition-colors hover:text-brand-700"
+              >
+                {c.name}
+              </Link>
+            ))}
+            <Link
+              href="/products"
+              className="whitespace-nowrap px-3 py-2.5 text-sm font-medium text-brand-700 hover:text-brand-800"
+            >
+              {t.nav.products}
+            </Link>
+            <Link
+              href="/categories"
+              className="ml-auto whitespace-nowrap px-3 py-2.5 text-sm text-brand-900/60 hover:text-brand-900"
+            >
+              {t.nav.allCategories}
+            </Link>
+          </nav>
+        </div>
+      ) : null}
+
       {menuOpen ? (
         <div className="border-t border-brand-100 bg-surface md:hidden">
           <div className="space-y-1 px-4 py-3">
@@ -166,17 +234,34 @@ export function SiteHeader({
               inputClassName="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
               onNavigate={() => setMenuOpen(false)}
             />
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/categories/${c.slug}`}
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+              >
+                {c.name}
+              </Link>
+            ))}
+            <Link
+              href="/products"
+              onClick={() => setMenuOpen(false)}
+              className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+            >
+              {t.nav.products}
+            </Link>
             <Link
               href="/cart"
               onClick={() => setMenuOpen(false)}
               className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
             >
-              Cart ({cartCount})
+              {t.header.cart} ({cartCount})
             </Link>
             {user ? (
               <>
                 <p className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-brand-900/50">
-                  Hi, {user.name ?? "there"}
+                  {t.header.hello(user.name ?? "")}
                 </p>
                 {accountLinks.map((l) => (
                   <Link
@@ -193,7 +278,7 @@ export function SiteHeader({
                     type="submit"
                     className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-900 hover:bg-brand-50"
                   >
-                    Sign out
+                    {t.header.signOut}
                   </button>
                 </form>
               </>
@@ -204,14 +289,14 @@ export function SiteHeader({
                   onClick={() => setMenuOpen(false)}
                   className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
                 >
-                  Sign in
+                  {t.header.signIn}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
                   className="block rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
                 >
-                  Register
+                  {t.header.register}
                 </Link>
               </>
             )}
@@ -221,4 +306,3 @@ export function SiteHeader({
     </header>
   );
 }
-

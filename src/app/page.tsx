@@ -1,9 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { HomeHero } from "@/components/home-hero";
 import { ProductCard } from "@/components/product-card";
-import { ProductCarousel } from "@/components/product-carousel";
-import { HeroSlider } from "@/components/hero-slider";
-import { listActiveCategoriesWithCounts, listPublicProducts } from "@/lib/catalog/queries";
+import { ProductRail } from "@/components/product-rail";
+import {
+  listActiveCategoriesWithCounts,
+  listPublicProducts,
+  listSaleProducts,
+} from "@/lib/catalog/queries";
+import { deliveryCopy } from "@/lib/commerce/delivery";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -13,20 +19,30 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/**
+ * The homepage.
+ *
+ * The order of the sections is the order a first-time buyer needs them, which
+ * is what Jumia, Noon, Electroplanet and Shein all do in their own way: say
+ * what the shop is, show the way in (categories), show what is new, then earn
+ * the order with the delivery and payment terms. There is no social proof
+ * section, because the store has no review counts or customer numbers it could
+ * honestly show; the terms take that space instead.
+ */
 export default async function Home() {
-  const [products, categories] = await Promise.all([
-    listPublicProducts(1, 24),
+  const [products, categories, sale] = await Promise.all([
+    listPublicProducts(1, 13),
     listActiveCategoriesWithCounts(),
+    listSaleProducts(8),
   ]);
 
   const items = products.ok ? products.data.items : [];
-  const trending = items.slice(0, 12);
-  const fresh = items.slice(12, 24);
+  const newest = items.slice(0, 12);
+  const reduced = sale.ok ? sale.data : [];
+  const delivery = deliveryCopy();
 
-  // The homepage is not the category index: showing every category turned the
-  // top of the page into a wall of near-identical tiles that pushed the
-  // products off the first screen. Show a short, de-duplicated selection and
-  // leave the full list to /products.
+  // Two rows with the same name are one category to a buyer, and a category
+  // with nothing to sell does not earn a tile above the products.
   const seenNames = new Set<string>();
   const uniqueCategories = (categories.ok ? categories.data : []).filter((c) => {
     const key = c.name.trim().toLowerCase();
@@ -34,210 +50,222 @@ export default async function Home() {
     seenNames.add(key);
     return true;
   });
-  const stocked = uniqueCategories.filter((c) => c.productCount > 0);
   const topCategories = [
-    ...stocked,
+    ...uniqueCategories.filter((c) => c.productCount > 0),
     ...uniqueCategories.filter((c) => c.productCount === 0),
-  ].slice(0, MAX_CATEGORY_TILES);
+  ].slice(0, 8);
+
+  const totalProducts = products.ok ? products.data.total : 0;
 
   return (
     <main>
-      {/* Hero slider */}
-      <HeroSlider />
+      <HomeHero />
 
-      {/* Trust strip */}
+      {/* The three promises, in the buyer's own terms. Each one is a term the
+          store applies and can point to: the delivery page, the returns page,
+          and the checkout, which charges nothing before the parcel arrives. */}
       <section className="border-b border-brand-100 bg-surface">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:grid-cols-4">
-          <Feature emoji="🚚" title="Fast delivery" desc="Across all of Morocco" />
-          <Feature emoji="🔒" title="Secure payment" desc="Cash on delivery" />
-          <Feature emoji="↩️" title="Easy returns" desc="Buyer protection" />
-          <Feature emoji="💬" title="Support 24/7" desc="We're here to help" />
-        </div>
+        <ul className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-brand-100 px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {t.home.promises.map((promise) => (
+            <li key={promise.title} className="flex items-start gap-2.5 py-3 sm:px-4 sm:py-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                aria-hidden
+              >
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+              <div>
+                <p className="text-[13px] font-semibold text-brand-950">{promise.title}</p>
+                <p className="text-xs text-brand-900/60">{promise.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-10">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-brand-950">
-              Shop by category
-            </h2>
-            <p className="mt-1 text-sm text-brand-900/60">
-              Explore our curated collection across top categories.
-            </p>
+      {/* Categories: the way into a catalogue of this size. */}
+      {topCategories.length > 0 ? (
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
+                {t.home.categoriesTitle}
+              </h2>
+              <p className="mt-0.5 text-xs text-brand-900/60 sm:text-sm">
+                {t.home.categoriesSubtitle}
+              </p>
+            </div>
+            <Link
+              href="/categories"
+              className="shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
+            >
+              {t.home.categoriesAll} →
+            </Link>
           </div>
-          <Link
-            href="/categories"
-            className="shrink-0 text-sm font-medium text-brand-600 hover:text-brand-700"
-          >
-            All categories →
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <CategoryCard href="/products" emoji="✨" name="All products" />
-          {topCategories.map((c) => (
-            <CategoryCard
-              key={c.id}
-              href={`/categories/${c.slug}`}
-              emoji={CATEGORY_EMOJI[c.slug]}
-              name={c.name}
-            />
-          ))}
-          <CategoryCard href="/categories" emoji="🗂" name="All categories" />
-        </div>
-      </section>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+            {topCategories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/categories/${category.slug}`}
+                className="group flex items-center justify-between gap-3 rounded-xl border border-brand-100 bg-surface px-4 py-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-brand-950">
+                    {category.name}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-brand-900/55">
+                    {t.home.productsCount(category.productCount)}
+                  </span>
+                </span>
+                <span
+                  aria-hidden
+                  className="shrink-0 text-brand-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
+                >
+                  →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {!products.ok ? (
         <section className="mx-auto max-w-7xl px-4 pb-12">
           <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/70">
-            The catalog is temporarily unavailable. Please try again later.
+            {t.home.unavailable}
           </div>
         </section>
       ) : items.length === 0 ? (
         <section className="mx-auto max-w-7xl px-4 pb-12">
           <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center text-sm text-brand-900/70">
-            No products have been published yet.
+            {t.home.empty}
           </div>
         </section>
       ) : (
         <>
-          {/* Trending — horizontal scroll */}
-          <section className="mx-auto max-w-7xl px-4 pb-10">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold tracking-tight text-brand-950">
-                Trending now
-              </h2>
-              <Link
-                href="/products"
-                className="text-sm font-medium text-brand-600 hover:text-brand-700"
-              >
-                View all →
-              </Link>
-            </div>
-            <ProductCarousel products={trending} />
-          </section>
+          <ProductRail
+            title={t.home.newTitle}
+            subtitle={t.home.newSubtitle}
+            href="/products?sort=newest"
+            linkLabel={t.home.newAll}
+            products={newest}
+          />
 
-          {/* Fresh arrivals — fixed grid */}
-          {fresh.length > 0 ? (
-            <section className="mx-auto max-w-7xl px-4 pb-12">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold tracking-tight text-brand-950">
-                  Fresh arrivals
-                </h2>
+          {reduced.length > 0 ? (
+            <section className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+              <div className="mb-4 flex items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
+                    {t.home.dealsTitle}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-brand-900/60 sm:text-sm">
+                    {t.home.dealsSubtitle}
+                  </p>
+                </div>
                 <Link
                   href="/products"
-                  className="text-sm font-medium text-brand-600 hover:text-brand-700"
+                  className="shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
                 >
-                  View all →
+                  {t.home.dealsAll} →
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {fresh.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {reduced.map((product) => (
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             </section>
           ) : null}
+
+          {totalProducts > newest.length ? (
+            <div className="mx-auto max-w-7xl px-4 pb-4">
+              <Link
+                href="/products"
+                className="flex items-center justify-center rounded-xl border border-brand-200 bg-surface px-4 py-3 text-sm font-semibold text-brand-800 transition-colors hover:border-brand-400 hover:bg-brand-50"
+              >
+                {t.home.newAll} ({totalProducts})
+              </Link>
+            </div>
+          ) : null}
         </>
       )}
 
-      {/* A single-seller store has no sellers or livreurs to recruit: the old
-          "Join Sallatix" buyer/seller/livreur section pointed at signup paths
-          that do not exist here. What a buyer actually needs is their account. */}
-      <section className="border-t border-brand-100 bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-10 text-center">
-          <h2 className="text-xl font-bold tracking-tight text-brand-950">
-            Track your orders
+      {/* Delivery and payment: the two questions that decide a cash-on-delivery
+          order, answered with the store's own terms and linked to the pages that
+          spell them out. */}
+      <section className="border-y border-brand-100 bg-surface">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+          <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
+            {t.home.deliveryTitle}
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-brand-900/70">
-            Create an account to keep your orders in one place, or check out as a
-            guest and keep the order link shown after checkout.
+          <p className="mt-1 max-w-2xl text-xs text-brand-900/60 sm:text-sm">
+            {t.home.deliverySubtitle}
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/register?role=buyer"
-              className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
-            >
-              Create an account
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-brand-100 bg-surface-muted p-4">
+              <h3 className="text-sm font-semibold text-brand-950">
+                {t.checkout.payment}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/75">
+                {t.checkout.payWhenDelivered}
+              </p>
+            </div>
+            <div className="rounded-xl border border-brand-100 bg-surface-muted p-4">
+              <h3 className="text-sm font-semibold text-brand-950">
+                {t.product.delivery}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/75">
+                {delivery.feeParagraph}
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+            <Link href="/delivery" className="text-brand-700 hover:underline">
+              {t.home.deliveryLinks} →
             </Link>
-            <Link
-              href="/products"
-              className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
-            >
-              Continue shopping
+            <Link href="/returns" className="text-brand-700 hover:underline">
+              {t.home.returnsLinks} →
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Order tracking: true, and the one thing a cash-on-delivery buyer needs
+          after ordering. */}
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+        <div className="rounded-2xl border border-brand-100 bg-surface p-6 sm:p-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
+                {t.home.trackTitle}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/70">
+                {t.home.trackBody}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link
+                href="/register"
+                className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+              >
+                {t.home.trackPrimary}
+              </Link>
+              <Link
+                href="/account/orders"
+                className="rounded-lg border border-brand-200 px-4 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
+              >
+                {t.home.trackSecondary}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
     </main>
   );
 }
-
-/** How many category tiles the homepage shows before sending the buyer to /products. */
-const MAX_CATEGORY_TILES = 10;
-
-const CATEGORY_EMOJI: Record<string, string> = {
-  electronics: "📱",
-  "test-electronics": "📱",
-  home: "🏠",
-  "test-home-kitchen": "🏠",
-  fashion: "👕",
-  "test-fashion": "👕",
-  beauty: "💄",
-  "test-beauty": "💄",
-  sports: "⚽",
-  "test-sports": "⚽",
-};
-
-function Feature({
-  emoji,
-  title,
-  desc,
-}: {
-  emoji: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xl">
-        {emoji}
-      </div>
-      <div>
-        <p className="text-sm font-semibold text-brand-950">{title}</p>
-        <p className="text-xs text-brand-900/60">{desc}</p>
-      </div>
-    </div>
-  );
-}
-
-function CategoryCard({
-  emoji,
-  name,
-  href,
-}: {
-  emoji?: string;
-  name: string;
-  href: string;
-}) {
-  // Without artwork a category gets its initial, not the same shopping-bag
-  // emoji as every other tile: a repeated placeholder icon reads as a broken
-  // page.
-  const initial = name.trim().charAt(0).toUpperCase();
-
-  return (
-    <Link
-      href={href}
-      className="group flex flex-col items-center gap-2 rounded-2xl border border-brand-100 bg-surface p-3 text-center shadow-card transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift sm:p-4"
-    >
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-2xl transition-transform group-hover:scale-110 sm:h-12 sm:w-12">
-        {emoji ? emoji : <span className="text-base font-bold text-brand-600">{initial}</span>}
-      </span>
-      <span className="line-clamp-2 min-h-[2rem] text-[11px] font-medium leading-tight text-brand-900 sm:text-xs">
-        {name}
-      </span>
-    </Link>
-  );
-}
-
-

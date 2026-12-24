@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { t } from "@/lib/i18n";
 
 interface ProductSuggestion {
   name: string;
@@ -33,7 +34,7 @@ const DEBOUNCE_MS = 250;
 export function SearchAutocomplete({
   className = "",
   inputClassName = "",
-  placeholder = "Search products…",
+  placeholder = t.header.searchPlaceholder,
   onNavigate,
 }: {
   className?: string;
@@ -154,7 +155,7 @@ export function SearchAutocomplete({
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           autoComplete="off"
-          aria-label="Search products"
+          aria-label={t.header.searchAria}
           className={inputClassName}
         />
       </form>
@@ -162,10 +163,10 @@ export function SearchAutocomplete({
       {showDropdown ? (
         <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-brand-100 bg-surface shadow-xl">
           {loading && items.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-brand-900/60">Searching…</p>
+            <p className="px-4 py-3 text-sm text-brand-900/60">{t.search.searching}</p>
           ) : items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-brand-900/60">
-              No results for “{query.trim()}”
+              {t.search.noResults(query.trim())}
             </p>
           ) : (
             <ul className="max-h-80 overflow-y-auto py-1">
@@ -206,7 +207,7 @@ export function SearchAutocomplete({
                         {item.name}
                       </span>
                       <span className="block truncate text-xs text-brand-900/50">
-                        {item.kind === "category" ? "Category" : item.meta}
+                        {item.kind === "category" ? t.search.category : item.meta}
                       </span>
                     </span>
                     <span aria-hidden className="text-brand-900/30">↗</span>

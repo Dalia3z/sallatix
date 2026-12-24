@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
+import { t } from "@/lib/i18n";
 import { ProductFilters, type FilterParams } from "../_components/filters";
 import { FiltersDrawer } from "../_components/filters-drawer";
 import { InfiniteProducts } from "../_components/infinite-products";
@@ -41,7 +42,7 @@ export async function generateMetadata({
   return {
     title: "Tous les produits",
     description:
-      "Tout le catalogue Sallatix à prix en dirhams : électronique, maison, mode et beauté. Livraison partout au Maroc, paiement à la livraison. الدفع عند الاستلام.",
+      "Tout le catalogue Sallatix à prix en dirhams : santé, maison, téléphonie et sport. Livraison partout au Maroc, paiement à la livraison.",
     alternates: { canonical: "/products" },
     openGraph: {
       type: "website",
@@ -124,11 +125,11 @@ export default async function CatalogPage({
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-brand-950">
-            {q ? `Results for “${q}”` : "Explore products"}
+            {q ? t.listing.resultsFor(q) : t.listing.title}
           </h1>
           <p className="mt-1 text-sm text-brand-900/70">
-            {result.ok ? `${result.data.total} products` : "Browse the catalog"}
-            {activeFilterCount > 0 ? " · filtered" : ""}
+            {result.ok ? t.listing.count(result.data.total) : t.listing.title}
+            {activeFilterCount > 0 ? ` · ${t.listing.filtered}` : ""}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -153,18 +154,18 @@ export default async function CatalogPage({
         <div className="min-w-0 flex-1">
           {!result.ok ? (
             <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/70">
-              The catalog is temporarily unavailable. Please try again later.
+              {t.listing.unavailable}
             </div>
           ) : result.data.items.length === 0 ? (
             <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center">
               <p className="text-sm text-brand-900/70">
-                No products match your filters.
+                {t.listing.noResults}
               </p>
               <Link
                 href="/products"
                 className="mt-4 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
-                Clear filters
+                {t.listing.clearFilters}
               </Link>
             </div>
           ) : (

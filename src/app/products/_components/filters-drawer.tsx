@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { t } from "@/lib/i18n";
 
 /** Mobile filters drawer (slide-in panel + overlay). Desktop uses the sidebar. */
 export function FiltersDrawer({
@@ -31,7 +32,7 @@ export function FiltersDrawer({
         >
           <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
         </svg>
-        Filters
+        {t.listing.filters}
         {activeCount > 0 ? (
           <span className="rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-semibold text-white">
             {activeCount}
@@ -48,11 +49,11 @@ export function FiltersDrawer({
           />
           <div className="absolute inset-y-0 left-0 w-80 max-w-[85vw] overflow-y-auto bg-surface p-4 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-brand-950">Filters</h2>
+              <h2 className="text-base font-semibold text-brand-950">{t.listing.filters}</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close filters"
+                aria-label="Fermer les filtres"
                 className="rounded-lg p-2 text-brand-900 hover:bg-brand-50"
               >
                 ✕
