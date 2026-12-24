@@ -148,6 +148,7 @@ export function HeroSlider() {
                     fill
                     sizes="(min-width: 1024px) 100vw, 1px"
                     quality={HERO_QUALITY}
+                    priority={i === 0}
                     className="hidden object-cover lg:block"
                   />
                 </>
