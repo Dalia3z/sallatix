@@ -67,7 +67,7 @@ export default async function CategoriesPage() {
             return (
               <Link
                 key={category.id}
-                href={`/products?category=${category.slug}`}
+                href={`/categories/${category.slug}`}
                 className="group flex items-center gap-3 rounded-xl border border-brand-100 bg-surface p-3 shadow-card transition-all hover:border-brand-300 hover:shadow-lift"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-base font-bold text-brand-600">

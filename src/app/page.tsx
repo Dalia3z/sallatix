@@ -1,10 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ProductCard } from "@/components/product-card";
 import { ProductCarousel } from "@/components/product-carousel";
 import { HeroSlider } from "@/components/hero-slider";
 import { listActiveCategoriesWithCounts, listPublicProducts } from "@/lib/catalog/queries";
 
 export const dynamic = "force-dynamic";
+
+// The root layout supplies the title and description; the homepage is the one
+// page that is the canonical version of itself.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   const [products, categories] = await Promise.all([
@@ -71,7 +78,7 @@ export default async function Home() {
           {topCategories.map((c) => (
             <CategoryCard
               key={c.id}
-              href={`/products?category=${c.slug}`}
+              href={`/categories/${c.slug}`}
               emoji={CATEGORY_EMOJI[c.slug]}
               name={c.name}
             />

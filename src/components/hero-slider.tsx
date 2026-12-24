@@ -46,10 +46,33 @@ const SLIDES: Slide[] = [
 
 const AUTOPLAY_MS = 5000;
 
+/**
+ * The hero photo is the largest thing on the homepage, so it is the LCP element
+ * on a phone. Every byte and every millisecond of delay here is an LCP byte.
+ *
+ * - Only the slide on screen keeps its photos in the document at first paint.
+ *   All three used to be mounted at once: ~330 KB of hero photo on a phone,
+ *   two thirds of it invisible, and the real LCP image queued behind it.
+ * - The other two slides mount a couple of seconds later, once LCP has been
+ *   recorded and well before the first autoplay tick needs them.
+ * - Each art-directed variant declares the width it is actually displayed at,
+ *   so a phone never pulls a desktop crop and the desktop preload resolves to
+ *   nothing on a small screen.
+ * - Quality 60 is invisible at these sizes and roughly a third lighter.
+ */
+const WARM_DELAY_MS = 2500;
+const HERO_QUALITY = 60;
+
 export function HeroSlider() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [warm, setWarm] = useState(false);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const id = setTimeout(() => setWarm(true), WARM_DELAY_MS);
+    return () => clearTimeout(id);
+  }, []);
 
   const go = useCallback((i: number) => {
     setIndex((i + SLIDES.length) % SLIDES.length);
@@ -89,39 +112,50 @@ export function HeroSlider() {
           was visible without scrolling. Shorter on small screens, unchanged from
           the tablet breakpoint up. */}
       <div className="relative aspect-[4/3] sm:aspect-[16/9] md:aspect-[12/5]">
-        {SLIDES.map((slide, i) => (
-          <div
-            key={slide.slug}
-            aria-hidden={i !== index}
-            className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-              i === index ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <Image
-              src={`${IMG_BASE}/${slide.slug}-mobile.png`}
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-cover md:hidden"
-            />
-            <Image
-              src={`${IMG_BASE}/${slide.slug}-tablet.png`}
-              alt=""
-              fill
-              sizes="100vw"
-              className="hidden object-cover md:block lg:hidden"
-            />
-            <Image
-              src={`${IMG_BASE}/${slide.slug}-desktop.png`}
-              alt=""
-              fill
-              priority={i === 0}
-              sizes="100vw"
-              className="hidden object-cover lg:block"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-950/85 via-brand-950/35 to-brand-950/10" />
-          </div>
-        ))}
+        {SLIDES.map((slide, i) => {
+          const visible = i === index;
+          const mounted = visible || warm;
+          return (
+            <div
+              key={slide.slug}
+              aria-hidden={!visible}
+              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                visible ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              {mounted ? (
+                <>
+                  <Image
+                    src={`${IMG_BASE}/${slide.slug}-mobile.png`}
+                    alt=""
+                    fill
+                    sizes="(max-width: 767px) 100vw, 1px"
+                    quality={HERO_QUALITY}
+                    priority={i === 0}
+                    className="object-cover md:hidden"
+                  />
+                  <Image
+                    src={`${IMG_BASE}/${slide.slug}-tablet.png`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) and (max-width: 1023px) 100vw, 1px"
+                    quality={HERO_QUALITY}
+                    className="hidden object-cover md:block lg:hidden"
+                  />
+                  <Image
+                    src={`${IMG_BASE}/${slide.slug}-desktop.png`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 100vw, 1px"
+                    quality={HERO_QUALITY}
+                    className="hidden object-cover lg:block"
+                  />
+                </>
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-950/85 via-brand-950/35 to-brand-950/10" />
+            </div>
+          );
+        })}
 
         {/* Active slide content */}
         <div className="absolute inset-0 flex items-end">
@@ -197,4 +231,3 @@ export function HeroSlider() {
     </section>
   );
 }
-

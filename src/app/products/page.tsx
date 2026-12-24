@@ -6,7 +6,53 @@ import { FiltersDrawer } from "./_components/filters-drawer";
 import { InfiniteProducts } from "./_components/infinite-products";
 import { SortControl } from "./_components/sort-control";
 
-export const metadata: Metadata = { title: "Products" };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const get = (name: string): string => {
+    const v = sp[name];
+    return (Array.isArray(v) ? (v[0] ?? "") : (v ?? "")).trim();
+  };
+  const category = get("category");
+  const filtered = ["q", "minPrice", "maxPrice", "rating", "condition"].some((key) =>
+    Boolean(get(key)),
+  );
+
+  // A filtered view is the same products rearranged: it is for the buyer in
+  // front of it, not for the index. A category filter points at the category's
+  // own page instead, so the two do not compete for the same query.
+  if (filtered) {
+    return {
+      title: "Produits",
+      robots: { index: false, follow: true },
+    };
+  }
+
+  if (category) {
+    return {
+      title: "Produits",
+      alternates: { canonical: `/categories/${category}` },
+    };
+  }
+
+  return {
+    title: "Tous les produits",
+    description:
+      "Tout le catalogue Sallatix à prix en dirhams : électronique, maison, mode et beauté. Livraison partout au Maroc, paiement à la livraison. الدفع عند الاستلام.",
+    alternates: { canonical: "/products" },
+    openGraph: {
+      type: "website",
+      siteName: "Sallatix",
+      title: "Tous les produits · Sallatix",
+      description:
+        "Tout le catalogue Sallatix à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.",
+      url: "/products",
+    },
+  };
+}
 
 export default async function CatalogPage({
   searchParams,

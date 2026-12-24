@@ -12,6 +12,11 @@ import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queri
 import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
+import {
+  breadcrumbJsonLd,
+  productJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo/structured-data";
 import { absoluteUrl } from "@/lib/site-url";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
@@ -23,15 +28,38 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const result = await getProduct(slug);
-  if (!result.ok || !result.data) return { title: "Product", robots: { index: false, follow: false } };
+  if (!result.ok) {
+    return { title: "Produit indisponible", robots: { index: false, follow: true } };
+  }
+  // A slug that does not exist is a real 404, not an error page served with a
+  // 200. The status has to be decided here: once the page body starts streaming
+  // the response has already gone out as 200 and a crawler would index a soft
+  // 404. A database that is briefly unreachable is a different thing — that page
+  // stays reachable but asks crawlers not to trust it yet.
+  if (!result.data) notFound();
 
   const product = result.data;
   const cover = product.images[0] ?? null;
   const coverUrl = cover ? productImageUrl(cover.objectKey) : null;
   const coverSize = coverUrl ? await probeImageSize(coverUrl) : null;
+  const priceLabel = `${(resolveUnitPriceMinor(product) / 100).toLocaleString("fr-MA", {
+    maximumFractionDigits: 2,
+  })} MAD`;
+  // What a Moroccan buyer types into Google: the product, its price in dirhams,
+  // delivery, and cash on delivery. French first because that is how the
+  // catalogue is written and how most of the country searches; one Arabic line
+  // for the Arabic queries.
   const description = productMetaDescription(
-    product.description,
-    `${product.name} chez Sallatix. Paiement à la livraison partout au Maroc.`,
+    [
+      `${product.name} à ${priceLabel}.`,
+      product.description ?? "",
+      "Livraison partout au Maroc, paiement à la livraison.",
+      "الدفع عند الاستلام والتوصيل لجميع المدن المغربية.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    `${product.name} chez Sallatix. Livraison partout au Maroc, paiement à la livraison.`,
+    200,
   );
   const url = absoluteUrl(`/products/${product.slug}`);
 
@@ -48,9 +76,10 @@ export async function generateMetadata({
     : undefined;
 
   return {
-    title: product.name,
+    title: `${product.name} – ${priceLabel}`,
     description,
     alternates: { canonical: url },
+    robots: { index: true, follow: true },
     openGraph: {
       type: "website",
       siteName: "Sallatix",
@@ -103,12 +132,54 @@ export default async function ProductDetailPage({
   );
   const soldOut = available === 0;
 
+  const imageUrls = product.images.map((img) => productImageUrl(img.objectKey));
+  const structuredData = [
+    productJsonLd({
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      brand: product.brand,
+      priceMinor: resolveUnitPriceMinor(product),
+      currency: product.currency,
+      condition: product.condition,
+      available,
+      images: imageUrls,
+      sku: product.id,
+      categoryName: product.category?.name ?? null,
+      categorySlug: product.category?.slug ?? null,
+      reviews: product.reviews.map((r) => ({ rating: r.rating })),
+    }),
+    breadcrumbJsonLd([
+      { name: "Accueil", path: "/" },
+      { name: "Produits", path: "/products" },
+      ...(product.category
+        ? [{ name: product.category.name, path: `/categories/${product.category.slug}` }]
+        : []),
+      { name: product.name, path: `/products/${product.slug}` },
+    ]),
+  ];
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-10">
-      <nav className="text-sm text-brand-900/60">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
+      <nav className="text-sm text-brand-900/60" aria-label="Breadcrumb">
         <Link href="/products" className="hover:text-brand-900">
           Products
         </Link>
+        {product.category ? (
+          <>
+            {" / "}
+            <Link
+              href={`/categories/${product.category.slug}`}
+              className="hover:text-brand-900"
+            >
+              {product.category.name}
+            </Link>
+          </>
+        ) : null}
         {" / "}
         <span className="text-brand-900">{product.name}</span>
       </nav>

@@ -307,6 +307,39 @@ export function listActiveCategories() {
   );
 }
 
+/**
+ * One active category by slug, with how many products a buyer can actually order
+ * in it. Null when the slug is unknown or the category was switched off, which
+ * is what lets the category page answer a real 404 instead of rendering an
+ * empty shell a crawler would index.
+ */
+export function getActiveCategoryBySlug(slug: string) {
+  return safeQuery(async (): Promise<CategoryWithCount | null> => {
+    const row = await prisma.category.findFirst({
+      where: { slug, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        _count: {
+          select: {
+            products: {
+              where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+            },
+          },
+        },
+      },
+    });
+    if (!row) return null;
+    return {
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      productCount: row._count.products,
+    };
+  });
+}
+
 /** Related products ("you may also like") — same category, excluding current. */
 export function listRelatedProducts(
   categorySlug: string | null | undefined,

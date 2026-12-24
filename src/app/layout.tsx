@@ -8,15 +8,29 @@ import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { getCartCount } from "@/lib/cart/cart-service";
+import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
+import { appBaseUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Absolute URLs for canonical links and link previews. Without it Next warns
+  // and emits relative Open Graph URLs, which unfurlers ignore.
+  metadataBase: new URL(appBaseUrl()),
   title: {
-    default: "Sallatix",
+    default: "Sallatix – Boutique en ligne au Maroc, paiement à la livraison",
     template: "%s · Sallatix",
   },
   description:
-    "Sallatix is a Moroccan online store. Shop electronics, home, fashion and beauty, and pay cash on delivery.",
+    "Boutique en ligne marocaine : électronique, maison, mode et beauté à prix en dirhams. Livraison partout au Maroc, paiement à la livraison. الدفع عند الاستلام.",
+  applicationName: "Sallatix",
+  openGraph: {
+    type: "website",
+    siteName: "Sallatix",
+    locale: "fr_MA",
+    title: "Sallatix – Boutique en ligne au Maroc, paiement à la livraison",
+    description:
+      "Électronique, maison, mode et beauté à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.",
+  },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -58,6 +72,12 @@ export default async function RootLayout({
   return (
     <html lang="en" dir="ltr">
       <body className="flex min-h-screen flex-col antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd([organizationJsonLd(), websiteJsonLd()]),
+          }}
+        />
         <Suspense fallback={null}>
           <TopProgressBar />
         </Suspense>
