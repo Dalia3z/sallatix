@@ -119,7 +119,7 @@ export function SiteHeader({
           inputClassName="w-full min-w-0 rounded-lg border border-brand-200 bg-surface px-2.5 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500 sm:max-w-md sm:px-3"
         />
 
-        <nav aria-label={t.nav.account} className="ml-auto flex shrink-0 items-center gap-1.5">
+        <nav aria-label={t.nav.accountActions} className="ml-auto flex shrink-0 items-center gap-1.5">
           <Link
             href="/cart"
             aria-label={t.header.cartAria(cartCount)}

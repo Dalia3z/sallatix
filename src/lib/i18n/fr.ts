@@ -32,6 +32,7 @@ export const fr = {
     menu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     home: "Accueil",
+    accountActions: "Compte et panier",
   },
 
   header: {
