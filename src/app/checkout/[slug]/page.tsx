@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { CheckoutForm } from "./checkout-form";
+import { t } from "@/lib/i18n";
 
 export default async function CheckoutPage({
   params,
@@ -29,7 +30,7 @@ export default async function CheckoutPage({
 
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">Checkout</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-brand-950">{t.checkout.title}</h1>
       <div className="mt-4 rounded-xl border border-brand-100 bg-surface p-5 shadow-sm">
         <p className="font-semibold text-brand-950">{product.name}</p>
       </div>

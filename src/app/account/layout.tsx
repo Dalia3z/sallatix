@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { t } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
@@ -18,7 +19,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/account/orders" className="flex items-center gap-2">
             <Logo className="h-8 w-auto" />
-            <span className="text-lg font-bold text-brand-500">Account</span>
+            <span className="text-lg font-bold text-brand-500">{t.account.title}</span>
           </Link>
           <form action={logoutAction}>
             <button

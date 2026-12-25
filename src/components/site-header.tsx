@@ -229,11 +229,9 @@ export function SiteHeader({
       {menuOpen ? (
         <div className="border-t border-brand-100 bg-surface md:hidden">
           <div className="space-y-1 px-4 py-3">
-            <SearchAutocomplete
-              className="pb-2"
-              inputClassName="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
-              onNavigate={() => setMenuOpen(false)}
-            />
+            {/* No search field here: the header already carries one on a phone
+                (its own row under the logo), and a second one inside the drawer
+                was the same box twice. */}
             {categories.map((c) => (
               <Link
                 key={c.slug}

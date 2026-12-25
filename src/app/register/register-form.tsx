@@ -62,10 +62,10 @@ export function RegisterForm({ next }: { next?: string }) {
         {pending ? (
           <>
             <Spinner />
-            Creating account…
+            {t.auth.creating}
           </>
         ) : (
-          "Create account"
+          t.auth.create
         )}
       </button>
     </form>
