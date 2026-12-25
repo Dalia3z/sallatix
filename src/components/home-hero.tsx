@@ -97,7 +97,7 @@ const BOTTOM_GRADIENT =
  * be about 85% dark for white text to pass over a bright sky.
  */
 const LEFT_GRADIENT =
-  "bg-[linear-gradient(to_right,rgba(7,37,31,0.94)_0%,rgba(7,37,31,0.88)_34%,rgba(7,37,31,0.52)_48%,rgba(7,37,31,0.16)_58%,transparent_66%)]";
+  "bg-[linear-gradient(to_right,rgba(7,37,31,0.97)_0%,rgba(7,37,31,0.93)_34%,rgba(7,37,31,0.66)_48%,rgba(7,37,31,0.24)_58%,transparent_66%)]";
 
 export function HomeHero() {
   const [index, setIndex] = useState(0);
