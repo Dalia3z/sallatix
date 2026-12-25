@@ -1,7 +1,34 @@
 import type { NextConfig } from "next";
 
+/**
+ * Content Security Policy, in Report-Only first.
+ *
+ * Report-Only blocks nothing: the browser reports what an enforced policy would
+ * have refused, so the site cannot break while the policy is being proven. The
+ * next step is to read those reports on the real pages and then send the same
+ * value under `Content-Security-Policy`.
+ *
+ * `unsafe-inline` on scripts is what Next needs for its inline bootstrap and
+ * flight payload; removing it means nonces through middleware, which is a
+ * separate change. Styles are inline by nature here (Tailwind plus inline
+ * style attributes), so style-src keeps it too.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.r2.dev https://picsum.photos",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.r2.dev",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
