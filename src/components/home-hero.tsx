@@ -180,8 +180,10 @@ export function HomeHero() {
         </div>
       </div>
 
-      {/* Dots: real buttons, keyboard reachable, French labels. */}
-      <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+      {/* Dots: real buttons, keyboard reachable, French labels. The button is a
+          24x24 target with the dot drawn inside it, because an 8px dot is below
+          the minimum touch target and fails the accessibility audit. */}
+      <div className="absolute inset-x-0 bottom-1 flex justify-center">
         {SLIDES.map((slug, i) => (
           <button
             key={slug}
@@ -189,10 +191,14 @@ export function HomeHero() {
             onClick={() => setIndex(i)}
             aria-label={t.home.slideLabel(i + 1, SLIDES.length)}
             aria-current={i === index}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              i === index ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
-            }`}
-          />
+            className="flex h-6 w-6 items-center justify-center"
+          >
+            <span
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === index ? "w-6 bg-white" : "w-2 bg-white/60 hover:bg-white/90"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </section>
