@@ -28,7 +28,6 @@ const contentSecurityPolicy = [
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
@@ -76,6 +75,37 @@ function r2RemotePatterns(): Array<{ protocol: "https"; hostname: string }> {
   }
   return patterns;
 }
+
+/** Buyer pages, where the policy is enforced because it was proven on them. */
+const STOREFRONT_ROUTES = [
+  "/",
+  "/products",
+  "/products/:path*",
+  "/categories",
+  "/categories/:path*",
+  "/cart",
+  "/checkout",
+  "/checkout/:path*",
+  "/delivery",
+  "/delivery-and-returns",
+  "/returns",
+  "/terms",
+  "/privacy",
+  "/contact",
+];
+
+/** Pages behind a session, which keep Report-Only until they can be tested. */
+const SESSION_ROUTES = [
+  "/login",
+  "/register",
+  "/verify-email",
+  "/account/:path*",
+  "/admin/:path*",
+  "/dashboard/:path*",
+  "/livreur/:path*",
+  "/order/:path*",
+  "/api/:path*",
+];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -128,6 +158,21 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      // The storefront is where the policy has been proven on real pages, so it
+      // is enforced there. Everything behind a session - admin, dashboard,
+      // livreur, account, login, order lookup - keeps Report-Only until it can
+      // be exercised with a session: a broken admin screen costs more than an
+      // unenforced header on a page we cannot test.
+      ...STOREFRONT_ROUTES.map((source) => ({
+        source,
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+      })),
+      ...SESSION_ROUTES.map((source) => ({
+        source,
+        headers: [
+          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
+        ],
+      })),
       {
         source: "/products/:path*",
         headers: assetCacheHeaders,
