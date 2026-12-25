@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "check:i18n": "node scripts/i18n-check.mjs",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
