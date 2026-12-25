@@ -79,6 +79,21 @@ function r2RemotePatterns(): Array<{ protocol: "https"; hostname: string }> {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /**
+   * Prisma ships a WASM query engine per database dialect: cockroachdb, mysql,
+   * postgresql, sqlite and sqlserver, in two families, ten files and 26.7MB in
+   * all. This app only ever opens a Postgres connection, so the other eight are
+   * dead weight in every deployment's traced server bundle. They are excluded
+   * from tracing here; the two postgresql engines stay.
+   */
+  outputFileTracingExcludes: {
+    "*": [
+      "node_modules/@prisma/client/runtime/*cockroachdb*",
+      "node_modules/@prisma/client/runtime/*mysql*",
+      "node_modules/@prisma/client/runtime/*sqlite*",
+      "node_modules/@prisma/client/runtime/*sqlserver*",
+    ],
+  },
   images: {
     // Hero photos are photographic backgrounds behind a scrim; 60 is
     // indistinguishable from 75 at those sizes and about a third lighter.
