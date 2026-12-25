@@ -25,6 +25,7 @@ import { sendOrderConfirmationForOrder } from "@/lib/email/order-confirmation";
 import { notifySellerOfOrder } from "@/lib/notifications/new-order";
 import { orderLinkPath } from "@/lib/order-link";
 import { releaseInventory, reserveInventory } from "./inventory-db";
+import { pushOrderToCod } from "@/lib/cod/push-order";
 
 class OrderError extends Error {
   readonly code: string;
@@ -325,8 +326,45 @@ export async function confirmOrderAction(
   const result = await transitionOrder(orderId, seller.status, "CONFIRMED", "SELLER", ctx!.userId, "ORDER_CONFIRMED", false);
   if (result.error) return result;
   await writeAuditLog({ actorId: ctx!.userId, action: "ORDER_CONFIRMED", entityType: "Order", entityId: orderId });
+
+  // Confirmation is the trigger for COD, and only confirmation: a submitted
+  // order the seller has not confirmed costs 2 MAD for nothing. A failure here
+  // is recorded on the order and shown to the seller; it never undoes the
+  // confirmation.
+  const push = await pushOrderToCod(orderId);
+  if (!push.ok) {
+    console.error(`[cod] order ${orderId} confirmed but not sent: ${push.reason}`);
+  }
+
   revalidatePath(`/dashboard/orders/${orderId}`);
   redirect(`/dashboard/orders/${orderId}`);
+}
+
+/**
+ * Send a confirmed order to COD again, after a failure the seller has seen.
+ * Same guards as the first attempt: an order already at COD is not resent, and
+ * a previous attempt is looked up before anything is posted.
+ */
+export async function retryCodPushAction(
+  _prev: OrderFormState,
+  formData: FormData,
+): Promise<OrderFormState> {
+  const orderId = String(formData.get("orderId") ?? "");
+  const ctx = await getAuthContext();
+  const seller = ctx ? await requireSellerOrder(orderId) : { error: "You must be signed in." };
+  if ("error" in seller) return { error: seller.error };
+  if (seller.status === "PENDING_CONFIRMATION") {
+    return { error: "Confirm the order first: COD only receives confirmed orders." };
+  }
+  const push = await pushOrderToCod(orderId);
+  revalidatePath(`/dashboard/orders/${orderId}`);
+  if (!push.ok) return { error: push.reason };
+  return {};
+}
+
+/** The same retry, as a plain form action so the order page can use it directly. */
+export async function retryCodPushFormAction(formData: FormData): Promise<void> {
+  await retryCodPushAction({}, formData);
 }
 
 export async function startFulfillmentAction(

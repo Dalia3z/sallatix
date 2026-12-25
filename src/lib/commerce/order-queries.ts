@@ -69,6 +69,7 @@ export function getSellerOrder(merchantId: string, orderId: string) {
         items: true,
         shippingAddress: true,
         events: { orderBy: { createdAt: "asc" } },
+        codOrder: true,
       },
     }),
   );

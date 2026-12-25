@@ -11,6 +11,7 @@ import {
 } from "@/lib/commerce/order-contact-links";
 import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
 import { OrderActionButtons } from "./order-actions";
+import { CodDeliveryPanel } from "./cod-delivery-panel";
 
 export default async function SellerOrderDetailPage({
   params,
@@ -59,6 +60,21 @@ export default async function SellerOrderDetailPage({
         <StatusBadge label={order.status} tone={autoTone(order.status)} />
         <span>· Placed {formatDateTime(order.createdAt)}</span>
       </div>
+
+      <CodDeliveryPanel
+        orderId={order.id}
+        status={order.status}
+        cod={
+          order.codOrder
+            ? {
+                state: order.codOrder.state,
+                codRef: order.codOrder.codRef,
+                lastStatus: order.codOrder.lastStatus,
+                lastError: order.codOrder.lastError,
+              }
+            : null
+        }
+      />
 
       <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
         <h2 className="text-base font-semibold text-brand-950">Items</h2>
