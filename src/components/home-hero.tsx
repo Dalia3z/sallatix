@@ -54,22 +54,22 @@ function HeroCopy() {
 export function HomeHero() {
   return (
     <section className="border-b border-brand-100 bg-brand-950">
-      {/* Phone: a banner photo, then the copy in flow. Nothing is overlaid, so
-          nothing can be cut off by the header above it. */}
+      {/* Phone: the photo at its own aspect ratio, full width, nothing cropped
+          and nothing overlaid, then the copy in flow. The width and height are
+          the file's real pixel size, so the space is reserved before it loads
+          and the page does not shift. */}
       <div className="md:hidden">
-        <div className="relative h-48 w-full">
-          <Image
-            src={`${IMG_BASE}/moroccan-marketplace-mobile.png`}
-            alt=""
-            fill
-            sizes="100vw"
-            quality={HERO_QUALITY}
-            priority
-            fetchPriority="high"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/40 to-transparent" />
-        </div>
+        <Image
+          src={`${IMG_BASE}/moroccan-marketplace-mobile.png`}
+          alt=""
+          width={800}
+          height={1000}
+          sizes="100vw"
+          quality={HERO_QUALITY}
+          priority
+          fetchPriority="high"
+          className="h-auto w-full"
+        />
         <div className="px-4 pb-5 pt-3">
           <HeroCopy />
         </div>
