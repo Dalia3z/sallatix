@@ -108,9 +108,15 @@ export function SiteHeader({
           <Logo className="h-8 w-auto" />
         </Link>
 
+        {/* One field for every breakpoint, in the header row itself. On a phone
+            it is the only search: the separate full-width row under the logo is
+            gone, because it pushed the hero down and read as the photo being
+            hidden. min-w-0 lets it truncate instead of shoving the cart off the
+            row. */}
         <SearchAutocomplete
-          className="hidden flex-1 justify-center sm:flex"
-          inputClassName="w-full max-w-md rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
+          className="min-w-0 flex-1 sm:justify-center"
+          placeholder={t.header.searchShort}
+          inputClassName="w-full min-w-0 rounded-lg border border-brand-200 bg-surface px-2.5 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500 sm:max-w-md sm:px-3"
         />
 
         <nav className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -183,15 +189,6 @@ export function SiteHeader({
             )}
           </div>
         </nav>
-      </div>
-
-      {/* Search was desktop-only, which left a phone with no way to search the
-          catalogue at all. It gets its own row on small screens instead of being
-          squeezed into the 64px header row. */}
-      <div className="border-t border-brand-100 px-4 py-2 sm:hidden">
-        <SearchAutocomplete
-          inputClassName="w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500"
-        />
       </div>
 
       {/* Category row: the departments the catalogue actually has. */}

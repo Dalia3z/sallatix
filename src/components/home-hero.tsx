@@ -57,7 +57,7 @@ export function HomeHero() {
       {/* Phone: a banner photo, then the copy in flow. Nothing is overlaid, so
           nothing can be cut off by the header above it. */}
       <div className="md:hidden">
-        <div className="relative h-40 w-full">
+        <div className="relative h-48 w-full">
           <Image
             src={`${IMG_BASE}/moroccan-marketplace-mobile.png`}
             alt=""

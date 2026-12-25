@@ -35,9 +35,9 @@ export function SiteFooter() {
               {seller.phone}
             </a>
           ) : null}
-          <p className="mt-1 text-xs text-brand-900/60">{t.announce.hours}</p>
+          <p className="mt-1 text-xs text-brand-900/75">{t.announce.hours}</p>
           {seller.address ? (
-            <p className="mt-2 max-w-xs text-xs leading-relaxed text-brand-900/60">
+            <p className="mt-2 max-w-xs text-xs leading-relaxed text-brand-900/75">
               {seller.address}
             </p>
           ) : null}
@@ -129,7 +129,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-brand-100">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-brand-900/60 sm:flex-row">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-brand-900/75 sm:flex-row">
           <p>{t.footer.rights(year)}</p>
           <p className="font-medium text-brand-900/70">{t.footer.paymentNote}</p>
         </div>

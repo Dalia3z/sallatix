@@ -36,6 +36,7 @@ export const fr = {
 
   header: {
     searchPlaceholder: "Rechercher un produit, une catégorie…",
+    searchShort: "Rechercher…",
     searchAria: "Rechercher dans le catalogue",
     cart: "Panier",
     cartAria: (count: number) => `Panier, ${count} article${count > 1 ? "s" : ""}`,

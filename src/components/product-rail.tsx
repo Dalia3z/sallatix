@@ -33,7 +33,7 @@ export function ProductRail({
             {title}
           </h2>
           {subtitle ? (
-            <p className="mt-0.5 text-xs text-brand-900/60 sm:text-sm">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-brand-900/75 sm:text-sm">{subtitle}</p>
           ) : null}
         </div>
         <Link

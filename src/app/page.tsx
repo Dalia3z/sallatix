@@ -82,7 +82,7 @@ export default async function Home() {
               </svg>
               <div>
                 <p className="text-[13px] font-semibold text-brand-950">{promise.title}</p>
-                <p className="text-xs text-brand-900/60">{promise.body}</p>
+                <p className="text-xs text-brand-900/75">{promise.body}</p>
               </div>
             </li>
           ))}
@@ -97,7 +97,7 @@ export default async function Home() {
               <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
                 {t.home.categoriesTitle}
               </h2>
-              <p className="mt-0.5 text-xs text-brand-900/60 sm:text-sm">
+              <p className="mt-0.5 text-xs text-brand-900/75 sm:text-sm">
                 {t.home.categoriesSubtitle}
               </p>
             </div>
@@ -119,7 +119,7 @@ export default async function Home() {
                   <span className="block truncate text-sm font-semibold text-brand-950">
                     {category.name}
                   </span>
-                  <span className="mt-0.5 block text-xs text-brand-900/55">
+                  <span className="mt-0.5 block text-xs text-brand-900/75">
                     {t.home.productsCount(category.productCount)}
                   </span>
                 </span>
@@ -164,7 +164,7 @@ export default async function Home() {
                   <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
                     {t.home.dealsTitle}
                   </h2>
-                  <p className="mt-0.5 text-xs text-brand-900/60 sm:text-sm">
+                  <p className="mt-0.5 text-xs text-brand-900/75 sm:text-sm">
                     {t.home.dealsSubtitle}
                   </p>
                 </div>
@@ -204,7 +204,7 @@ export default async function Home() {
           <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
             {t.home.deliveryTitle}
           </h2>
-          <p className="mt-1 max-w-2xl text-xs text-brand-900/60 sm:text-sm">
+          <p className="mt-1 max-w-2xl text-xs text-brand-900/75 sm:text-sm">
             {t.home.deliverySubtitle}
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
