@@ -116,7 +116,7 @@ export default async function Home() {
                 className="group flex items-center justify-between gap-3 rounded-xl border border-brand-100 bg-surface px-4 py-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
               >
                 <span className="min-w-0">
-                  <span className="line-clamp-2 block text-sm font-semibold leading-snug text-brand-950">
+                  <span className="line-clamp-2 max-[360px]:line-clamp-4 block text-sm font-semibold leading-snug text-brand-950">
                     {category.name}
                   </span>
                   <span className="mt-0.5 block text-xs text-brand-900/75">
