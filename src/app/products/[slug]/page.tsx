@@ -191,14 +191,16 @@ export default async function ProductDetailPage({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
         {/* Gallery */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-brand-100 bg-surface p-3 shadow-card">
             <ProductGallery images={product.images} name={product.name} />
           </div>
         </div>
 
         {/* Info */}
-        <div>
+        {/* min-w-0: a grid item will not shrink below its content, which at 200% text
+            pushed the whole column wider than the phone. */}
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
               {CONDITION_LABEL[product.condition] ?? product.condition}
