@@ -18,8 +18,12 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-4 border-t border-brand-100 bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      {/* Phone: the brand block takes the full width, then the three link
+          columns sit two per row with one gutter between them and one between
+          the rows, headings aligned because every column starts its own list the
+          same way. From sm up this is the four-column footer it always was. */}
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
           <Logo className="h-8 w-auto" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-brand-900/70">
             {t.footer.about}
