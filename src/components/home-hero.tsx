@@ -197,7 +197,9 @@ export function HomeHero() {
           ),
         )}
         <div className={`absolute inset-0 ${BOTTOM_GRADIENT}`} />
-        <div className="absolute inset-0 flex items-center">
+        {/* Bottom-aligned on desktop too, so the copy sits inside the scrim and
+            keeps its contrast; centred copy sat over bright sky at about 1.0:1. */}
+        <div className="absolute inset-0 flex items-end pb-12">
           <div className="mx-auto w-full max-w-7xl px-4">
             <HeroCopy slide={active} />
           </div>
