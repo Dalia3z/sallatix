@@ -1,25 +1,38 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 
 /**
- * Homepage hero.
+ * Homepage hero: three photos, one headline.
  *
- * One static hero instead of the three-slide autoplaying carousel this used to
- * be: the carousel cost a client component, three slide images and a rotating
- * headline whose copy was generic.
+ * Aissa wants the hero to show that the store has more than one image, so the
+ * photos rotate behind the same copy. The copy does not rotate: it says what the
+ * shop is and how you pay, which is true of every slide, and a headline that
+ * changes every few seconds is the thing that made the old carousel feel
+ * templated.
  *
- * Layout is deliberately split by breakpoint rather than overlaid at every size.
- * On a phone the copy sits in normal flow under a banner photo, so the headline
- * can never be clipped by the sticky header or pushed out of a fixed-ratio box,
- * whatever the text length or the browser's font size. From md up there is room
- * to overlay the copy on the photo, which is where the wide crop belongs.
+ * Cost control, because the first slide is the LCP element on a phone:
+ *  - slide one is the only image in the document at first paint, with priority,
+ *    so it is the one the browser fetches first;
+ *  - the other two mount a couple of seconds later, once LCP has been recorded;
+ *  - slide one stays in normal flow at its own aspect ratio, so the space is
+ *    reserved before anything loads and the other slides can only overlay it:
+ *    the row never changes height, so CLS stays at zero;
+ *  - the copy sits in the same grid cell as the photos, bottom-aligned, so it
+ *    can never be clipped by a fixed-ratio box the way the first version was.
  *
- * The photo is the LCP element on a phone, so it keeps the priority hint, the
- * art-directed crops and quality 60, which is invisible behind the scrim.
+ * Motion: 6.5s per slide, paused on hover and while the tab is hidden, and no
+ * auto-rotation at all when the reader has asked for reduced motion. The dots
+ * are real buttons, reachable by keyboard, labelled in French.
  */
 const IMG_BASE = "https://pub-d1b8352f0d05427888cd891ad28745e4.r2.dev/hero";
 const HERO_QUALITY = 60;
+const SLIDES = ["moroccan-marketplace", "new-drops", "deals"] as const;
+const ROTATE_MS = 6500;
+const WARM_DELAY_MS = 2500;
 
 function HeroCopy() {
   return (
@@ -51,42 +64,91 @@ function HeroCopy() {
   );
 }
 
+/** Near-opaque behind the headline, fading to nothing at the top of the photo. */
+const SCRIM =
+  "bg-[linear-gradient(to_top,rgba(7,37,31,1)_0%,rgba(7,37,31,0.97)_38%,rgba(7,37,31,0.92)_58%,rgba(7,37,31,0.55)_80%,rgba(7,37,31,0)_100%)]";
+
 export function HomeHero() {
+  const [index, setIndex] = useState(0);
+  const [warm, setWarm] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setWarm(true), WARM_DELAY_MS);
+    return () => clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduceMotion(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (hovered || hidden || reduceMotion) return;
+    const id = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), ROTATE_MS);
+    return () => clearTimeout(id);
+  }, [index, hovered, hidden, reduceMotion]);
+
   return (
-    <section className="border-b border-brand-100 bg-brand-950">
-      {/* Phone: the photo at its own 4:5 ratio with the copy over its lower part.
-          Both live in the same grid cell, the photo in normal flow and the copy
-          aligned to the bottom of it, so the row is as tall as the taller of the
-          two. If the copy ever grows past the photo (longer text, larger browser
-          font size), the row grows and the copy spills onto the dark panel
-          instead of being clipped or sliding under the sticky header. There is no
-          fixed-ratio box and no overflow-hidden here, which is what caused the
-          first clipping bug. */}
+    <section
+      aria-roledescription="carrousel"
+      aria-label={t.home.carouselLabel}
+      className="relative border-b border-brand-100 bg-brand-950"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {/* Phone: the photo at its own 4:5 ratio, the copy over its lower part. */}
       <div className="relative grid md:hidden">
-        <Image
-          src={`${IMG_BASE}/moroccan-marketplace-mobile.png`}
-          alt=""
-          width={800}
-          height={1000}
-          sizes="100vw"
-          quality={HERO_QUALITY}
-          priority
-          fetchPriority="high"
-          className="col-start-1 row-start-1 h-auto w-full"
-        />
-        {/* Scrim: near-opaque across the headline and the body copy, fading to
-            nothing at the top of the photo. The lightest part of this photo
-            behind the headline is bright sky, so the ramp reaches 0.96 alpha
-            before the eyebrow starts. */}
-        <div className="col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgba(7,37,31,1)_0%,rgba(7,37,31,0.97)_38%,rgba(7,37,31,0.92)_58%,rgba(7,37,31,0.55)_80%,rgba(7,37,31,0)_100%)] px-4 pb-5 pt-24">
+        <div className="relative col-start-1 row-start-1">
+          <Image
+            src={`${IMG_BASE}/${SLIDES[0]}-mobile.png`}
+            alt=""
+            width={800}
+            height={1000}
+            sizes="100vw"
+            quality={HERO_QUALITY}
+            priority
+            fetchPriority="high"
+            className="h-auto w-full"
+          />
+          {SLIDES.map((slug, i) =>
+            i === 0 || !warm ? null : (
+              <Image
+                key={slug}
+                src={`${IMG_BASE}/${slug}-mobile.png`}
+                alt=""
+                width={800}
+                height={1000}
+                sizes="100vw"
+                quality={HERO_QUALITY}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  i === index ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ),
+          )}
+          <div className={`absolute inset-0 ${SCRIM}`} />
+        </div>
+        <div className="col-start-1 row-start-1 self-end px-4 pb-5 pt-24">
           <HeroCopy />
         </div>
       </div>
 
-      {/* Desktop: the wide crop with the copy over it. */}
+      {/* Desktop: the wide crop with the same copy over it. */}
       <div className="relative hidden aspect-[12/5] md:block">
         <Image
-          src={`${IMG_BASE}/moroccan-marketplace-desktop.png`}
+          src={`${IMG_BASE}/${SLIDES[0]}-desktop.png`}
           alt=""
           fill
           sizes="100vw"
@@ -95,12 +157,43 @@ export function HomeHero() {
           fetchPriority="high"
           className="object-cover"
         />
+        {SLIDES.map((slug, i) =>
+          i === 0 || !warm ? null : (
+            <Image
+              key={slug}
+              src={`${IMG_BASE}/${slug}-desktop.png`}
+              alt=""
+              fill
+              sizes="100vw"
+              quality={HERO_QUALITY}
+              className={`object-cover transition-opacity duration-700 ${
+                i === index ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ),
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-brand-950/92 via-brand-950/72 to-brand-950/25" />
         <div className="absolute inset-0 flex items-center">
           <div className="mx-auto w-full max-w-7xl px-4">
             <HeroCopy />
           </div>
         </div>
+      </div>
+
+      {/* Dots: real buttons, keyboard reachable, French labels. */}
+      <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+        {SLIDES.map((slug, i) => (
+          <button
+            key={slug}
+            type="button"
+            onClick={() => setIndex(i)}
+            aria-label={t.home.slideLabel(i + 1, SLIDES.length)}
+            aria-current={i === index}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              i === index ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
+            }`}
+          />
+        ))}
       </div>
     </section>
   );

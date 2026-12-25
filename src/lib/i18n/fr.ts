@@ -59,6 +59,8 @@ export const fr = {
   },
 
   home: {
+    carouselLabel: "Images de la boutique",
+    slideLabel: (n: number, total: number) => `Afficher l'image ${n} sur ${total}`,
     heroEyebrow: "Boutique en ligne marocaine",
     heroTitle: "Santé, maison, téléphonie et sport, livrés partout au Maroc",
     heroSubtitle:
