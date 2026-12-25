@@ -44,7 +44,7 @@ export default async function CartPage() {
         <h1 className="text-2xl font-bold tracking-tight text-brand-950">
           {t.cart.empty}
         </h1>
-        <p className="mt-2 text-sm text-brand-900/70">
+        <p className="mt-2 text-sm text-brand-900/75">
           {t.cart.emptyBody}
         </p>
         <Link
@@ -141,7 +141,7 @@ export default async function CartPage() {
                         {t.cart.option} : {line.variantName}
                       </p>
                     ) : null}
-                    <p className="mt-1 text-xs text-brand-900/70">
+                    <p className="mt-1 text-xs text-brand-900/75">
                       {t.cart.each(formatMinorUnits(line.unitPrice, line.currency))}
                     </p>
                   </div>
@@ -156,14 +156,14 @@ export default async function CartPage() {
             </ul>
             <footer className="space-y-1 border-t border-brand-100 px-4 py-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-brand-900/70">{t.cart.subtotal}</span>
+                <span className="text-sm text-brand-900/75">{t.cart.subtotal}</span>
                 <span className="text-sm text-brand-950">
                   {formatMinorUnits(group.subtotal, group.lines[0]!.currency)}
                 </span>
               </div>
               {group.deliveryFee > 0 ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-brand-900/70">{t.cart.delivery}</span>
+                  <span className="text-sm text-brand-900/75">{t.cart.delivery}</span>
                   <span className="text-sm text-brand-950">
                     {formatMinorUnits(group.deliveryFee, group.lines[0]!.currency)}
                   </span>
@@ -182,7 +182,7 @@ export default async function CartPage() {
 
       <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
         <div className="flex items-center justify-between text-base">
-          <span className="text-brand-900/70">{t.cart.totalCod}</span>
+          <span className="text-brand-900/75">{t.cart.totalCod}</span>
           <span className="text-xl font-bold text-brand-700">
             {formatMinorUnits(grandTotal, currency)}
           </span>

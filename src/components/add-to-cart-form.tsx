@@ -45,7 +45,7 @@ export function AddToCartForm({
                   defaultChecked={i === 0}
                   className="peer sr-only"
                 />
-                <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/70 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
+                <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/75 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
                   {v.name}
                   {" · "}
                   {formatMinorUnits(v.priceMinor, currency)}

@@ -18,11 +18,11 @@ export default async function BuyerOrdersPage() {
 
       <div className="mt-6">
         {!result.ok ? (
-          <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+          <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
             {t.account.ordersUnavailable}
           </div>
         ) : result.data.length === 0 ? (
-          <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+          <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
             {t.account.noOrders}
           </div>
         ) : (
@@ -54,7 +54,7 @@ export default async function BuyerOrdersPage() {
                     <td className="px-4 py-2 align-top">
                       <StatusBadge label={o.status} tone={autoTone(o.status)} />
                     </td>
-                    <td className="px-4 py-2 align-top text-brand-900/70">
+                    <td className="px-4 py-2 align-top text-brand-900/75">
                       {formatDateTime(o.createdAt)}
                     </td>
                   </tr>

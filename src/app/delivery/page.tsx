@@ -22,7 +22,7 @@ export default function DeliveryPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">Livraison</h1>
-      <p className="mt-2 text-sm text-brand-900/70">
+      <p className="mt-2 text-sm text-brand-900/75">
         Comment votre commande vous parvient, et ce que vous payez au livreur.
       </p>
 

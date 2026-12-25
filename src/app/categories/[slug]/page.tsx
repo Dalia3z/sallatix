@@ -82,7 +82,7 @@ export default async function CategoryPage({
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="text-xl font-bold text-brand-950">{t.categories.unavailableTitle}</h1>
-        <p className="mt-2 text-sm text-brand-900/70">
+        <p className="mt-2 text-sm text-brand-900/75">
           {t.categories.unavailable}
         </p>
         <Link href="/categories" className="mt-4 inline-block text-sm font-medium text-brand-600">
@@ -140,7 +140,7 @@ export default async function CategoryPage({
         <h1 className="text-2xl font-bold tracking-tight text-brand-950 sm:text-3xl">
           {category.name}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-brand-900/70">
+        <p className="mt-2 text-sm leading-relaxed text-brand-900/75">
           {category.productCount > 0
             ? `${category.productCount} produit${category.productCount === 1 ? "" : "s"} ${category.name} sélectionné${category.productCount === 1 ? "" : "s"} chez Sallatix, à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.`
             : `Cette catégorie est en cours de réapprovisionnement.`}
@@ -148,11 +148,11 @@ export default async function CategoryPage({
       </header>
 
       {!products.ok ? (
-        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
           {t.categories.unavailable}
         </div>
       ) : items.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
           {t.categories.empty}{" "}
           <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
             {t.nav.products}

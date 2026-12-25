@@ -37,7 +37,7 @@ export default async function CheckoutSuccessPage({
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-950">
           {t.order.successTitle}
         </h1>
-        <p className="mt-2 text-sm text-brand-900/70">
+        <p className="mt-2 text-sm text-brand-900/75">
           {t.order.successBody}
         </p>
       </div>
@@ -52,7 +52,7 @@ export default async function CheckoutSuccessPage({
               <h2 className="text-sm font-semibold text-brand-950">
                 {order.merchant.name}
               </h2>
-              <span className="text-xs text-brand-900/70">{order.reference}</span>
+              <span className="text-xs text-brand-900/75">{order.reference}</span>
             </div>
             <ul className="mt-3 space-y-1 text-sm text-brand-900/80">
               {order.items.map((item) => (
@@ -65,7 +65,7 @@ export default async function CheckoutSuccessPage({
               ))}
             </ul>
             <div className="mt-3 flex items-center justify-between border-t border-brand-100 pt-3 text-sm">
-              <span className="text-brand-900/70">{t.order.total}</span>
+              <span className="text-brand-900/75">{t.order.total}</span>
               <span className="font-semibold text-brand-950">
                 {formatMinorUnits(order.totalMinor, order.currency)}
               </span>
@@ -75,7 +75,7 @@ export default async function CheckoutSuccessPage({
       </div>
 
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
-        <span className="text-base text-brand-900/70">{t.cart.total}</span>
+        <span className="text-base text-brand-900/75">{t.cart.total}</span>
         <span className="text-xl font-bold text-brand-700">
           {formatMinorUnits(group.totalMinor, group.currency)}
         </span>

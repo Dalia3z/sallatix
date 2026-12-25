@@ -22,12 +22,12 @@ export default async function RegisterPage({
         <h1 className="text-center text-2xl font-bold tracking-tight text-brand-950">
           {t.auth.createTitle}
         </h1>
-        <p className="mt-1 text-center text-sm text-brand-900/70">
+        <p className="mt-1 text-center text-sm text-brand-900/75">
           {t.auth.createSubtitle}
         </p>
         <RegisterForm next={safeNext} />
       </div>
-      <p className="mt-6 text-center text-sm text-brand-900/70">
+      <p className="mt-6 text-center text-sm text-brand-900/75">
         {t.auth.haveAccount}{" "}
         <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
           {t.auth.signIn}

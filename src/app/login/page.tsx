@@ -23,12 +23,12 @@ export default async function LoginPage({
         <h1 className="text-center text-2xl font-bold tracking-tight text-brand-950">
           {t.auth.signInTitle}
         </h1>
-        <p className="mt-1 text-center text-sm text-brand-900/70">
+        <p className="mt-1 text-center text-sm text-brand-900/75">
           {t.auth.signInSubtitle}
         </p>
         <LoginForm next={safeNext} />
       </div>
-      <p className="mt-6 text-center text-sm text-brand-900/70">
+      <p className="mt-6 text-center text-sm text-brand-900/75">
         {t.auth.newHere}{" "}
         <Link
           href={safeNext ? `/register?next=${encodeURIComponent(safeNext)}` : "/register"}

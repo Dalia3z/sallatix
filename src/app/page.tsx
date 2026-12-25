@@ -137,13 +137,13 @@ export default async function Home() {
 
       {!products.ok ? (
         <section className="mx-auto max-w-7xl px-4 pb-12">
-          <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/70">
+          <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/75">
             {t.home.unavailable}
           </div>
         </section>
       ) : items.length === 0 ? (
         <section className="mx-auto max-w-7xl px-4 pb-12">
-          <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center text-sm text-brand-900/70">
+          <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center text-sm text-brand-900/75">
             {t.home.empty}
           </div>
         </section>
@@ -245,7 +245,7 @@ export default async function Home() {
               <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
                 {t.home.trackTitle}
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/70">
+              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/75">
                 {t.home.trackBody}
               </p>
             </div>

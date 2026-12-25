@@ -127,14 +127,14 @@ export default async function CheckoutPage() {
             </ul>
             <div className="mt-3 space-y-1 border-t border-brand-100 pt-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-brand-900/70">{t.cart.subtotal}</span>
+                <span className="text-brand-900/75">{t.cart.subtotal}</span>
                 <span className="text-brand-950">
                   {formatMinorUnits(group.subtotal, group.currency)}
                 </span>
               </div>
               {group.deliveryFee > 0 ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-brand-900/70">{t.cart.delivery}</span>
+                  <span className="text-brand-900/75">{t.cart.delivery}</span>
                   <span className="text-brand-950">
                     {formatMinorUnits(group.deliveryFee, group.currency)}
                   </span>
@@ -152,7 +152,7 @@ export default async function CheckoutPage() {
 
         <div className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-base text-brand-900/70">{t.cart.totalCod}</span>
+            <span className="text-base text-brand-900/75">{t.cart.totalCod}</span>
             <span className="text-xl font-bold text-brand-700">
               {formatMinorUnits(grandTotal, currency)}
             </span>

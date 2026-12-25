@@ -21,7 +21,7 @@ export default async function BuyerOrderDetailPage({
 
   if (!result.ok) {
     return (
-      <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+      <div className="rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
         {t.account.orderUnavailable}
       </div>
     );
@@ -34,7 +34,7 @@ export default async function BuyerOrderDetailPage({
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">
         {t.order.title} {order.reference}
       </h1>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-brand-900/70">
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-brand-900/75">
         <StatusBadge label={order.status} tone={autoTone(order.status)} />
         <span>· {order.paymentMethod === "CASH_ON_DELIVERY" ? t.checkout.cashOnDelivery : order.paymentMethod}</span>
         <span>· {t.account.placedLower} {formatDateTime(order.createdAt)}</span>
@@ -60,7 +60,7 @@ export default async function BuyerOrderDetailPage({
           ))}
         </div>
         <div className="mt-4 border-t border-brand-100 pt-4">
-          <div className="flex justify-between text-sm text-brand-900/70">
+          <div className="flex justify-between text-sm text-brand-900/75">
             <span>Subtotal</span>
             <span>{formatMinorUnits(order.subtotalMinor, order.currency)}</span>
           </div>
@@ -91,7 +91,7 @@ export default async function BuyerOrderDetailPage({
             {order.events.map((e) => (
               <li key={e.id} className="text-brand-900/80">
                 <span className="font-medium text-brand-950">{e.type}</span>
-                <span className="text-brand-900/70"> · {formatDateTime(e.createdAt)}</span>
+                <span className="text-brand-900/75"> · {formatDateTime(e.createdAt)}</span>
               </li>
             ))}
           </ul>

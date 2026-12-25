@@ -69,7 +69,7 @@ export function CheckoutForm({
                   onChange={() => setVariantId(v.id)}
                   className="peer sr-only"
                 />
-                <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/70 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
+                <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/75 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
                   {v.name} · {formatMinorUnits(v.priceMinor, currency)}
                 </span>
               </label>
@@ -96,7 +96,7 @@ export function CheckoutForm({
       </div>
 
       <div className="flex items-center justify-between rounded-lg border border-brand-100 bg-brand-50/50 px-4 py-3">
-        <div className="text-sm text-brand-900/70">
+        <div className="text-sm text-brand-900/75">
           {formatMinorUnits(unitPriceMinor, currency)} × {quantitySafe}
         </div>
         <div className="text-lg font-bold text-brand-950">
@@ -154,7 +154,7 @@ export function CheckoutForm({
         </div>
       </fieldset>
 
-      <p className="text-sm text-brand-900/70">
+      <p className="text-sm text-brand-900/75">
         {t.checkout.payment} : <span className="font-medium">{t.checkout.cashOnDelivery}</span>.{" "}
         {t.checkout.payWhenDelivered}
       </p>

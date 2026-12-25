@@ -206,7 +206,7 @@ export function SearchAutocomplete({
                       <span className="block truncate font-medium text-brand-950">
                         {item.name}
                       </span>
-                      <span className="block truncate text-xs text-brand-900/70">
+                      <span className="block truncate text-xs text-brand-900/75">
                         {item.kind === "category" ? t.search.category : item.meta}
                       </span>
                     </span>

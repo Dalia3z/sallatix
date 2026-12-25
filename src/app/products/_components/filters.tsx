@@ -16,7 +16,7 @@ const selectClass =
   "mt-2 w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500";
 const sectionClass = "mb-5";
 const labelClass =
-  "block text-xs font-semibold uppercase tracking-wide text-brand-900/70";
+  "block text-xs font-semibold uppercase tracking-wide text-brand-900/75";
 
 function buildHref(
   params: FilterParams,
@@ -71,7 +71,7 @@ export function ProductFilters({
               className={`block rounded-lg px-3 py-1.5 ${
                 !params.category
                   ? "bg-brand-50 font-medium text-brand-700"
-                  : "text-brand-900/70 hover:bg-brand-50"
+                  : "text-brand-900/75 hover:bg-brand-50"
               }`}
             >
               {t.listing.allCategories}
@@ -84,7 +84,7 @@ export function ProductFilters({
                 className={`block rounded-lg px-3 py-1.5 ${
                   params.category === c.slug
                     ? "bg-brand-50 font-medium text-brand-700"
-                    : "text-brand-900/70 hover:bg-brand-50"
+                    : "text-brand-900/75 hover:bg-brand-50"
                 }`}
               >
                 {c.name}

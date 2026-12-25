@@ -17,7 +17,7 @@ export default async function CheckoutPage({
     return (
       <main className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="text-xl font-bold text-brand-950">Checkout unavailable</h1>
-        <p className="mt-2 text-sm text-brand-900/70">Please try again later.</p>
+        <p className="mt-2 text-sm text-brand-900/75">Please try again later.</p>
         <Link href="/products" className="mt-4 inline-block text-sm font-medium text-brand-600">
           Back to products
         </Link>

@@ -17,7 +17,7 @@ function Unavailable() {
   return (
     <main className="mx-auto max-w-xl px-4 py-16 text-center">
       <h1 className="text-xl font-bold text-brand-950">{t.order.invalidTitle}</h1>
-      <p className="mt-2 text-sm text-brand-900/70">
+      <p className="mt-2 text-sm text-brand-900/75">
         {t.order.invalidBody}
       </p>
       <Link href="/contact" className="mt-4 inline-block text-sm font-medium text-brand-600">
@@ -62,7 +62,7 @@ export default async function OrderLinkPage({
     return (
       <main className="mx-auto max-w-3xl px-4 py-12">
         <h1 className="text-2xl font-bold tracking-tight text-brand-950">{t.order.title}</h1>
-        <p className="mt-2 text-sm text-brand-900/70">
+        <p className="mt-2 text-sm text-brand-900/75">
           {t.order.placed(formatDateTime(group.createdAt))} {t.order.keepLink}
         </p>
 
@@ -134,7 +134,7 @@ export default async function OrderLinkPage({
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">
         {t.order.title} {order.reference}
       </h1>
-      <p className="mt-2 text-sm text-brand-900/70">
+      <p className="mt-2 text-sm text-brand-900/75">
         {t.order.placed(formatDateTime(order.createdAt))} {t.order.keepLink}
       </p>
 

@@ -78,7 +78,7 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
         </p>
       ) : null}
 
-      <p className="text-sm text-brand-900/70">
+      <p className="text-sm text-brand-900/75">
         {t.checkout.payment} : <span className="font-medium">{t.checkout.cashOnDelivery}</span>.{" "}
         {t.checkout.payWhenDelivered}
       </p>

@@ -127,7 +127,7 @@ export default async function CatalogPage({
           <h1 className="text-2xl font-bold tracking-tight text-brand-950">
             {q ? t.listing.resultsFor(q) : t.listing.title}
           </h1>
-          <p className="mt-1 text-sm text-brand-900/70">
+          <p className="mt-1 text-sm text-brand-900/75">
             {result.ok ? t.listing.count(result.data.total) : t.listing.title}
             {activeFilterCount > 0 ? ` · ${t.listing.filtered}` : ""}
           </p>
@@ -153,12 +153,12 @@ export default async function CatalogPage({
         {/* Results */}
         <div className="min-w-0 flex-1">
           {!result.ok ? (
-            <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/70">
+            <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/75">
               {t.listing.unavailable}
             </div>
           ) : result.data.items.length === 0 ? (
             <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center">
-              <p className="text-sm text-brand-900/70">
+              <p className="text-sm text-brand-900/75">
                 {t.listing.noResults}
               </p>
               <Link

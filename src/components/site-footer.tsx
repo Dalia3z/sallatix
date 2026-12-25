@@ -27,7 +27,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-5 px-4 py-8 sm:grid-cols-2 sm:gap-8 sm:py-12 lg:grid-cols-4">
         <div className="col-span-2 text-center sm:col-span-1 sm:text-left">
           <Logo className="mx-auto h-8 w-auto sm:mx-0" />
-          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-brand-900/70 sm:mx-0 sm:mt-3">
+          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-brand-900/75 sm:mx-0 sm:mt-3">
             {t.footer.about}
           </p>
           <p className="mt-3 text-sm font-medium text-brand-950 sm:mt-4">
@@ -41,9 +41,9 @@ export function SiteFooter() {
               {seller.phone}
             </a>
           ) : null}
-          <p className="mt-0.5 text-xs text-brand-900/70">{t.announce.hours}</p>
+          <p className="mt-0.5 text-xs text-brand-900/75">{t.announce.hours}</p>
           {seller.address ? (
-            <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-brand-900/70 sm:mx-0">
+            <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-brand-900/75 sm:mx-0">
               {seller.address}
             </p>
           ) : null}
@@ -135,7 +135,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-brand-100">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-brand-900/70 sm:flex-row sm:text-left">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-brand-900/75 sm:flex-row sm:text-left">
           <p>{t.footer.rights(year)}</p>
           <p className="font-medium text-brand-900/80">{t.footer.paymentNote}</p>
         </div>

@@ -114,7 +114,7 @@ export default async function ProductDetailPage({
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="text-xl font-bold text-brand-950">{t.product.unavailableTitle}</h1>
-        <p className="mt-2 text-sm text-brand-900/70">
+        <p className="mt-2 text-sm text-brand-900/75">
           {t.product.unavailableBody}
         </p>
         <Link href="/products" className="mt-4 inline-block text-sm font-medium text-brand-600">
@@ -215,7 +215,7 @@ export default async function ProductDetailPage({
           </h1>
 
           {product.reviews.length > 0 ? (
-            <div className="mt-3 flex items-center gap-2 text-sm text-brand-900/70">
+            <div className="mt-3 flex items-center gap-2 text-sm text-brand-900/75">
               <StarRating
                 value={
                   product.reviews.reduce((s, r) => s + r.rating, 0) /
@@ -235,7 +235,7 @@ export default async function ProductDetailPage({
           <p className="mt-4 text-3xl font-bold tracking-tight text-brand-700">
             {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
             {hasActiveSale(product) ? (
-              <span className="ml-2 text-base font-normal text-brand-900/70 line-through">
+              <span className="ml-2 text-base font-normal text-brand-900/75 line-through">
                 {formatMinorUnits(product.priceMinor, product.currency)}
               </span>
             ) : null}
@@ -256,7 +256,7 @@ export default async function ProductDetailPage({
           <div className="mt-6 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               {soldOut ? (
-                <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/70">
+                <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/75">
                   {t.product.soldOut}
                 </span>
               ) : (
@@ -340,7 +340,7 @@ export default async function ProductDetailPage({
 
         {product.reviews.length > 0 ? (
           <>
-            <div className="mt-2 flex items-center gap-2 text-sm text-brand-900/70">
+            <div className="mt-2 flex items-center gap-2 text-sm text-brand-900/75">
               <StarRating
                 value={
                   product.reviews.reduce((s, r) => s + r.rating, 0) /
@@ -365,7 +365,7 @@ export default async function ProductDetailPage({
                     ) : null}
                   </div>
                   <p className="mt-2 text-sm text-brand-900/80">{r.body}</p>
-                  <p className="mt-2 text-xs text-brand-900/70">
+                  <p className="mt-2 text-xs text-brand-900/75">
                     {r.buyer.name ?? t.product.buyer} ·{" "}
                     {r.createdAt.toLocaleDateString("fr-MA")}
                   </p>

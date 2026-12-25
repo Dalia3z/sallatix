@@ -13,7 +13,7 @@ export default function ContactPage() {
         <h1 className="text-3xl font-bold tracking-tight text-brand-950">
           {t.contact.title}
         </h1>
-        <p className="mt-2 text-sm text-brand-900/70">{t.contact.subtitle}</p>
+        <p className="mt-2 text-sm text-brand-900/75">{t.contact.subtitle}</p>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -31,8 +31,8 @@ export default function ContactPage() {
 
       <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-6 shadow-card">
         <h2 className="text-sm font-semibold text-brand-950">{t.contact.hours}</h2>
-        <p className="mt-1 text-sm text-brand-900/70">{t.contact.hoursValue}</p>
-        <p className="mt-3 text-sm text-brand-900/70">{t.order.payCash}</p>
+        <p className="mt-1 text-sm text-brand-900/75">{t.contact.hoursValue}</p>
+        <p className="mt-3 text-sm text-brand-900/75">{t.order.payCash}</p>
       </div>
     </main>
   );
@@ -58,7 +58,7 @@ function ContactCard({
           {value}
         </a>
       ) : (
-        <p className="mt-1 text-sm text-brand-900/70">{value}</p>
+        <p className="mt-1 text-sm text-brand-900/75">{value}</p>
       )}
     </div>
   );

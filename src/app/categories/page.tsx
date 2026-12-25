@@ -44,7 +44,7 @@ export default async function CategoriesPage() {
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-brand-950">
         {t.categories.title}
       </h1>
-      <p className="mt-1 text-sm text-brand-900/70">
+      <p className="mt-1 text-sm text-brand-900/75">
         {t.categories.subtitle(categories.length)}{" "}
         <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
           {t.categories.allProducts}
@@ -53,11 +53,11 @@ export default async function CategoriesPage() {
       </p>
 
       {!result.ok ? (
-        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
           {t.categories.unavailable}
         </div>
       ) : categories.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/70">
+        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
           {t.categories.empty}
         </div>
       ) : (

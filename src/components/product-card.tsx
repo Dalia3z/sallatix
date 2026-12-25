@@ -88,7 +88,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         {averageRating != null ? (
           <div className="mt-1 flex items-center gap-1">
             <StarRating value={averageRating} className="text-[11px]" />
-            <span className="text-[11px] text-brand-900/70">
+            <span className="text-[11px] text-brand-900/75">
               ({product.reviews.length})
             </span>
           </div>

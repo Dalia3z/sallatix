@@ -17,7 +17,7 @@ export default function ReturnsPage() {
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">
         Retours et remboursements
       </h1>
-      <p className="mt-2 text-sm text-brand-900/70">
+      <p className="mt-2 text-sm text-brand-900/75">
         Ce que vous pouvez renvoyer, dans quel délai, et comment vous êtes remboursé.
       </p>
 

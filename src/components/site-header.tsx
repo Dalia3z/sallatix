@@ -150,7 +150,7 @@ export function SiteHeader({
           <div className="hidden items-center gap-1.5 md:flex">
             {user ? (
               <>
-                <span className="hidden max-w-32 truncate px-2 text-sm font-medium text-brand-900/70 lg:inline">
+                <span className="hidden max-w-32 truncate px-2 text-sm font-medium text-brand-900/75 lg:inline">
                   {t.header.hello(user.name ?? "")}
                 </span>
                 {accountLinks.map((l) => (
@@ -255,7 +255,7 @@ export function SiteHeader({
             </Link>
             {user ? (
               <>
-                <p className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-brand-900/70">
+                <p className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-brand-900/75">
                   {t.header.hello(user.name ?? "")}
                 </p>
                 {accountLinks.map((l) => (

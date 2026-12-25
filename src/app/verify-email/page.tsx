@@ -41,7 +41,7 @@ export default async function VerifyEmailPage({
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-brand-950">
         {ok ? "Email verified" : "Verification failed"}
       </h1>
-      <p className="mt-2 text-sm text-brand-900/70">{message}</p>
+      <p className="mt-2 text-sm text-brand-900/75">{message}</p>
       <Link
         href="/"
         className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
