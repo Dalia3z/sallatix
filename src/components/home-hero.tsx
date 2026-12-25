@@ -90,6 +90,15 @@ function HeroCopy({ slide }: { slide: (typeof SLIDES)[number] }) {
 const BOTTOM_GRADIENT =
   "bg-[linear-gradient(to_top,rgba(7,37,31,0.96)_0%,rgba(7,37,31,0.93)_16%,rgba(7,37,31,0.86)_28%,rgba(7,37,31,0.62)_40%,rgba(7,37,31,0.24)_50%,transparent_60%)]";
 
+/**
+ * Desktop has a wide, short hero, so the copy occupies the left third rather
+ * than a bottom strip: the scrim runs left to right instead, which keeps the
+ * right two thirds of the photo clean. Same arithmetic: the copy area needs to
+ * be about 85% dark for white text to pass over a bright sky.
+ */
+const LEFT_GRADIENT =
+  "bg-[linear-gradient(to_right,rgba(7,37,31,0.94)_0%,rgba(7,37,31,0.88)_34%,rgba(7,37,31,0.52)_48%,rgba(7,37,31,0.16)_58%,transparent_66%)]";
+
 export function HomeHero() {
   const [index, setIndex] = useState(0);
   const [warm, setWarm] = useState(false);
@@ -196,7 +205,7 @@ export function HomeHero() {
             />
           ),
         )}
-        <div className={`absolute inset-0 ${BOTTOM_GRADIENT}`} />
+        <div className={`absolute inset-0 ${LEFT_GRADIENT}`} />
         {/* Bottom-aligned on desktop too, so the copy sits inside the scrim and
             keeps its contrast; centred copy sat over bright sky at about 1.0:1. */}
         <div className="absolute inset-0 flex items-end pb-12">
