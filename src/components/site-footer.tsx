@@ -53,25 +53,25 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold text-brand-950">{t.footer.shopTitle}</h2>
           <ul className="mt-2 space-y-1.5 text-sm sm:mt-3 sm:space-y-2">
             <li>
-              <Link href="/products" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/products" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.allProducts}
               </Link>
             </li>
             <li>
-              <Link href="/categories" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/categories" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.categories}
               </Link>
             </li>
             <li>
               <Link
                 href="/products?sort=newest"
-                className="text-brand-900/75 hover:text-brand-900"
+                className="break-words text-brand-900/75 hover:text-brand-900"
               >
                 {t.footer.newArrivals}
               </Link>
             </li>
             <li>
-              <Link href="/cart" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/cart" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.cart}
               </Link>
             </li>
@@ -82,25 +82,25 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold text-brand-950">{t.footer.helpTitle}</h2>
           <ul className="mt-2 space-y-1.5 text-sm sm:mt-3 sm:space-y-2">
             <li>
-              <Link href="/delivery" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/delivery" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.delivery}
               </Link>
             </li>
             <li>
-              <Link href="/returns" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/returns" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.returns}
               </Link>
             </li>
             <li>
               <Link
                 href="/account/orders"
-                className="text-brand-900/75 hover:text-brand-900"
+                className="break-words text-brand-900/75 hover:text-brand-900"
               >
                 {t.footer.trackOrder}
               </Link>
             </li>
             <li>
-              <Link href="/contact" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/contact" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.contact}
               </Link>
             </li>
@@ -111,22 +111,22 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold text-brand-950">{t.footer.legalTitle}</h2>
           <ul className="mt-2 space-y-1.5 text-sm sm:mt-3 sm:space-y-2">
             <li>
-              <Link href="/terms" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/terms" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.terms}
               </Link>
             </li>
             <li>
-              <Link href="/privacy" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/privacy" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.privacy}
               </Link>
             </li>
             <li>
-              <Link href="/login" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/login" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.signIn}
               </Link>
             </li>
             <li>
-              <Link href="/register" className="text-brand-900/75 hover:text-brand-900">
+              <Link href="/register" className="break-words text-brand-900/75 hover:text-brand-900">
                 {t.footer.register}
               </Link>
             </li>

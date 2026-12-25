@@ -103,7 +103,7 @@ export default async function Home() {
             </div>
             <Link
               href="/categories"
-              className="shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
+              className="min-w-0 text-right text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
             >
               {t.home.categoriesAll} →
             </Link>
@@ -170,7 +170,7 @@ export default async function Home() {
                 </div>
                 <Link
                   href="/products"
-                  className="shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
+                  className="min-w-0 text-right text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
                 >
                   {t.home.dealsAll} →
                 </Link>

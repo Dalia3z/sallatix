@@ -38,7 +38,7 @@ export function ProductRail({
         </div>
         <Link
           href={href}
-          className="shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
+          className="min-w-0 text-right text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
         >
           {linkLabel} →
         </Link>
