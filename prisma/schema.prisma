@@ -377,6 +377,9 @@ model Product {
   description      String?
   brand            String?
   sku              String?
+  // The supplier's catalogue SKU (COD Solutions), which is what their order API
+  // takes. Null until a product is matched to their catalogue with confidence.
+  codSku           String?          @unique
   priceMinor       Int
   currency         String           @default("MAD")
   salePriceMinor   Int?
@@ -613,6 +616,7 @@ model Order {
   updatedAt         DateTime      @updatedAt
 
   items      OrderItem[]
+  codOrder   CodOrder?
   events     OrderEvent[]
   shipment   Shipment?
   dispute    Dispute?
@@ -625,6 +629,39 @@ model Order {
   @@index([status])
   @@index([groupId])
   @@map("orders")
+}
+
+/// Where a store order stands with COD Solutions.
+///
+/// PENDING: a row exists but nothing was sent yet (or the send is in flight).
+/// PUSHED:  COD accepted it and codOrderId holds their id.
+/// FAILED:  the send failed; lastError says why and the seller sees it.
+enum CodPushState {
+  PENDING
+  PUSHED
+  FAILED
+}
+
+/// One row per store order that should exist at COD Solutions.
+///
+/// orderId is unique: COD's API has no idempotency key, so the database is what
+/// makes a duplicate push impossible rather than the code path that calls it.
+model CodOrder {
+  id          String       @id @default(cuid())
+  orderId     String       @unique
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  state       CodPushState @default(PENDING)
+  codOrderId  String?
+  codRef      String?
+  lastStatus  String?
+  lastError   String?
+  attempts    Int          @default(0)
+  history     Json?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([state])
+  @@map("cod_orders")
 }
 
 model OrderItem {
