@@ -140,7 +140,11 @@ export function HomeHero() {
           )}
           <div className={`absolute inset-0 ${SCRIM}`} />
         </div>
-        <div className="col-start-1 row-start-1 self-end px-4 pb-5 pt-24">
+        {/* z-10 because the scrim is an absolutely positioned layer inside the
+            sibling cell: without it the scrim paints over the copy and the
+            headline disappears, which is exactly what happened when the slides
+            came back. */}
+        <div className="relative z-10 col-start-1 row-start-1 self-end px-4 pb-5 pt-24">
           <HeroCopy />
         </div>
       </div>
