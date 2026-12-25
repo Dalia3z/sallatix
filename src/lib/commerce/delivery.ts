@@ -146,7 +146,7 @@ export function deliveryDisplayLabel(
 ): string {
   return deliveryIsCharged(config)
     ? formatMinorUnits(config.feeMinor, config.currency)
-    : "Included";
+    : "Incluse";
 }
 
 /**

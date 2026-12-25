@@ -127,7 +127,7 @@ export function productJsonLd(input: ProductJsonLdInput): JsonLdValue {
       // Cash on delivery is the only payment path the store offers.
       acceptedPaymentMethod: {
         "@type": "PaymentMethod",
-        name: "Cash on delivery",
+        name: "Paiement à la livraison",
       },
     },
   };
