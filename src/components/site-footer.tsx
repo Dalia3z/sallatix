@@ -23,8 +23,8 @@ export function SiteFooter() {
           the rows, headings aligned because every column starts its own list the
           same way. From sm up this is the four-column footer it always was. */}
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
-        <div className="col-span-2 sm:col-span-1">
-          <Logo className="h-8 w-auto" />
+        <div className="col-span-2 text-center sm:col-span-1 sm:text-left">
+          <Logo className="mx-auto h-8 w-auto sm:mx-0" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-brand-900/70">
             {t.footer.about}
           </p>
@@ -47,7 +47,7 @@ export function SiteFooter() {
           ) : null}
         </div>
 
-        <div>
+        <div className="text-center sm:text-left">
           <h3 className="text-sm font-semibold text-brand-950">{t.footer.shopTitle}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
@@ -76,7 +76,7 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
+        <div className="text-center sm:text-left">
           <h3 className="text-sm font-semibold text-brand-950">{t.footer.helpTitle}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
@@ -105,7 +105,7 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
+        <div className="text-center sm:text-left">
           <h3 className="text-sm font-semibold text-brand-950">{t.footer.legalTitle}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
