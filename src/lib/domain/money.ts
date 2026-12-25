@@ -6,7 +6,7 @@
  * calculations. Display formatting is the only place where values are rendered
  * as strings, and it is done via Intl.NumberFormat (display only).
  *
- * See docs/adr/0003-money-handling-integer-minor-units.md
+ * Money is stored as an integer count of minor units, never as a float.
  */
 
 export type CurrencyCode = string;

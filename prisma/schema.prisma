@@ -6,7 +6,7 @@
 //
 // NOTE: This schema validates and generates a typed client without a running
 // database. Applying it requires a PostgreSQL instance (see docker-compose.yml
-// and docs/ENVIRONMENT.md).
+// and .env.example).
 
 generator client {
   provider = "prisma-client-js"
