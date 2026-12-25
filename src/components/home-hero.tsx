@@ -79,9 +79,16 @@ function HeroCopy({ slide }: { slide: (typeof SLIDES)[number] }) {
   );
 }
 
-/** Light, bottom-only: it anchors the buttons and never tints the photo. */
+/**
+ * Bottom-only scrim, and why it is not "very light": the copy sits over white
+ * shopping bags and bright sky in the market shot, and white text over those
+ * pixels measures about 1.2:1. Reaching 4.5:1 behind the text needs that area
+ * around 80% dark. So the ramp is opaque at the bottom edge, still about 0.86 a
+ * third of the way up, and gone by 60%: the top half of every photo is untouched,
+ * which is the part Aissa was reacting to.
+ */
 const BOTTOM_GRADIENT =
-  "bg-[linear-gradient(to_top,rgba(7,37,31,0.78)_0%,rgba(7,37,31,0.42)_16%,rgba(7,37,31,0.12)_30%,transparent_44%)]";
+  "bg-[linear-gradient(to_top,rgba(7,37,31,0.96)_0%,rgba(7,37,31,0.93)_16%,rgba(7,37,31,0.86)_28%,rgba(7,37,31,0.62)_40%,rgba(7,37,31,0.24)_50%,transparent_60%)]";
 
 export function HomeHero() {
   const [index, setIndex] = useState(0);
