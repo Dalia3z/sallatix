@@ -145,9 +145,9 @@ export default async function CartPage() {
                       {t.cart.each(formatMinorUnits(line.unitPrice, line.currency))}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <CartItemControls itemId={line.itemId} quantity={line.quantity} />
-                    <p className="w-24 text-right text-sm font-semibold text-brand-950">
+                    <p className="ml-auto shrink-0 whitespace-nowrap text-right text-sm font-semibold text-brand-950">
                       {formatMinorUnits(line.lineTotal, line.currency)}
                     </p>
                   </div>
