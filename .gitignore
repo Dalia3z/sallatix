@@ -39,3 +39,6 @@ next-env.d.ts
 
 # local test dataset credentials (never commit)
 test-dataset-credentials.json
+
+# Prisma 7 generates the client here at build time
+/src/generated

@@ -7,7 +7,7 @@ import type {
   ReviewStatus,
   UserRole,
   UserStatus,
-} from "@prisma/client";
+} from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
 import { requireAdminPermission } from "@/lib/auth/authorize";
 import {

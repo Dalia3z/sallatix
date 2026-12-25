@@ -9,7 +9,11 @@
 // and docs/ENVIRONMENT.md).
 
 generator client {
-  provider = "prisma-client-js"
+  // Prisma 7 generates plain TypeScript into the repository instead of into
+  // node_modules, and it needs a driver adapter at runtime rather than a native
+  // engine. src/lib/db.ts builds it with @prisma/adapter-pg.
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {

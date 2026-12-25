@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { cleanupTestDataset } from "./cleanup-test-dataset";
 import { importCatalog } from "./import-products";
 
@@ -28,7 +29,7 @@ async function main(): Promise<void> {
   const imagesDir = argValue(argv, "images");
   const production = argv.includes("--production");
 
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
   try {
     console.log(`[replace] 1/2 importing ${file}`);
     const summary = await importCatalog(prisma, { file, imagesDir });

@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 /**
  * DEMO SEED DATA.
@@ -10,7 +11,7 @@ import { PrismaClient } from "@prisma/client";
  *
  * Run with: npm run db:seed  (requires a reachable PostgreSQL database)
  */
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 async function main() {
   console.log("Seeding DEMO data (demonstration content only)...");

@@ -5,7 +5,8 @@
  * always filter by the owned merchant id (tenant isolation is enforced here, on
  * the server — never via client-supplied ids).
  */
-import type { Condition, Prisma } from "@prisma/client";
+import type { Condition } from "@/generated/prisma/enums";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { safeQuery } from "@/lib/admin/safe-query";
 

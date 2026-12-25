@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 /**
  * Seed deterministic placeholder product images (Lorem Picsum) for every
@@ -8,7 +9,7 @@ import { PrismaClient } from "@prisma/client";
  * Usage (target DB env must be active):
  *   npx tsx scripts/seed-product-images.ts
  */
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 async function main(): Promise<void> {
   const products = await prisma.product.findMany({

@@ -15,7 +15,8 @@
  * The password is hashed with scrypt (see src/lib/auth/password.ts); it is
  * never stored or logged in plaintext.
  */
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword, passwordIssues } from "../src/lib/auth/password";
 
 // Load .env if the runtime supports it (Node >= 20.12). Optional in production
@@ -29,7 +30,7 @@ if (typeof proc.loadEnvFile === "function") {
   }
 }
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 function fail(message: string): never {
   console.error(`Bootstrap failed: ${message}`);
