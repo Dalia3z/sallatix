@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
     // indistinguishable from 75 at those sizes and about a third lighter.
     // Next only serves a quality that is listed here.
     qualities: [60, 75, 90],
+    // AVIF first, WebP as the fallback. The browser's Accept header decides,
+    // so a client that cannot read AVIF still gets the WebP it got before. A
+    // photographic hero is where AVIF earns its keep: roughly half the bytes of
+    // the same WebP at the same visual quality, which is the LCP byte cost of
+    // the uncropped phone hero.
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
       ...r2RemotePatterns(),
