@@ -82,8 +82,20 @@ const nextConfig: NextConfig = {
   images: {
     // Hero photos are photographic backgrounds behind a scrim; 60 is
     // indistinguishable from 75 at those sizes and about a third lighter.
-    // Next only serves a quality that is listed here.
-    qualities: [60, 75, 90],
+    // Next only serves a quality that is listed here. 90 was listed and never
+    // requested, and every quality multiplies the transformation count.
+    qualities: [60, 75],
+    // Vercel's Hobby plan includes 5,000 image transformations a month, and
+    // every distinct (source, width, quality, format) is one of them. The
+    // defaults offer sixteen widths; the layout uses six. These are the widths
+    // the markup actually asks for: the hero at 640 on a phone and 1920 on a
+    // desktop, product cards at 64, 128, 256 and 384.
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [64, 128, 256, 384],
+    // A transformed variant stays valid as long as its source does, and a new
+    // upload always gets a new key in R2, so a year is safe and stops the
+    // optimizer re-doing the same work every few hours.
+    minimumCacheTTL: 31536000,
     // AVIF first, WebP as the fallback. The browser's Accept header decides,
     // so a client that cannot read AVIF still gets the WebP it got before. A
     // photographic hero is where AVIF earns its keep: roughly half the bytes of
