@@ -17,9 +17,10 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DATABASE_URL_UNPOOLED")
+  // Prisma 7 keeps connection details out of the schema: url, directUrl and
+  // shadowDatabaseUrl live in prisma.config.ts for the CLI, and the runtime
+  // connection is handed to the pg adapter in src/lib/db.ts.
+  provider = "postgresql"
 }
 
 // ---------------------------------------------------------------------------
