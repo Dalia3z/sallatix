@@ -61,7 +61,7 @@ export default async function CategoriesPage() {
           {t.categories.empty}
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((category) => {
             const initial = category.name.trim().charAt(0).toUpperCase();
             return (

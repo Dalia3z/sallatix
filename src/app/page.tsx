@@ -108,7 +108,7 @@ export default async function Home() {
               {t.home.categoriesAll} →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
             {topCategories.map((category) => (
               <Link
                 key={category.id}
@@ -116,7 +116,7 @@ export default async function Home() {
                 className="group flex items-center justify-between gap-3 rounded-xl border border-brand-100 bg-surface px-4 py-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-brand-950">
+                  <span className="line-clamp-2 block text-sm font-semibold leading-snug text-brand-950">
                     {category.name}
                   </span>
                   <span className="mt-0.5 block text-xs text-brand-900/75">
@@ -175,7 +175,7 @@ export default async function Home() {
                   {t.home.dealsAll} →
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
                 {reduced.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

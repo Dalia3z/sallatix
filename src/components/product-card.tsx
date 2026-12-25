@@ -105,7 +105,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 truncate text-[11px] text-brand-900/75">
+          <p className="mt-0.5 line-clamp-2 text-[11px] text-brand-900/75">
             {product.category?.name ?? t.card.viewProduct}
           </p>
           <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700">
