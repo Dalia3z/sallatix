@@ -29,7 +29,7 @@ export default async function BuyerOrdersPage() {
           <div className="overflow-x-auto rounded-xl border border-brand-100 bg-surface">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-brand-100 text-start text-brand-900/60">
+                <tr className="border-b border-brand-100 text-start text-brand-900/75">
                   <th className="px-4 py-2 text-start font-medium">{t.account.reference}</th>
                   <th className="px-4 py-2 text-start font-medium">{t.account.items}</th>
                   <th className="px-4 py-2 text-start font-medium">{t.cart.total}</th>

@@ -43,7 +43,7 @@ export function RegisterForm({ next }: { next?: string }) {
           autoComplete="new-password"
           className={inputClass}
         />
-        <p className="mt-1 text-xs text-brand-900/60">
+        <p className="mt-1 text-xs text-brand-900/75">
           {t.auth.passwordHint}
         </p>
       </div>

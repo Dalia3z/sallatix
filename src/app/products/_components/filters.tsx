@@ -16,7 +16,7 @@ const selectClass =
   "mt-2 w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500";
 const sectionClass = "mb-5";
 const labelClass =
-  "block text-xs font-semibold uppercase tracking-wide text-brand-900/50";
+  "block text-xs font-semibold uppercase tracking-wide text-brand-900/70";
 
 function buildHref(
   params: FilterParams,

@@ -215,7 +215,7 @@ export function SiteHeader({
             </Link>
             <Link
               href="/categories"
-              className="ml-auto whitespace-nowrap px-3 py-2.5 text-sm text-brand-900/60 hover:text-brand-900"
+              className="ml-auto whitespace-nowrap px-3 py-2.5 text-sm text-brand-900/75 hover:text-brand-900"
             >
               {t.nav.allCategories}
             </Link>
@@ -255,7 +255,7 @@ export function SiteHeader({
             </Link>
             {user ? (
               <>
-                <p className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-brand-900/50">
+                <p className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-brand-900/70">
                   {t.header.hello(user.name ?? "")}
                 </p>
                 {accountLinks.map((l) => (

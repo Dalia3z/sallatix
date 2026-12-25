@@ -163,9 +163,9 @@ export function SearchAutocomplete({
       {showDropdown ? (
         <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-brand-100 bg-surface shadow-xl">
           {loading && items.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-brand-900/60">{t.search.searching}</p>
+            <p className="px-4 py-3 text-sm text-brand-900/75">{t.search.searching}</p>
           ) : items.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-brand-900/60">
+            <p className="px-4 py-3 text-sm text-brand-900/75">
               {t.search.noResults(query.trim())}
             </p>
           ) : (
@@ -206,7 +206,7 @@ export function SearchAutocomplete({
                       <span className="block truncate font-medium text-brand-950">
                         {item.name}
                       </span>
-                      <span className="block truncate text-xs text-brand-900/50">
+                      <span className="block truncate text-xs text-brand-900/70">
                         {item.kind === "category" ? t.search.category : item.meta}
                       </span>
                     </span>

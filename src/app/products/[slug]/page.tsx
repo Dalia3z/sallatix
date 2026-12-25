@@ -170,7 +170,7 @@ export default async function ProductDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <nav className="text-sm text-brand-900/60" aria-label="Fil d'Ariane">
+      <nav className="text-sm text-brand-900/75" aria-label="Fil d'Ariane">
         <Link href="/products" className="hover:text-brand-900">
           {t.nav.products}
         </Link>
@@ -204,7 +204,7 @@ export default async function ProductDetailPage({
               {CONDITION_LABEL[product.condition] ?? product.condition}
             </span>
             {product.brand ? (
-              <span className="text-sm text-brand-900/60">
+              <span className="text-sm text-brand-900/75">
                 {t.product.brand} : {product.brand}
               </span>
             ) : null}
@@ -235,7 +235,7 @@ export default async function ProductDetailPage({
           <p className="mt-4 text-3xl font-bold tracking-tight text-brand-700">
             {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
             {hasActiveSale(product) ? (
-              <span className="ml-2 text-base font-normal text-brand-900/50 line-through">
+              <span className="ml-2 text-base font-normal text-brand-900/70 line-through">
                 {formatMinorUnits(product.priceMinor, product.currency)}
               </span>
             ) : null}
@@ -256,7 +256,7 @@ export default async function ProductDetailPage({
           <div className="mt-6 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               {soldOut ? (
-                <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/50">
+                <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/70">
                   {t.product.soldOut}
                 </span>
               ) : (
@@ -274,18 +274,18 @@ export default async function ProductDetailPage({
               currency={product.currency}
               available={available}
             />
-            <p className="text-xs text-brand-900/60">
+            <p className="text-xs text-brand-900/75">
               {t.product.codNote}
             </p>
           </div>
 
           <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/60">{t.product.category}</dt>
+              <dt className="w-32 text-brand-900/75">{t.product.category}</dt>
               <dd className="text-brand-950">{product.category?.name ?? "—"}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/60">{t.product.delivery}</dt>
+              <dt className="w-32 text-brand-900/75">{t.product.delivery}</dt>
               <dd className="text-brand-950">
                 {deliveryDisplayLabel()}
                 {" · "}
@@ -299,7 +299,7 @@ export default async function ProductDetailPage({
             </div>
             {product.weightGrams != null ? (
               <div className="flex gap-2">
-                <dt className="w-32 text-brand-900/60">{t.product.weight}</dt>
+                <dt className="w-32 text-brand-900/75">{t.product.weight}</dt>
                 <dd className="text-brand-950">{product.weightGrams} g</dd>
               </div>
             ) : null}
@@ -307,7 +307,7 @@ export default async function ProductDetailPage({
             product.widthCm != null ||
             product.heightCm != null ? (
               <div className="flex gap-2">
-                <dt className="w-32 text-brand-900/60">{t.product.dimensions}</dt>
+                <dt className="w-32 text-brand-900/75">{t.product.dimensions}</dt>
                 <dd className="text-brand-950">
                   {[product.lengthCm, product.widthCm, product.heightCm]
                     .filter((v) => v != null)
@@ -365,7 +365,7 @@ export default async function ProductDetailPage({
                     ) : null}
                   </div>
                   <p className="mt-2 text-sm text-brand-900/80">{r.body}</p>
-                  <p className="mt-2 text-xs text-brand-900/50">
+                  <p className="mt-2 text-xs text-brand-900/70">
                     {r.buyer.name ?? t.product.buyer} ·{" "}
                     {r.createdAt.toLocaleDateString("fr-MA")}
                   </p>
@@ -374,12 +374,12 @@ export default async function ProductDetailPage({
             </ul>
           </>
         ) : (
-          <p className="mt-2 text-sm text-brand-900/60">{t.product.noReviews}</p>
+          <p className="mt-2 text-sm text-brand-900/75">{t.product.noReviews}</p>
         )}
 
         <div className="mt-6 border-t border-brand-100 pt-4">
           <h3 className="text-sm font-semibold text-brand-950">{t.product.writeReview}</h3>
-          <p className="mt-1 text-xs text-brand-900/60">
+          <p className="mt-1 text-xs text-brand-900/75">
             {t.product.reviewAfterPurchase}
           </p>
           <div className="mt-3">

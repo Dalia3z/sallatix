@@ -81,9 +81,9 @@ export function ProductCard({ product }: { product: PublicProduct }) {
       </div>
 
       <div className="flex flex-1 flex-col p-3">
-        <h3 className="line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-snug text-brand-950 group-hover:text-brand-700 sm:text-sm">
+        <h2 className="line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-snug text-brand-950 group-hover:text-brand-700 sm:text-sm">
           {product.name}
-        </h3>
+        </h2>
 
         {averageRating != null ? (
           <div className="mt-1 flex items-center gap-1">

@@ -79,7 +79,7 @@ export function ImageUploader({ max = 10 }: { max?: number }) {
           <span aria-hidden>📷</span>
           {busy ? "Uploading…" : "Upload images"}
         </label>
-        <span className="text-xs text-brand-900/60">
+        <span className="text-xs text-brand-900/75">
           Up to {max} images. The first one is the cover.
         </span>
       </div>

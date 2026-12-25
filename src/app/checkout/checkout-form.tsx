@@ -48,7 +48,7 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
             autoComplete="email"
             className={inputClass}
           />
-          <p className="mt-1 text-xs text-brand-900/60">
+          <p className="mt-1 text-xs text-brand-900/75">
             {t.checkout.emailHint}
           </p>
         </div>
@@ -84,7 +84,7 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
       </p>
 
       {!signedIn ? (
-        <p className="text-xs text-brand-900/60">
+        <p className="text-xs text-brand-900/75">
           {t.checkout.noAccount}
         </p>
       ) : null}

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <h1 className="text-2xl font-bold tracking-tight text-brand-950">
         Politique de confidentialité
       </h1>
-      <p className="mt-2 text-sm text-brand-900/60">
+      <p className="mt-2 text-sm text-brand-900/75">
         Version en vigueur au 22 décembre 2026.
       </p>
 

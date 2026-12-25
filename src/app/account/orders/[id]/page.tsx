@@ -49,7 +49,7 @@ export default async function BuyerOrderDetailPage({
                 <p className="font-medium text-brand-950">
                   {item.quantity}× {item.nameSnapshot}
                 </p>
-                <p className="text-brand-900/60">
+                <p className="text-brand-900/75">
                   {formatMinorUnits(item.unitPriceMinor, item.currency)} {t.account.each}
                 </p>
               </div>
@@ -82,7 +82,7 @@ export default async function BuyerOrderDetailPage({
               <p>{order.shippingAddress.phone}</p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-brand-900/60">—</p>
+            <p className="mt-2 text-sm text-brand-900/75">—</p>
           )}
         </div>
         <div className="rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
@@ -91,7 +91,7 @@ export default async function BuyerOrderDetailPage({
             {order.events.map((e) => (
               <li key={e.id} className="text-brand-900/80">
                 <span className="font-medium text-brand-950">{e.type}</span>
-                <span className="text-brand-900/50"> · {formatDateTime(e.createdAt)}</span>
+                <span className="text-brand-900/70"> · {formatDateTime(e.createdAt)}</span>
               </li>
             ))}
           </ul>

@@ -10,7 +10,7 @@ const TEXT = "#0e4238";
 
 export function BarChart({ data, color = BRAND }: { data: BarDatum[]; color?: string }) {
   if (data.length === 0) {
-    return <p className="text-sm text-brand-900/60">No data yet.</p>;
+    return <p className="text-sm text-brand-900/75">No data yet.</p>;
   }
   const max = Math.max(...data.map((d) => d.value), 1);
   const barWidth = 46;
@@ -45,7 +45,7 @@ export function BarChart({ data, color = BRAND }: { data: BarDatum[]; color?: st
 
 export function LineChart({ data, color = "#279e7e" }: { data: BarDatum[]; color?: string }) {
   if (data.length === 0) {
-    return <p className="text-sm text-brand-900/60">No data yet.</p>;
+    return <p className="text-sm text-brand-900/75">No data yet.</p>;
   }
   const max = Math.max(...data.map((d) => d.value), 1);
   const width = 640;

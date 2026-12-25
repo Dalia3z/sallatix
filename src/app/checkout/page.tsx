@@ -110,7 +110,7 @@ export default async function CheckoutPage() {
               ) : (
                 <span />
               )}
-              <span className="text-sm text-brand-900/60">
+              <span className="text-sm text-brand-900/75">
                 {t.checkout.itemsCount(group.itemCount)}
               </span>
             </div>
@@ -158,7 +158,7 @@ export default async function CheckoutPage() {
             </span>
           </div>
           {deliveryIsCharged(delivery) ? (
-            <p className="mt-1 text-right text-xs text-brand-900/60">
+            <p className="mt-1 text-right text-xs text-brand-900/75">
               {t.cart.itemsPlusDelivery(
                 formatMinorUnits(grandSubtotal, currency),
                 formatMinorUnits(grandTotal - grandSubtotal, currency),

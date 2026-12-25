@@ -52,7 +52,7 @@ export default async function CheckoutSuccessPage({
               <h2 className="text-sm font-semibold text-brand-950">
                 {order.merchant.name}
               </h2>
-              <span className="text-xs text-brand-900/50">{order.reference}</span>
+              <span className="text-xs text-brand-900/70">{order.reference}</span>
             </div>
             <ul className="mt-3 space-y-1 text-sm text-brand-900/80">
               {order.items.map((item) => (

@@ -33,7 +33,7 @@ export default async function CategoriesPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10">
-      <nav className="text-sm text-brand-900/60">
+      <nav className="text-sm text-brand-900/75">
         <Link href="/" className="hover:text-brand-900">
           {t.nav.home}
         </Link>
@@ -77,7 +77,7 @@ export default async function CategoriesPage() {
                   <span className="block text-sm font-medium leading-tight text-brand-950">
                     {category.name}
                   </span>
-                  <span className="mt-0.5 block text-xs text-brand-900/60">
+                  <span className="mt-0.5 block text-xs text-brand-900/75">
                     {t.categories.productsCount(category.productCount)}
                   </span>
                 </span>

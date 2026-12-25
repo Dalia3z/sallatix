@@ -124,7 +124,7 @@ export default async function CategoryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <nav className="text-sm text-brand-900/60" aria-label="Fil d'Ariane">
+      <nav className="text-sm text-brand-900/75" aria-label="Fil d'Ariane">
         <Link href="/" className="hover:text-brand-900">
           {t.nav.home}
         </Link>
@@ -177,7 +177,7 @@ export default async function CategoryPage({
               ← {t.categories.previous}
             </Link>
           ) : null}
-          <span className="text-brand-900/60">
+          <span className="text-brand-900/75">
             {t.categories.pageOf(page, totalPages)}
           </span>
           {page < totalPages ? (

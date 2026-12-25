@@ -9,13 +9,13 @@ export function StatCard({
 }) {
   return (
     <div className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-brand-900/50">
+      <p className="text-xs font-medium uppercase tracking-wide text-brand-900/70">
         {label}
       </p>
       <p className="mt-1 text-2xl font-bold tracking-tight text-brand-950">
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-brand-900/60">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-brand-900/75">{hint}</p> : null}
     </div>
   );
 }

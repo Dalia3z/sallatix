@@ -90,7 +90,7 @@ export function SellerIdentityBlock() {
       <dl className="mt-3 space-y-1 text-sm">
         {visibleFields.map((field) => (
           <div key={field.key} className="flex flex-wrap gap-x-2">
-            <dt className="text-brand-900/60">{field.label} :</dt>
+            <dt className="text-brand-900/75">{field.label} :</dt>
             <dd className="text-brand-950">{identity[field.key]}</dd>
           </div>
         ))}

@@ -109,9 +109,9 @@ export default async function OrderLinkPage({
               <p>{group.shippingAddress.phone}</p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-brand-900/60">{t.order.noAddress}</p>
+            <p className="mt-2 text-sm text-brand-900/75">{t.order.noAddress}</p>
           )}
-          <p className="mt-3 text-xs text-brand-900/60">
+          <p className="mt-3 text-xs text-brand-900/75">
             {t.order.payCash}
           </p>
         </div>
@@ -172,7 +172,7 @@ export default async function OrderLinkPage({
             <p>{order.shippingAddress.phone}</p>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-brand-900/60">{t.order.noAddress}</p>
+          <p className="mt-2 text-sm text-brand-900/75">{t.order.noAddress}</p>
         )}
       </div>
     </main>

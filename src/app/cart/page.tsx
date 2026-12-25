@@ -137,11 +137,11 @@ export default async function CartPage() {
                       {line.name}
                     </p>
                     {line.variantName ? (
-                      <p className="mt-0.5 text-xs text-brand-900/60">
+                      <p className="mt-0.5 text-xs text-brand-900/75">
                         {t.cart.option} : {line.variantName}
                       </p>
                     ) : null}
-                    <p className="mt-1 text-xs text-brand-900/50">
+                    <p className="mt-1 text-xs text-brand-900/70">
                       {t.cart.each(formatMinorUnits(line.unitPrice, line.currency))}
                     </p>
                   </div>
@@ -188,7 +188,7 @@ export default async function CartPage() {
           </span>
         </div>
         {deliveryIsCharged(delivery) ? (
-          <p className="mt-1 text-right text-xs text-brand-900/60">
+          <p className="mt-1 text-right text-xs text-brand-900/75">
             {t.cart.itemsPlusDelivery(
               formatMinorUnits(grandSubtotal, currency),
               formatMinorUnits(grandTotal - grandSubtotal, currency),
@@ -206,7 +206,7 @@ export default async function CartPage() {
         >
           {t.cart.checkout}
         </Link>
-        <p className="mt-2 text-center text-xs text-brand-900/60">
+        <p className="mt-2 text-center text-xs text-brand-900/75">
           {t.cart.payOnDelivery}{" "}
           <Link href="/delivery" className="font-medium text-brand-600 hover:text-brand-700">
             {t.product.deliveryAndReturns}

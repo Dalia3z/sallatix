@@ -130,7 +130,7 @@ export function CheckoutForm({
             autoComplete="email"
             className={inputClass}
           />
-          <p className="mt-1 text-xs text-brand-900/60">
+          <p className="mt-1 text-xs text-brand-900/75">
             {t.checkout.emailHint}
           </p>
         </div>

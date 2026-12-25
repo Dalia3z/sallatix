@@ -50,7 +50,7 @@ export function SiteFooter() {
         </div>
 
         <div className={columnClass}>
-          <h3 className="text-sm font-semibold text-brand-950">{t.footer.shopTitle}</h3>
+          <h2 className="text-sm font-semibold text-brand-950">{t.footer.shopTitle}</h2>
           <ul className="mt-2 space-y-1.5 text-sm sm:mt-3 sm:space-y-2">
             <li>
               <Link href="/products" className="text-brand-900/75 hover:text-brand-900">
@@ -79,7 +79,7 @@ export function SiteFooter() {
         </div>
 
         <div className={columnClass}>
-          <h3 className="text-sm font-semibold text-brand-950">{t.footer.helpTitle}</h3>
+          <h2 className="text-sm font-semibold text-brand-950">{t.footer.helpTitle}</h2>
           <ul className="mt-2 space-y-1.5 text-sm sm:mt-3 sm:space-y-2">
             <li>
               <Link href="/delivery" className="text-brand-900/75 hover:text-brand-900">
@@ -108,7 +108,7 @@ export function SiteFooter() {
         </div>
 
         <div className="col-span-2 text-center sm:col-span-1 sm:text-left">
-          <h3 className="text-sm font-semibold text-brand-950">{t.footer.legalTitle}</h3>
+          <h2 className="text-sm font-semibold text-brand-950">{t.footer.legalTitle}</h2>
           <ul className="mt-2 space-y-1.5 text-sm sm:mt-3 sm:space-y-2">
             <li>
               <Link href="/terms" className="text-brand-900/75 hover:text-brand-900">
