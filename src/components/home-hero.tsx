@@ -54,11 +54,15 @@ function HeroCopy() {
 export function HomeHero() {
   return (
     <section className="border-b border-brand-100 bg-brand-950">
-      {/* Phone: the photo at its own aspect ratio, full width, nothing cropped
-          and nothing overlaid, then the copy in flow. The width and height are
-          the file's real pixel size, so the space is reserved before it loads
-          and the page does not shift. */}
-      <div className="md:hidden">
+      {/* Phone: the photo at its own 4:5 ratio with the copy over its lower part.
+          Both live in the same grid cell, the photo in normal flow and the copy
+          aligned to the bottom of it, so the row is as tall as the taller of the
+          two. If the copy ever grows past the photo (longer text, larger browser
+          font size), the row grows and the copy spills onto the dark panel
+          instead of being clipped or sliding under the sticky header. There is no
+          fixed-ratio box and no overflow-hidden here, which is what caused the
+          first clipping bug. */}
+      <div className="relative grid md:hidden">
         <Image
           src={`${IMG_BASE}/moroccan-marketplace-mobile.png`}
           alt=""
@@ -68,9 +72,13 @@ export function HomeHero() {
           quality={HERO_QUALITY}
           priority
           fetchPriority="high"
-          className="h-auto w-full"
+          className="col-start-1 row-start-1 h-auto w-full"
         />
-        <div className="px-4 pb-5 pt-3">
+        {/* Scrim: near-opaque across the headline and the body copy, fading to
+            nothing at the top of the photo. The lightest part of this photo
+            behind the headline is bright sky, so the ramp reaches 0.96 alpha
+            before the eyebrow starts. */}
+        <div className="col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgba(7,37,31,1)_0%,rgba(7,37,31,0.97)_38%,rgba(7,37,31,0.92)_58%,rgba(7,37,31,0.55)_80%,rgba(7,37,31,0)_100%)] px-4 pb-5 pt-24">
           <HeroCopy />
         </div>
       </div>
