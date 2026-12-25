@@ -61,12 +61,29 @@ export const fr = {
   home: {
     carouselLabel: "Images de la boutique",
     slideLabel: (n: number, total: number) => `Afficher l'image ${n} sur ${total}`,
-    heroEyebrow: "Boutique en ligne marocaine",
-    heroTitle: "Santé, maison, téléphonie et sport, livrés partout au Maroc",
-    heroSubtitle:
-      "Vous payez en espèces à la livraison, quand le colis est entre vos mains. Commande confirmée par e-mail, suivi par lien, sans compte obligatoire.",
+    // One set per hero photo, matching what the picture actually shows.
+    heroSlides: [
+      {
+        eyebrow: "Boutique en ligne marocaine",
+        title: "Tout le marché marocain, livré chez vous",
+        subtitle:
+          "Santé, maison, téléphonie et sport. Vous payez à la livraison, partout au Maroc.",
+      },
+      {
+        eyebrow: "Nouveautés",
+        title: "De nouveaux articles chaque semaine",
+        subtitle:
+          "Le colis arrive en 2 à 4 jours ouvrables, payé à la réception.",
+      },
+      {
+        eyebrow: "Promotions",
+        title: "Des prix réduits sur une sélection",
+        subtitle:
+          "Les articles dont le prix a baissé, jusqu'à épuisement du stock.",
+      },
+    ],
     heroPrimary: "Voir les produits",
-    heroSecondary: "Parcourir les catégories",
+    heroSecondary: "Catégories",
     promises: [
       { title: "Paiement à la livraison", body: "Aucune carte, aucun paiement en ligne." },
       { title: "Livraison en 2 à 4 jours", body: "Partout au Maroc, jours ouvrables." },
