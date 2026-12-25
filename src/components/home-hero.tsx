@@ -33,16 +33,20 @@ function HeroCopy() {
       <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/80 sm:mt-3 sm:text-base">
         {t.home.heroSubtitle}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
+      {/* Two equal buttons side by side on a phone: same height, centred
+          labels, no wrap. At 390px each gets 175px, which fits both labels at
+          the body size without shrinking the text. From sm up they go back to
+          natural width. */}
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
         <Link
           href="/products"
-          className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500 sm:px-6 sm:py-3"
+          className="flex h-11 items-center justify-center whitespace-nowrap rounded-lg bg-brand-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 sm:h-auto sm:px-6 sm:py-3"
         >
           {t.home.heroPrimary}
         </Link>
         <Link
           href="/categories"
-          className="rounded-lg border border-white/30 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10 sm:px-6 sm:py-3"
+          className="flex h-11 items-center justify-center whitespace-nowrap rounded-lg border border-white/30 px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 sm:h-auto sm:px-6 sm:py-3"
         >
           {t.home.heroSecondary}
         </Link>

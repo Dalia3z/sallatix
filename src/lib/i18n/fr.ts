@@ -64,7 +64,7 @@ export const fr = {
     heroSubtitle:
       "Vous payez en espèces à la livraison, quand le colis est entre vos mains. Commande confirmée par e-mail, suivi par lien, sans compte obligatoire.",
     heroPrimary: "Voir les produits",
-    heroSecondary: "Parcourir les catégories",
+    heroSecondary: "Catégories",
     promises: [
       { title: "Paiement à la livraison", body: "Aucune carte, aucun paiement en ligne." },
       { title: "Livraison en 2 à 4 jours", body: "Partout au Maroc, jours ouvrables." },
