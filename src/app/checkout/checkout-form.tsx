@@ -100,7 +100,7 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
             {t.checkout.placing}
           </>
         ) : (
-          {t.checkout.placeOrder}
+          t.checkout.placeOrder
         )}
       </button>
     </form>
