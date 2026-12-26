@@ -1,198 +1,172 @@
 /**
- * Match store products to the COD catalogue.
+ * Link store products to the COD catalogue.
  *
- * The store's own sku field carries the COD SKU for most products, because the
- * catalogue was imported from COD. The rest have a cuid or nothing, and the only
- * link left is the name - and the names do not look alike: COD's are bilingual,
- * usually Arabic plus English or French, with extra words the store trimmed.
+ * Two sources, both explicit:
  *
- * So the passes are, most certain first:
+ *   1. the product's own sku field, when COD's seller catalogue contains that
+ *      exact SKU (the catalogue was imported from COD, so most rows carry it);
+ *   2. COD_SKU_MAP in ./sku-list.ts, the list the publishing agent produced from
+ *      its own records for the products whose names do not resemble COD's
+ *      bilingual titles.
  *
- *   1. a sku that is already a COD SKU (13 uppercase hex);
- *   2. an exact match on the normalised name, when it is unique at COD;
- *   3. containment: every meaningful word of the store name appears in the COD
- *      name. COD's extra words (Arabic, English, marketing) do not count against
- *      a match, which is exactly what Jaccard got wrong - it scored 0 for names
- *      that are a subset of the COD title.
+ * Name matching is deliberately not used to write anything: it produced zero
+ * confident matches on this catalogue and guessing is worse than leaving a
+ * product unmapped.
  *
- * Anything below that, or ambiguous between two COD products, stays null and is
- * reported with its best candidate so a human can decide.
+ * Writing is done in one statement and never fails the whole run on a collision:
+ * a COD SKU claimed twice is two store listings of the same COD product, which
+ * is reported by name instead of being half-written.
  */
 
 import { prisma } from "@/lib/db";
-import { listSellerProducts, type CodProduct } from "./client";
+import { listSellerProducts } from "./client";
+import { COD_SKU_MAP, COD_SKU_UNKNOWN } from "./sku-list";
 
-const COD_SKU = /^[0-9A-F]{13}$/;
-const ARABIC = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g;
-const STOPWORDS = new Set([
-  "de", "du", "des", "la", "le", "les", "un", "une", "pour", "avec", "et", "en", "au", "aux",
-  "the", "and", "for", "with", "set", "pcs", "piece", "pieces", "nouveau", "new",
-]);
-
-/** Latin words only: the Arabic half of a COD title is not a matching signal. */
-export function nameTokens(value: string): string[] {
-  return value
-    .replace(ARABIC, " ")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .split(" ")
-    .map((word) => word.trim())
-    .filter((word) => word.length > 1 && !STOPWORDS.has(word));
-}
-
-export function normaliseName(value: string): string {
-  return nameTokens(value).join(" ");
-}
-
-export type MappingReport = {
-  storeProducts: number;
-  codProducts: number;
-  alreadyMapped: number;
-  matchedBySku: number;
-  matchedExact: number;
-  matchedSimilar: number;
-  ambiguous: number;
-  unmatched: Array<{ name: string; bestCandidate: string | null; score: number }>;
-  applied: boolean;
+export type ApplyReport = {
+  dryRun: boolean;
+  candidates: number;
+  wouldWrite: number;
   written: number;
-  examples: Array<{ store: string; cod: string; sku: string; how: string }>;
+  alreadyMapped: number;
+  skippedDuplicate: Array<{ name: string; codSku: string; owner: string }>;
+  skippedUnknown: Array<{ name: string; reason: string }>;
+  skippedMissing: string[];
+  mappedBefore: number;
+  mappedAfter: number;
+  remainingUnmapped: number;
 };
 
-type Candidate = { product: CodProduct; score: number };
+type Candidate = { id: string; name: string; codSku: string; source: string };
 
-export async function mapCatalogueToCod(options: {
-  apply: boolean;
-  /** "sku" writes only the matches proven by the product's own COD SKU. */
-  only?: "sku" | "all";
-}): Promise<MappingReport> {
-  const [codProducts, storeProducts] = await Promise.all([
-    listSellerProducts(),
-    prisma.product.findMany({ select: { id: true, name: true, sku: true, codSku: true } }),
-  ]);
+/** A SKU is a COD SKU if COD's own seller catalogue lists it. */
+export async function codSkuSet(): Promise<Set<string>> {
+  const products = await listSellerProducts();
+  return new Set(products.map((product) => (product.sku ?? "").trim()).filter(Boolean));
+}
 
-  const bySku = new Map<string, CodProduct>();
-  const byName = new Map<string, CodProduct[]>();
-  const codTokens = new Map<string, Set<string>>();
-  for (const product of codProducts) {
-    if (product.sku) bySku.set(product.sku.toUpperCase(), product);
-    const key = normaliseName(product.name ?? "");
-    if (!key) continue;
-    const bucket = byName.get(key);
-    if (bucket) bucket.push(product);
-    else byName.set(key, [product]);
-    codTokens.set(product.sku, new Set(nameTokens(product.name ?? "")));
+export async function applyCodSkuMappings(options: {
+  includeSkuPass: boolean;
+  includeList: boolean;
+  dryRun?: boolean;
+}): Promise<ApplyReport> {
+  const storeProducts = await prisma.product.findMany({
+    select: { id: true, name: true, sku: true, codSku: true },
+  });
+  const byId = new Map(storeProducts.map((product) => [product.id, product]));
+
+  const candidates: Candidate[] = [];
+
+  if (options.includeSkuPass) {
+    const known = await codSkuSet();
+    for (const product of storeProducts) {
+      const own = (product.sku ?? "").trim();
+      if (own && known.has(own)) {
+        candidates.push({ id: product.id, name: product.name, codSku: own, source: "sku" });
+      }
+    }
   }
 
-  const report: MappingReport = {
-    storeProducts: storeProducts.length,
-    codProducts: codProducts.length,
-    alreadyMapped: storeProducts.filter((p) => p.codSku).length,
-    matchedBySku: 0,
-    matchedExact: 0,
-    matchedSimilar: 0,
-    ambiguous: 0,
-    unmatched: [],
-    applied: options.apply,
+  const skippedMissing: string[] = [];
+  if (options.includeList) {
+    for (const row of COD_SKU_MAP) {
+      if (!byId.has(row.productId)) {
+        skippedMissing.push(`${row.name} (${row.productId})`);
+        continue;
+      }
+      candidates.push({ id: row.productId, name: row.name, codSku: row.codSku, source: row.source });
+    }
+  }
+
+  const report: ApplyReport = {
+    dryRun: options.dryRun === true,
+    candidates: candidates.length,
+    wouldWrite: 0,
     written: 0,
-    examples: [],
+    alreadyMapped: 0,
+    skippedDuplicate: [],
+    skippedUnknown: COD_SKU_UNKNOWN.map((row) => ({ name: row.name, reason: row.reason })),
+    skippedMissing,
+    mappedBefore: storeProducts.filter((product) => product.codSku).length,
+    mappedAfter: 0,
+    remainingUnmapped: 0,
   };
 
-  const writes: Array<{ id: string; codSku: string }> = [];
-  const skuOnly = new Set<string>();
-
+  // Who already owns a COD SKU, and which rows are already mapped.
+  const owner = new Map<string, string>();
   for (const product of storeProducts) {
-    if (product.codSku) continue; // already mapped, never overwritten
-    const ownSku = (product.sku ?? "").trim().toUpperCase();
-    const storeTokens = nameTokens(product.name);
+    if (product.codSku) owner.set(product.codSku, product.name);
+  }
 
-    let match: CodProduct | undefined;
-    let how = "";
+  const toWrite: Candidate[] = [];
+  const seen = new Set<string>();
+  for (const candidate of candidates) {
+    const product = byId.get(candidate.id)!;
+    if (product.codSku) {
+      report.alreadyMapped += 1;
+      continue;
+    }
+    const existingOwner = owner.get(candidate.codSku);
+    if (existingOwner) {
+      report.skippedDuplicate.push({ name: candidate.name, codSku: candidate.codSku, owner: existingOwner });
+      continue;
+    }
+    if (seen.has(candidate.codSku)) {
+      const first = toWrite.find((write) => write.codSku === candidate.codSku);
+      report.skippedDuplicate.push({
+        name: candidate.name,
+        codSku: candidate.codSku,
+        owner: first ? first.name : "another product in this run",
+      });
+      continue;
+    }
+    seen.add(candidate.codSku);
+    toWrite.push(candidate);
+  }
 
-    if (COD_SKU.test(ownSku) && bySku.has(ownSku)) {
-      match = bySku.get(ownSku);
-      how = "sku";
-      skuOnly.add(product.id);
-      report.matchedBySku += 1;
-    } else {
-      const exact = byName.get(normaliseName(product.name));
-      if (exact && exact.length === 1) {
-        match = exact[0];
-        how = "name";
-        report.matchedExact += 1;
-      } else if (storeTokens.length >= 3) {
-        // Containment: how much of the store name the COD title carries.
-        const wanted = new Set(storeTokens);
-        let best: Candidate | null = null;
-        let second: Candidate | null = null;
-        let tied = 0;
-        for (const candidate of codProducts) {
-          const tokens = codTokens.get(candidate.sku);
-          if (!tokens) continue;
-          let shared = 0;
-          for (const word of wanted) if (tokens.has(word)) shared += 1;
-          const score = shared / wanted.size;
-          if (!best || score > best.score) {
-            second = best;
-            best = { product: candidate, score };
-            tied = 1;
-          } else if (score === best.score) {
-            tied += 1;
-          } else if (!second || score > second.score) {
-            second = { product: candidate, score };
-          }
-        }
-        const unique = tied === 1 && best !== null;
-        const clearlyBetter = !second || best!.score - second.score >= 0.05;
-        if (best && best.score >= 0.85 && unique && clearlyBetter) {
-          match = best.product;
-          how = "similar";
-          report.matchedSimilar += 1;
-        } else if (best && best.score >= 0.85) {
-          // Two COD products fit equally well: not our call to make.
-          report.ambiguous += 1;
-          report.unmatched.push({
-            name: product.name,
-            bestCandidate: best.product.name ?? null,
-            score: Math.round(best.score * 100) / 100,
+  report.wouldWrite = toWrite.length;
+
+  if (toWrite.length > 0 && options.dryRun !== true) {
+    const placeholders = toWrite.map((_, index) => `($${index * 2 + 1}::text, $${index * 2 + 2}::text)`).join(", ");
+    const params = toWrite.flatMap((candidate) => [candidate.id, candidate.codSku]);
+    try {
+      // One statement: 500 rows take milliseconds and the route stays well
+      // inside the function limit. codSku IS NULL keeps a concurrent run from
+      // overwriting a value written since we read it.
+      report.written = await prisma.$executeRawUnsafe(
+        `UPDATE "products" AS p SET "codSku" = v.sku
+           FROM (VALUES ${placeholders}) AS v(id, sku)
+          WHERE p."id" = v.id AND p."codSku" IS NULL`,
+        ...params,
+      );
+    } catch (error) {
+      // The bulk statement is all-or-nothing; fall back to row by row so one
+      // collision cannot lose the other 499.
+      console.error("[cod] bulk mapping failed, writing row by row:", error instanceof Error ? error.message : error);
+      for (const candidate of toWrite) {
+        try {
+          await prisma.product.update({
+            where: { id: candidate.id },
+            data: { codSku: candidate.codSku },
           });
-          continue;
-        } else {
-          report.unmatched.push({
-            name: product.name,
-            bestCandidate: best?.product.name ?? null,
-            score: best ? Math.round(best.score * 100) / 100 : 0,
+          report.written += 1;
+        } catch {
+          report.skippedDuplicate.push({
+            name: candidate.name,
+            codSku: candidate.codSku,
+            owner: "already taken (unique constraint)",
           });
-          continue;
         }
       }
     }
-
-    if (!match) {
-      // A one or two word name is too generic to match on similarity, and it
-      // lands here rather than being guessed at.
-      report.unmatched.push({ name: product.name, bestCandidate: null, score: 0 });
-      continue;
-    }
-    writes.push({ id: product.id, codSku: match.sku });
-    if (report.examples.length < 15) {
-      report.examples.push({
-        store: product.name.slice(0, 70),
-        cod: (match.name ?? "").slice(0, 70),
-        sku: match.sku,
-        how,
-      });
-    }
   }
 
-  if (options.apply) {
-    const allowed = options.only === "sku" ? writes.filter((write) => skuOnly.has(write.id)) : writes;
-    for (const write of allowed) {
-      await prisma.product.update({ where: { id: write.id }, data: { codSku: write.codSku } });
-    }
-    report.written = allowed.length;
+  const after = await prisma.product.findMany({ select: { codSku: true } });
+  report.mappedAfter = after.filter((product) => product.codSku).length;
+  report.remainingUnmapped = after.length - report.mappedAfter;
+  if (report.dryRun) {
+    // In a dry run mappedAfter is the current state; say what it would become.
+    report.mappedAfter += report.wouldWrite;
+    report.remainingUnmapped = after.length - report.mappedAfter;
   }
-
   return report;
 }

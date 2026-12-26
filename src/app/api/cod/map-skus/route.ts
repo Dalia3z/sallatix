@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
-import { mapCatalogueToCod } from "@/lib/cod/mapping";
+import { applyCodSkuMappings } from "@/lib/cod/mapping";
 
 /**
- * One-off catalogue mapping, run once and then deleted.
+ * One-off catalogue mapping. Guarded, idempotent, and safe to run twice.
  *
- * Dry run by default: it reads both catalogues and reports what it would write.
- * `?apply=1` writes the matches. Guarded by the same secret as the status poll
- * so it cannot be triggered by a stranger, and it never overwrites a codSku that
- * is already set.
+ *   ?only=sku   the products whose own sku field is in COD's seller catalogue
+ *   ?only=list  the COD_SKU_MAP list the publishing agent produced
+ *   (default)   both
+ *   &apply=1    actually write; without it the call only reports what it would do
+ *
+ * Nothing is written for a product that already has a COD SKU, and a COD SKU
+ * claimed by two products is reported instead of half-written.
  */
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -18,13 +21,15 @@ export async function GET(request: Request) {
   if (request.headers.get("x-cod-cron-secret") !== secret) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
+
   const params = new URL(request.url).searchParams;
+  const only = params.get("only");
+  const includeSkuPass = only === null || only === "sku" || only === "all";
+  const includeList = only === null || only === "list" || only === "all";
   const apply = params.get("apply") === "1";
-  // ?apply=1&only=sku writes only what the product's own COD SKU proves, and
-  // leaves every name match alone.
-  const only = params.get("only") === "sku" ? "sku" : "all";
+
   try {
-    const report = await mapCatalogueToCod({ apply, only });
+    const report = await applyCodSkuMappings({ includeSkuPass, includeList, dryRun: !apply });
     return NextResponse.json(report);
   } catch (error) {
     return NextResponse.json(
