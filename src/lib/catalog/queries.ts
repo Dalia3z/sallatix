@@ -52,6 +52,10 @@ export interface PublicProductFilters {
 
 const CONDITIONS = new Set(["NEW", "USED", "REFURBISHED"]);
 
+const LIST_TTL_MS = 60_000;
+const LIST_CACHE_MAX = 60;
+const listPageCache = new Map<string, { at: number; data: Paginated<PublicProduct> }>();
+
 export function listPublicProducts(
   page = 1,
   pageSize = 12,
@@ -108,6 +112,18 @@ export function listPublicProducts(
       ? { condition: condition as Condition }
       : {}),
   };
+  // The listing is the page that sells, and it is also the page that paid the
+  // most for its data: first byte arrives in ~0.3s and then the grid streams
+  // for another ~1.3s while Prisma runs the count plus the page of products
+  // with five relations each. Holding a page of results for a minute in the
+  // process makes the common case - the same first page, the same few sorts
+  // and filters - cost nothing. A price or stock change lands within a minute.
+  const cacheKey = JSON.stringify([safePage, safeSize, filters]);
+  const cached = listPageCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < LIST_TTL_MS) {
+    return Promise.resolve({ ok: true as const, data: cached.data });
+  }
+
   return safeQuery(async (): Promise<Paginated<PublicProduct>> => {
     const [total, items] = await Promise.all([
       prisma.product.count({ where }),
@@ -141,13 +157,19 @@ export function listPublicProducts(
         },
       }),
     ]);
-    return {
+    const pageResult = {
       items,
       total,
       page: safePage,
       pageSize: safeSize,
       totalPages: Math.max(1, Math.ceil(total / safeSize)),
     };
+    listPageCache.set(cacheKey, { at: Date.now(), data: pageResult });
+    if (listPageCache.size > LIST_CACHE_MAX) {
+      const oldest = [...listPageCache.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+      if (oldest) listPageCache.delete(oldest[0]);
+    }
+    return pageResult;
   });
 }
 
