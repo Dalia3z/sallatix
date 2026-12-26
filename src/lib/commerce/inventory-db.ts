@@ -9,7 +9,7 @@
  * transaction alongside the order mutation, so a failed order creation rolls
  * back the reservation and any ledger rows atomically.
  */
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 export type Tx = Prisma.TransactionClient;
 

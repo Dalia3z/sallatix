@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { verifyDevBranch } from "./dataset-guard";
 
 /**
@@ -19,7 +20,7 @@ import { verifyDevBranch } from "./dataset-guard";
  * script reports what it would delete and stops.
  */
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 const testProduct = { slug: { startsWith: "test-" } };
 const testMerchant = { slug: { startsWith: "test-" } };

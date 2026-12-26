@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { hashPassword } from "../src/lib/auth/password";
@@ -28,7 +29,7 @@ import { verifyDevBranch } from "./dataset-guard";
  * `test-dataset-credentials.json`, and NEVER printed to the console.
  */
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 const CREDENTIALS_FILE = "test-dataset-credentials.json";
 
