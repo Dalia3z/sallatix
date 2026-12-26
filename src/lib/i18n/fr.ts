@@ -224,6 +224,10 @@ export const fr = {
 
   checkout: {
     title: "Commande",
+    product: "Produit",
+    unavailableTitle: "La commande n'est pas disponible",
+    unavailableBody:
+      "Ce produit n'est pas disponible pour le moment. Réessayez dans un instant ou choisissez un autre article.",
     itemsCount: (n: number) => `${n} article${n > 1 ? "s" : ""}`,
     shipping: "Adresse de livraison",
     fullName: "Nom complet",

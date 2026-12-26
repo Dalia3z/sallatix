@@ -15,11 +15,16 @@ export default async function CheckoutPage({
 
   if (!result.ok) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-xl font-bold text-brand-950">Checkout unavailable</h1>
-        <p className="mt-2 text-sm text-brand-900/75">Please try again later.</p>
-        <Link href="/products" className="mt-4 inline-block text-sm font-medium text-brand-600">
-          Back to products
+      <main className="mx-auto max-w-[460px] px-4 py-16 text-center">
+        <h1 className="font-display text-title font-semibold tracking-tight text-ink">
+          {t.checkout.unavailableTitle}
+        </h1>
+        <p className="mt-2 text-body text-sand-700">{t.checkout.unavailableBody}</p>
+        <Link
+          href="/products"
+          className="mt-6 inline-flex h-11 items-center rounded-sm border border-sand-300 px-5 text-body font-medium text-ink transition-colors duration-150 hover:border-brand-600 hover:text-brand-700"
+        >
+          {t.cart.continueShopping}
         </Link>
       </main>
     );
@@ -29,10 +34,15 @@ export default async function CheckoutPage({
   if (!product) notFound();
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">{t.checkout.title}</h1>
-      <div className="mt-4 rounded-xl border border-brand-100 bg-surface p-5 shadow-sm">
-        <p className="font-semibold text-brand-950">{product.name}</p>
+    <main className="mx-auto max-w-[680px] px-4 py-8 md:py-12">
+      <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">
+        {t.checkout.title}
+      </h1>
+      <div className="mt-4 rounded-md border border-sand-200 bg-surface p-5">
+        <p className="text-meta font-semibold uppercase tracking-[0.12em] text-sand-600">
+          {t.checkout.product}
+        </p>
+        <p className="mt-1 text-body font-medium text-ink">{product.name}</p>
       </div>
 
       <CheckoutForm
