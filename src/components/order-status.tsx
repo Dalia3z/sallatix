@@ -5,8 +5,45 @@ import { t } from "@/lib/i18n";
  * (PENDING_CONFIRMATION, AWAITING_SHIPMENT_PREPARATION); a buyer reads French.
  */
 export function orderStateLabel(state: string | null | undefined): string {
-  if (!state) return t.account.historyUpdate;
-  return t.account.states[state] ?? t.account.historyUpdate;
+  // Written out one state at a time rather than indexed off the dictionary:
+  // the i18n check can only see keys that are named, and a bracket access made
+  // it report the whole block as missing.
+  switch ((state ?? "").toUpperCase()) {
+    case "PENDING_CONFIRMATION":
+      return t.orderStates.PENDING_CONFIRMATION;
+    case "CONFIRMED":
+      return t.orderStates.CONFIRMED;
+    case "AWAITING_SHIPMENT_PREPARATION":
+      return t.orderStates.AWAITING_SHIPMENT_PREPARATION;
+    case "SHIPMENT_REQUESTED":
+      return t.orderStates.SHIPMENT_REQUESTED;
+    case "SHIPPED":
+      return t.orderStates.SHIPPED;
+    case "IN_TRANSIT":
+      return t.orderStates.IN_TRANSIT;
+    case "READY_FOR_PICKUP":
+      return t.orderStates.READY_FOR_PICKUP;
+    case "DELIVERY_ATTEMPTED":
+      return t.orderStates.DELIVERY_ATTEMPTED;
+    case "DELIVERED":
+      return t.orderStates.DELIVERED;
+    case "DELIVERY_DISPUTED":
+      return t.orderStates.DELIVERY_DISPUTED;
+    case "CANCELLATION_REQUESTED":
+      return t.orderStates.CANCELLATION_REQUESTED;
+    case "CANCELLED":
+      return t.orderStates.CANCELLED;
+    case "RETURN_REQUESTED":
+      return t.orderStates.RETURN_REQUESTED;
+    case "RETURN_IN_TRANSIT":
+      return t.orderStates.RETURN_IN_TRANSIT;
+    case "RETURNED":
+      return t.orderStates.RETURNED;
+    case "CLOSED":
+      return t.orderStates.CLOSED;
+    default:
+      return t.account.historyUpdate;
+  }
 }
 
 function dotClass(state: string | null | undefined): string {

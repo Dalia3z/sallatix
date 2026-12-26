@@ -330,6 +330,27 @@ export const fr = {
     unavailable: "Les catégories n'ont pas pu être chargées. Réessayez dans un instant.",
   },
 
+  // The buyer's words for an order state, one level deep so each label is a
+  // key the i18n check can see (a nested block reads as a missing key).
+  orderStates: {
+    PENDING_CONFIRMATION: "En attente de confirmation",
+    CONFIRMED: "Confirmée",
+    AWAITING_SHIPMENT_PREPARATION: "En préparation",
+    READY_FOR_PICKUP: "Prête pour l'enlèvement",
+    SHIPMENT_REQUESTED: "Expédition demandée",
+    SHIPPED: "Expédiée",
+    IN_TRANSIT: "En livraison",
+    DELIVERY_ATTEMPTED: "Tentative de livraison",
+    DELIVERED: "Livrée",
+    DELIVERY_DISPUTED: "Livraison contestée",
+    CANCELLATION_REQUESTED: "Annulation demandée",
+    CANCELLED: "Annulée",
+    RETURN_REQUESTED: "Retour demandé",
+    RETURN_IN_TRANSIT: "Retour en cours",
+    RETURNED: "Retournée",
+    CLOSED: "Clôturée",
+  },
+
   account: {
     title: "Mon compte",
     ordersUnavailable: "Vos commandes n'ont pas pu être chargées. Réessayez dans un instant.",
@@ -355,24 +376,6 @@ export const fr = {
     historyUpdate: "Mise à jour de la commande",
     noHistory: "Aucun événement pour l'instant.",
     // What the buyer reads instead of the database's state names.
-    states: {
-      PENDING_CONFIRMATION: "En attente de confirmation",
-      CONFIRMED: "Confirmée",
-      AWAITING_SHIPMENT_PREPARATION: "En préparation",
-      READY_FOR_PICKUP: "Prête pour l'enlèvement",
-      SHIPMENT_REQUESTED: "Expédition demandée",
-      SHIPPED: "Expédiée",
-      IN_TRANSIT: "En livraison",
-      DELIVERY_ATTEMPTED: "Tentative de livraison",
-      DELIVERED: "Livrée",
-      DELIVERY_DISPUTED: "Livraison contestée",
-      CANCELLATION_REQUESTED: "Annulation demandée",
-      CANCELLED: "Annulée",
-      RETURN_REQUESTED: "Retour demandé",
-      RETURN_IN_TRANSIT: "Retour en cours",
-      RETURNED: "Retournée",
-      CLOSED: "Clôturée",
-    } as Record<string, string>,
   },
 
   contact: {
