@@ -30,7 +30,7 @@ export function SectionHead({
       </div>
       <Link
         href={href}
-        className="group inline-flex shrink-0 items-center gap-1 pb-1 text-body font-medium text-brand-700 transition-colors duration-150 hover:text-brand-800"
+        className="group inline-flex min-h-8 shrink-0 items-center gap-1 py-1.5 text-body font-medium text-brand-700 transition-colors duration-150 hover:text-brand-800"
       >
         {linkLabel}
         <IconArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-quad group-hover:translate-x-0.5" />

@@ -83,7 +83,7 @@ export function HomeHero() {
     <section
       aria-roledescription="carrousel"
       aria-label={t.home.carouselLabel}
-      className="relative bg-sand-50"
+      className="relative bg-surface"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -91,7 +91,7 @@ export function HomeHero() {
       <div className="relative md:absolute md:inset-y-0 md:right-0 md:w-[52vw] lg:w-[54vw]">
         {/* Phone: one 4:5 frame, the rest cross-fade inside it. */}
         <div className="relative md:hidden">
-          <div className="relative aspect-[4/5] w-full overflow-hidden">
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
             <Image
               src={`${IMG_BASE}/${SLIDES[0].slug}-mobile.png`}
               alt=""
@@ -124,7 +124,7 @@ export function HomeHero() {
         </div>
 
         {/* Desktop: the wide crop, bled to the right edge of the window. */}
-        <div className="relative hidden h-full overflow-hidden md:block md:rounded-l-lg">
+        <div className="relative hidden h-full overflow-hidden bg-surface md:block md:rounded-l-lg">
           <Image
             src={`${IMG_BASE}/${SLIDES[0].slug}-desktop.png`}
             alt=""
@@ -182,7 +182,7 @@ export function HomeHero() {
             </div>
           </div>
 
-          <div key={index} className="animate-[fade-up_280ms_ease-out]">
+          <div key={index} className="animate-[hero-in_260ms_ease-out]">
             <h1 className="mt-3 text-balance font-display text-display font-bold tracking-[-0.02em] text-ink">
               {active.title}
             </h1>

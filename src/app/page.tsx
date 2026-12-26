@@ -79,10 +79,14 @@ export default async function Home() {
 
   const totalProducts = products.ok ? products.data.total : 0;
 
+  // Three terms, one line each. The delivery line carries the fee the checkout
+  // actually applies (read from the same rule that charges it), so the band can
+  // never promise "livraison incluse" while a fee is being added.
+  const facts = t.home.codFacts;
   const terms = [
-    { Icon: IconTruck, ...t.home.promises[0]!, detail: `Partout au Maroc · ${delivery.badge}` },
-    { Icon: IconCash, ...t.home.promises[1]!, detail: t.home.codPaymentDetail },
-    { Icon: IconReturn, ...t.home.promises[2]!, detail: t.home.codReturnDetail },
+    { Icon: IconTruck, title: facts[0]!.title, detail: `${facts[0]!.detail} · ${delivery.badge}` },
+    { Icon: IconCash, title: facts[1]!.title, detail: facts[1]!.detail },
+    { Icon: IconReturn, title: facts[2]!.title, detail: facts[2]!.detail },
   ];
 
   return (
@@ -172,7 +176,7 @@ export default async function Home() {
           that replaces four separate panels about delivery, payment, returns
           and order tracking. */}
       <section className="on-dark mt-12 bg-ink text-white md:mt-20">
-        <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-12 md:grid-cols-12 md:gap-12 md:px-6 md:py-16 lg:px-10">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-12 md:grid-cols-12 md:gap-12 md:px-6 md:py-16 lg:px-10">
           <div className="md:col-span-6">
             <p className="text-meta font-semibold uppercase tracking-[0.14em] text-brand-300">
               {t.home.codEyebrow}
@@ -191,15 +195,14 @@ export default async function Home() {
           </div>
 
           <ul className="md:col-span-6 grid gap-5 md:pl-8">
-            {terms.map(({ Icon, title, body, detail }) => (
+            {terms.map(({ Icon, title, detail }) => (
               <li key={title} className="flex items-start gap-3.5">
                 <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-white/10">
                   <Icon className="h-5 w-5 text-brand-300" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-body font-semibold text-white">{title}</p>
-                  <p className="mt-0.5 text-meta text-sand-300">{body}</p>
-                  <p className="mt-0.5 text-meta font-medium text-brand-300">{detail}</p>
+                  <p className="mt-0.5 text-meta text-sand-300">{detail}</p>
                 </div>
               </li>
             ))}

@@ -20,6 +20,20 @@
   }
 }
 
+/* The hero copy arrives with the photo, but never from invisible: a headline
+   that fades in from 0 is a headline that is unreadable for a frame, and on a
+   slow repaint that frame can last. It starts at a quarter strength. */
+@keyframes hero-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes s-draw {
   0% {
     stroke-dasharray: 1;

@@ -110,8 +110,14 @@ export const fr = {
     codTitle: "Vous ne payez qu'à la réception.",
     codBody:
       "Aucune carte, aucun paiement en ligne. Vous recevez le colis, vous le vérifiez, et vous réglez en espèces au livreur.",
-    codPaymentDetail: "En espèces, au livreur",
-    codReturnDetail: "Article complet et non utilisé",
+    // The three terms under the band's headline: a title and one line of fact,
+    // nothing repeated. The delivery line gets the fee the checkout charges,
+    // appended by the page, so it cannot promise something the rule does not do.
+    codFacts: [
+      { title: "Livraison 2 à 4 jours", detail: "Jours ouvrables, partout au Maroc" },
+      { title: "Paiement à la livraison", detail: "En espèces au livreur, rien avant" },
+      { title: "Retour sous 7 jours", detail: "Article complet et non utilisé" },
+    ],
     codLink: "Livraison et retours",
     unavailable: "Le catalogue est momentanément indisponible. Réessayez dans un instant.",
     empty: "Aucun produit n'est publié pour le moment.",
