@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { guardAdminPage } from "@/lib/auth/page-guard";
 import { hasPermission, type AdminRole } from "@/lib/auth/permissions";
 import {
@@ -50,6 +51,17 @@ const reviewColumns: TableColumn[] = [
   { key: "actions", header: "Actions" },
 ];
 
+function CoverLink({ productId }: { productId: string }) {
+  return (
+    <Link
+      href={`/admin/catalog/${productId}/images`}
+      className="text-xs font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600"
+    >
+      Cover &amp; images
+    </Link>
+  );
+}
+
 export default async function AdminCatalogPage() {
   const guard = await guardAdminPage("admin.catalog.view");
   if (guard.status !== "ok") {
@@ -92,11 +104,14 @@ export default async function AdminCatalogPage() {
                 ),
                 created: formatDateTime(p.createdAt),
                 actions: (
-                  <ModerationControls
-                    productId={p.id}
-                    status={p.status}
-                    moderationStatus={p.moderationStatus}
-                  />
+                  <div className="flex flex-col items-start gap-2">
+                    <ModerationControls
+                      productId={p.id}
+                      status={p.status}
+                      moderationStatus={p.moderationStatus}
+                    />
+                    <CoverLink productId={p.id} />
+                  </div>
                 ),
               }))}
             />
@@ -114,11 +129,14 @@ export default async function AdminCatalogPage() {
                 price: formatMinorUnits(p.priceMinor, p.currency),
                 created: formatDateTime(p.createdAt),
                 actions: (
-                  <ModerationControls
-                    productId={p.id}
-                    status={p.status}
-                    moderationStatus={p.moderationStatus}
-                  />
+                  <div className="flex flex-col items-start gap-2">
+                    <ModerationControls
+                      productId={p.id}
+                      status={p.status}
+                      moderationStatus={p.moderationStatus}
+                    />
+                    <CoverLink productId={p.id} />
+                  </div>
                 ),
               }))}
             />

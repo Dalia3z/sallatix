@@ -34,7 +34,7 @@ export async function GET(request: Request): Promise<NextResponse> {
           currency: true,
           images: {
             select: { objectKey: true },
-            orderBy: { position: "asc" },
+            orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
             take: 1,
           },
         },

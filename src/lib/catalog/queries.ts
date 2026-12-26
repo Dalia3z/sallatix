@@ -15,6 +15,17 @@ const PUBLIC_WHERE = {
   moderationStatus: "APPROVED",
 } as const;
 
+/**
+ * Cover selection: the gallery row an admin flagged `isPrimary` is the cover,
+ * and `position` only orders the rest of the gallery.
+ *
+ * Nothing read `isPrimary` here before the admin cover control existed — the
+ * cover was just the lowest position — so the flag could not change what a
+ * shopper saw. Every product currently has exactly one primary and it is also
+ * the lowest position, so preferring the flag changes nothing until a cover is
+ * set on purpose through /admin/catalog/[id]/images.
+ */
+
 export interface Paginated<T> {
   items: T[];
   total: number;
@@ -130,7 +141,7 @@ export function listPublicProducts(
           merchant: { select: { name: true } },
           images: {
             select: { objectKey: true, altText: true },
-            orderBy: { position: "asc" },
+            orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
             take: 1,
           },
           reviews: {
@@ -180,7 +191,7 @@ export function listSaleProducts(limit = 8) {
         merchant: { select: { name: true } },
         images: {
           select: { objectKey: true, altText: true },
-          orderBy: { position: "asc" },
+          orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
           take: 1,
         },
         reviews: {
@@ -230,7 +241,7 @@ export function getPublicProductBySlug(slug: string) {
         },
         images: {
           select: { objectKey: true, altText: true },
-          orderBy: { position: "asc" },
+          orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
         },
         reviews: {
           where: { status: "PUBLISHED", type: "PRODUCT" },
@@ -295,7 +306,7 @@ export function getSellerProduct(merchantId: string, productId: string) {
         createdAt: true,
         images: {
           select: { id: true, objectKey: true, altText: true },
-          orderBy: { position: "asc" },
+          orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
         },
       },
     }),
@@ -416,7 +427,7 @@ export function listRelatedProducts(
         merchant: { select: { name: true } },
         images: {
           select: { objectKey: true, altText: true },
-          orderBy: { position: "asc" },
+          orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
           take: 1,
         },
         reviews: {
