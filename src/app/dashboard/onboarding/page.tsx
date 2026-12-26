@@ -24,12 +24,12 @@ export default async function OnboardingPage() {
           <ClaimStorePanel store={claimable} defaultName={STORE_BRAND_NAME} />
         </div>
       ) : null}
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
-        Apply to open a store
+      <h1 className="font-display text-title font-semibold tracking-tight text-ink">
+        Ouvrir une boutique
       </h1>
-      <p className="mt-1 text-sm text-brand-900/70">
-        Submit your details and national ID. Our team will review your
-        application before you can start selling.
+      <p className="mt-2 text-body text-sand-700">
+        Envoyez vos informations et votre carte d'identité. Notre équipe examine
+        votre demande avant que vous puissiez vendre.
       </p>
       <OnboardingForm />
     </div>

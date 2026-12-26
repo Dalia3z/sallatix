@@ -37,6 +37,9 @@ export interface PublicProduct {
   merchant: { name: string };
   images: Array<{ objectKey: string; altText: string | null }>;
   reviews: Array<{ rating: number }>;
+  /** Set by listPublicProducts, which gets ratings in one grouped query. */
+  ratingAverage?: number | null;
+  reviewCount?: number;
   createdAt: Date;
 }
 
@@ -149,16 +152,37 @@ export function listPublicProducts(
             orderBy: { position: "asc" },
             take: 1,
           },
-          reviews: {
-            where: { status: "PUBLISHED", type: "PRODUCT" },
-            select: { rating: true },
-          },
           createdAt: true,
         },
       }),
     ]);
+
+    // Ratings, for just the products on this page, in one grouped query. The
+    // old select pulled every published review row for each product - a shop
+    // with 200 reviews paid for 200 rows to draw one star.
+    const ids = items.map((item) => item.id);
+    const ratings = ids.length
+      ? await prisma.review.groupBy({
+          by: ["productId"],
+          where: { productId: { in: ids }, status: "PUBLISHED", type: "PRODUCT" },
+          _avg: { rating: true },
+          _count: { _all: true },
+        })
+      : [];
+    const byProduct = new Map(
+      ratings.map((row) => [row.productId, { average: row._avg.rating ?? null, count: row._count._all }]),
+    );
+    const withRatings = items.map((item) => {
+      const rating = byProduct.get(item.id);
+      return {
+        ...item,
+        reviews: [],
+        ratingAverage: rating?.average ?? null,
+        reviewCount: rating?.count ?? 0,
+      };
+    });
     const pageResult = {
-      items,
+      items: withRatings,
       total,
       page: safePage,
       pageSize: safeSize,

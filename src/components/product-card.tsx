@@ -41,10 +41,13 @@ export function ProductCard({ product }: { product: PublicProduct }) {
       ? product.salePriceMinor
       : product.priceMinor;
   const condition = CONDITION_LABEL[product.condition] ?? product.condition;
+  const reviewCount = product.reviewCount ?? product.reviews.length;
   const averageRating =
-    product.reviews.length > 0
-      ? product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length
-      : null;
+    product.ratingAverage !== undefined
+      ? product.ratingAverage
+      : product.reviews.length > 0
+        ? product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length
+        : null;
 
   return (
     <Link
@@ -89,7 +92,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           <div className="mt-1 flex items-center gap-1">
             <StarRating value={averageRating} className="text-[11px]" />
             <span className="text-[11px] text-brand-900/75">
-              ({product.reviews.length})
+              ({reviewCount})
             </span>
           </div>
         ) : null}
