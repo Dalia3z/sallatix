@@ -1,10 +1,5 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-
-// Catalogue pages are cached at the edge and rebuilt in the background. The
-// layout no longer reads the session, so this is safe: nothing on the page
-// differs per visitor. Cart, checkout, account, order and admin stay dynamic.
-export const revalidate = 300;
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
@@ -13,6 +8,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
+import { prisma } from "@/lib/db";
 import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
 import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
@@ -32,6 +28,34 @@ const CONDITION_LABEL: Record<string, string> = {
 };
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
+
+// Catalogue pages are cached at the edge and rebuilt in the background. The
+// layout no longer reads the session, so this is safe: nothing on the page
+// differs per visitor. Cart, checkout, account, order and admin stay dynamic.
+//
+// The export sits after the imports on purpose: the two pages that cached on the
+// first try both declare it that way, and this file did not cache while it was
+// interleaved with them.
+export const revalidate = 300;
+
+// Prerender the catalogue at build time so a product page is served from the edge
+// on its first visit instead of being rendered for that visitor. A product added
+// after the build still works: dynamicParams is on by default, so it is generated
+// on demand and cached the same way.
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  try {
+    return await prisma.product.findMany({
+      where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+      select: { slug: true },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+  } catch {
+    // A database that is not reachable during the build is not a build failure:
+    // every product page is then generated on demand.
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
