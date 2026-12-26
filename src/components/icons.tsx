@@ -250,12 +250,14 @@ export function categoryGlyph(name: string): ComponentType<IconProps> {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
+  // Sport first: "Sport et loisirs" contains "loisirs", and the gamepad test
+  // would otherwise claim it.
+  if (/sport|fitness|muscu/.test(key)) return IconDumbbell;
   if (/jeux|jouet|loisir/.test(key)) return IconGamepad;
   if (/montre|accessoire/.test(key)) return IconWatch;
   if (/enfant|eveil|bebe|jouet/.test(key)) return IconBlocks;
   if (/sante|bien|soin|beaute|hygiene/.test(key)) return IconPulse;
   if (/maison|rangement|cuisine|deco|jardin/.test(key)) return IconHouse;
   if (/telephon|gadget|tech|informatique|electronique/.test(key)) return IconPhone;
-  if (/sport|fitness|muscu/.test(key)) return IconDumbbell;
   return IconTag;
 }
