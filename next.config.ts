@@ -174,7 +174,13 @@ const nextConfig: NextConfig = {
         ],
       })),
       {
-        source: "/products/:path*",
+        // Product photos in public/products, and only those. `/products/:path*`
+        // also matched the product pages themselves, which was harmless while
+        // they were rendered per request and became a year-long immutable cache
+        // on the HTML the moment they were prerendered: a returning visitor
+        // would never have seen a price change. Slugs never contain a dot, so
+        // requiring one keeps the rule on the files.
+        source: "/products/:file(.*\\..*)",
         headers: assetCacheHeaders,
       },
       {
