@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "next dev",
     "check:i18n": "node scripts/i18n-check.mjs",
-    "build": "prisma migrate deploy && prisma generate && next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
