@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getOrder, latestState } from "@/lib/cod/client";
+import { getOrder, readOrderStatus } from "@/lib/cod/client";
 
 /**
  * COD webhook receiver - a placeholder until the seller agrees to set one.
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     const order = await getOrder(id);
     await prisma.codOrder.update({
       where: { id: row.id },
-      data: { lastStatus: latestState(order), history: order.history ?? undefined },
+      data: { lastStatus: readOrderStatus(order), history: order.history ?? [] },
     });
   } catch {
     // Their API being down is not our webhook's problem; the poll will retry.

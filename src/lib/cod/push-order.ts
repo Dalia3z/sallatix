@@ -15,7 +15,7 @@
 
 import { prisma } from "@/lib/db";
 import { canonicalCity } from "./cities";
-import { CodApiError, createOrder, listOrders, type CodOrder } from "./client";
+import { CodApiError, createOrder, listOrders, readOrderStatus, type CodOrder } from "./client";
 
 export type PushResult =
   | { ok: true; codOrderId: string; codRef: string | null }
@@ -151,11 +151,6 @@ export async function pushOrderToCod(orderId: string): Promise<PushResult> {
         total_price: money(item.lineTotalMinor),
       })),
     });
-    const history = created.history ?? [];
-    const last = history.reduce<{ id: number; state?: { key?: string } | null } | null>(
-      (best, entry) => (entry && typeof entry.id === "number" && (!best || entry.id > best.id) ? entry : best),
-      null,
-    );
     await prisma.codOrder.update({
       where: { orderId },
       data: {
@@ -163,8 +158,10 @@ export async function pushOrderToCod(orderId: string): Promise<PushResult> {
         codOrderId: String(created.id),
         codRef: created.ref ?? null,
         lastError: null,
-        lastStatus: last?.state?.key ?? null,
-        history: created.history ?? undefined,
+        // The status COD reports at creation is the first real one the seller
+        // sees, so it is read with the same care as the poll's.
+        lastStatus: readOrderStatus(created),
+        history: created.history ?? [],
       },
     });
     return { ok: true, codOrderId: String(created.id), codRef: created.ref ?? null };
