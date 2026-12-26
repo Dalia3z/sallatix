@@ -1,8 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { HomeHero } from "@/components/home-hero";
-import { ProductCard } from "@/components/product-card";
-import { ProductRail } from "@/components/product-rail";
+import {
+  IconArrowRight,
+  IconCash,
+  IconReturn,
+  IconTruck,
+  IconGrid,
+  categoryGlyph,
+} from "@/components/icons";
+import { ProductShelf } from "@/components/product-shelf";
+import { SectionHead } from "@/components/section-head";
 import {
   listActiveCategoriesWithCounts,
   listPublicProducts,
@@ -25,12 +33,21 @@ export const metadata: Metadata = {
 /**
  * The homepage.
  *
- * The order of the sections is the order a first-time buyer needs them, which
- * is what Jumia, Noon, Electroplanet and Shein all do in their own way: say
- * what the shop is, show the way in (categories), show what is new, then earn
- * the order with the delivery and payment terms. There is no social proof
- * section, because the store has no review counts or customer numbers it could
- * honestly show; the terms take that space instead.
+ * Five blocks, in the order a first-time buyer needs them, and nothing else:
+ *
+ *   1. the hero, which says what the shop is and gives one way in;
+ *   2. the rayons, because a catalogue of 500+ articles is only usable if you
+ *      can see its shape;
+ *   3. what just arrived;
+ *   4. what is cheaper right now;
+ *   5. the terms of a cash-on-delivery order, once, at the end.
+ *
+ * The previous version had seven blocks plus a second set of promises under the
+ * hero, two competing "see everything" buttons, and a "track your order" panel
+ * aimed at people who had already bought something. All of that is gone:
+ * tracking lives in the account menu and the footer, and the delivery terms are
+ * stated once. What is left is the shortest path from "what is this shop" to
+ * "add it to the cart".
  */
 export default async function Home() {
   const [products, categories, sale] = await Promise.all([
@@ -53,220 +70,140 @@ export default async function Home() {
     seenNames.add(key);
     return true;
   });
+  // Seven real rayons plus the "everything" tile fill one row of eight on a
+  // desktop and two rows of four on a phone, so the grid never ends ragged.
   const topCategories = [
     ...uniqueCategories.filter((c) => c.productCount > 0),
     ...uniqueCategories.filter((c) => c.productCount === 0),
-  ].slice(0, 8);
+  ].slice(0, 7);
 
   const totalProducts = products.ok ? products.data.total : 0;
+
+  const terms = [
+    { Icon: IconTruck, ...t.home.promises[0]!, detail: `Partout au Maroc · ${delivery.badge}` },
+    { Icon: IconCash, ...t.home.promises[1]!, detail: t.home.codPaymentDetail },
+    { Icon: IconReturn, ...t.home.promises[2]!, detail: t.home.codReturnDetail },
+  ];
 
   return (
     <main>
       <HomeHero />
 
-      {/* The three promises, in the buyer's own terms. Each one is a term the
-          store applies and can point to: the delivery page, the returns page,
-          and the checkout, which charges nothing before the parcel arrives. */}
-      <section className="border-b border-brand-100 bg-surface">
-        <ul className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-brand-100 px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {t.home.promises.map((promise) => (
-            <li key={promise.title} className="flex items-start gap-2.5 py-3 sm:px-4 sm:py-4">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                aria-hidden
-              >
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-              <div>
-                <p className="text-[13px] font-semibold text-brand-950">{promise.title}</p>
-                <p className="text-xs text-brand-900/75">{promise.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Categories: the way into a catalogue of this size. */}
+      {/* The way into a catalogue this size: seven rayons, each with a glyph
+          drawn for it, and one tile for the whole catalogue. No counts, no
+          arrows, no second row of anything. */}
       {topCategories.length > 0 ? (
-        <section className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
-                {t.home.categoriesTitle}
-              </h2>
-              <p className="mt-0.5 text-xs text-brand-900/75 sm:text-sm">
-                {t.home.categoriesSubtitle}
-              </p>
-            </div>
-            <Link
-              href="/categories"
-              className="min-w-0 text-right text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
-            >
-              {t.home.categoriesAll} →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-            {topCategories.map((category) => (
+        <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
+          <SectionHead
+            title={t.home.categoriesTitle}
+            meta={t.home.categoriesMeta(topCategories.length, totalProducts)}
+            href="/categories"
+            linkLabel={t.home.categoriesAll}
+          />
+          <ul className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-8">
+            {topCategories.map((category) => {
+              const Glyph = categoryGlyph(category.name);
+              return (
+                <li key={category.id}>
+                  <Link
+                    href={`/categories/${category.slug}`}
+                    className="group flex h-full flex-col items-center justify-center gap-2 rounded-md border border-sand-200 bg-surface px-1.5 py-3.5 text-center transition-[border-color,background-color,transform] duration-150 ease-out-quad hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 active:translate-y-0"
+                  >
+                    <Glyph className="h-6 w-6 shrink-0 text-brand-700 transition-transform duration-200 ease-out-quad group-hover:scale-110" />
+                    <span className="line-clamp-2 text-meta font-medium leading-tight text-ink">
+                      {category.name}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
               <Link
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                className="group flex items-center justify-between gap-3 rounded-xl border border-brand-100 bg-surface px-4 py-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                href="/categories"
+                className="group flex h-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-sand-300 px-1.5 py-3.5 text-center transition-[border-color,background-color,transform] duration-150 ease-out-quad hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 active:translate-y-0"
               >
-                <span className="min-w-0">
-                  <span className="line-clamp-2 max-[360px]:line-clamp-4 block text-sm font-semibold leading-snug text-brand-950">
-                    {category.name}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-brand-900/75">
-                    {t.home.productsCount(category.productCount)}
-                  </span>
-                </span>
-                <span
-                  aria-hidden
-                  className="shrink-0 text-brand-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
-                >
-                  →
+                <IconGrid className="h-6 w-6 shrink-0 text-sand-500 transition-transform duration-200 ease-out-quad group-hover:scale-110" />
+                <span className="text-meta font-medium leading-tight text-ink">
+                  {t.home.categoriesAllTile}
                 </span>
               </Link>
-            ))}
-          </div>
+            </li>
+          </ul>
         </section>
       ) : null}
 
       {!products.ok ? (
-        <section className="mx-auto max-w-7xl px-4 pb-12">
-          <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/75">
+        <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
+          <p className="rounded-md border border-dashed border-sand-300 px-6 py-10 text-center text-body text-sand-600">
             {t.home.unavailable}
-          </div>
+          </p>
         </section>
       ) : items.length === 0 ? (
-        <section className="mx-auto max-w-7xl px-4 pb-12">
-          <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center text-sm text-brand-900/75">
+        <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
+          <p className="rounded-md border border-sand-200 bg-surface px-6 py-10 text-center text-body text-sand-600">
             {t.home.empty}
-          </div>
+          </p>
         </section>
       ) : (
         <>
-          <ProductRail
+          <ProductShelf
             title={t.home.newTitle}
-            subtitle={t.home.newSubtitle}
+            meta={t.home.newMeta(newest.length)}
             href="/products?sort=newest"
             linkLabel={t.home.newAll}
             products={newest}
+            columns={6}
           />
 
           {reduced.length > 0 ? (
-            <section className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
-              <div className="mb-4 flex items-end justify-between gap-4">
-                <div>
-                  <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
-                    {t.home.dealsTitle}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-brand-900/75 sm:text-sm">
-                    {t.home.dealsSubtitle}
-                  </p>
-                </div>
-                <Link
-                  href="/products"
-                  className="min-w-0 text-right text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline"
-                >
-                  {t.home.dealsAll} →
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-                {reduced.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {totalProducts > newest.length ? (
-            <div className="mx-auto max-w-7xl px-4 pb-4">
-              <Link
-                href="/products"
-                className="flex items-center justify-center rounded-xl border border-brand-200 bg-surface px-4 py-3 text-sm font-semibold text-brand-800 transition-colors hover:border-brand-400 hover:bg-brand-50"
-              >
-                {t.home.newAll} ({totalProducts})
-              </Link>
-            </div>
+            <ProductShelf
+              title={t.home.dealsTitle}
+              meta={t.home.dealsMeta(reduced.length)}
+              href="/products"
+              linkLabel={t.home.dealsAll}
+              products={reduced}
+              columns={4}
+            />
           ) : null}
         </>
       )}
 
-      {/* Delivery and payment: the two questions that decide a cash-on-delivery
-          order, answered with the store's own terms and linked to the pages that
-          spell them out. */}
-      <section className="border-y border-brand-100 bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-          <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
-            {t.home.deliveryTitle}
-          </h2>
-          <p className="mt-1 max-w-2xl text-xs text-brand-900/75 sm:text-sm">
-            {t.home.deliverySubtitle}
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-brand-100 bg-surface-muted p-4">
-              <h3 className="text-sm font-semibold text-brand-950">
-                {t.checkout.payment}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/75">
-                {t.checkout.payWhenDelivered}
-              </p>
-            </div>
-            <div className="rounded-xl border border-brand-100 bg-surface-muted p-4">
-              <h3 className="text-sm font-semibold text-brand-950">
-                {t.product.delivery}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/75">
-                {delivery.feeParagraph}
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-            <Link href="/delivery" className="text-brand-700 hover:underline">
-              {t.home.deliveryLinks} →
-            </Link>
-            <Link href="/returns" className="text-brand-700 hover:underline">
-              {t.home.returnsLinks} →
+      {/* The terms of a cash-on-delivery order, stated once. This is the block
+          that replaces four separate panels about delivery, payment, returns
+          and order tracking. */}
+      <section className="on-dark mt-12 bg-ink text-white md:mt-20">
+        <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-12 md:grid-cols-12 md:gap-12 md:px-6 md:py-16 lg:px-10">
+          <div className="md:col-span-6">
+            <p className="text-meta font-semibold uppercase tracking-[0.14em] text-brand-300">
+              {t.home.codEyebrow}
+            </p>
+            <h2 className="mt-3 text-balance font-display text-title font-semibold tracking-tight">
+              {t.home.codTitle}
+            </h2>
+            <p className="mt-3 max-w-[46ch] text-body text-sand-200">{t.home.codBody}</p>
+            <Link
+              href="/delivery"
+              className="group mt-6 inline-flex items-center gap-1.5 text-body font-medium text-brand-300 transition-colors duration-150 hover:text-brand-200"
+            >
+              {t.home.codLink}
+              <IconArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-quad group-hover:translate-x-0.5" />
             </Link>
           </div>
-        </div>
-      </section>
 
-      {/* Order tracking: true, and the one thing a cash-on-delivery buyer needs
-          after ordering. */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-        <div className="rounded-2xl border border-brand-100 bg-surface p-6 sm:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-xl">
-              <h2 className="text-lg font-bold tracking-tight text-brand-950 sm:text-xl">
-                {t.home.trackTitle}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-brand-900/75">
-                {t.home.trackBody}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Link
-                href="/register"
-                className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-              >
-                {t.home.trackPrimary}
-              </Link>
-              <Link
-                href="/account/orders"
-                className="rounded-lg border border-brand-200 px-4 py-2.5 text-sm font-medium text-brand-900 hover:bg-brand-50"
-              >
-                {t.home.trackSecondary}
-              </Link>
-            </div>
-          </div>
+          <ul className="md:col-span-6 grid gap-5 md:pl-8">
+            {terms.map(({ Icon, title, body, detail }) => (
+              <li key={title} className="flex items-start gap-3.5">
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-white/10">
+                  <Icon className="h-5 w-5 text-brand-300" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-body font-semibold text-white">{title}</p>
+                  <p className="mt-0.5 text-meta text-sand-300">{body}</p>
+                  <p className="mt-0.5 text-meta font-medium text-brand-300">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </main>

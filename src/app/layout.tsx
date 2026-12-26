@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
@@ -8,6 +9,44 @@ import { htmlLang } from "@/lib/i18n";
 import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { appBaseUrl } from "@/lib/site-url";
 import "./globals.css";
+
+/**
+ * The two faces, served from this deployment and from nowhere else.
+ *
+ * They are files in `src/app/fonts`, not a call to a font CDN: the build needs
+ * no network, the browser makes no third-party request, and there is no
+ * render-blocking stylesheet from someone else's domain. Both are variable
+ * files cut to the latin subset (the French accents live there), 41 KB and
+ * 30 KB, and both are preloaded because both are painted above the fold.
+ *
+ * `adjustFontFallback` gives the pre-swap text Arial's metrics, so the swap
+ * moves nothing: CLS stays at 0 rather than the usual jump when a web font
+ * lands.
+ *
+ * Display: Bricolage Grotesque — a grotesque with quirks in the a, g and y.
+ * Text: Instrument Sans — quiet at 15px on a phone, clear in a price.
+ */
+const bricolage = localFont({
+  src: "./fonts/bricolage.woff2",
+  variable: "--font-bricolage",
+  weight: "400 800",
+  style: "normal",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: "Arial",
+  fallback: ["Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+});
+
+const instrument = localFont({
+  src: "./fonts/instrument.woff2",
+  variable: "--font-instrument",
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: "Arial",
+  fallback: ["Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   // Absolute URLs for canonical links and link previews. Without it Next warns
@@ -44,7 +83,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#187e66",
+  themeColor: "#0b8666",
 };
 
 export default async function RootLayout({
@@ -64,7 +103,7 @@ export default async function RootLayout({
     .map((c) => ({ name: c.name, slug: c.slug }));
 
   return (
-    <html lang={htmlLang} dir="ltr">
+    <html lang={htmlLang} dir="ltr" className={`${bricolage.variable} ${instrument.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <script
           type="application/ld+json"

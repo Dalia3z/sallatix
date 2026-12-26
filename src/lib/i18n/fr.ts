@@ -62,55 +62,57 @@ export const fr = {
   home: {
     carouselLabel: "Images de la boutique",
     slideLabel: (n: number, total: number) => `Afficher l'image ${n} sur ${total}`,
-    // One set per hero photo, matching what the picture actually shows.
+    // One set per hero photo, matching what the picture actually shows. The
+    // promise leads, because on a cash-on-delivery shop that is the question a
+    // first-time buyer is asking before anything else.
     heroSlides: [
       {
-        eyebrow: "Boutique en ligne marocaine",
-        title: "Tout le marché marocain, livré chez vous",
+        eyebrow: "Boutique marocaine",
+        title: "Commandez maintenant, payez à la livraison.",
         subtitle:
-          "Santé, maison, téléphonie et sport. Vous payez à la livraison, partout au Maroc.",
+          "Santé, maison, téléphonie, sport : ce qu'il faut chez soi, livré partout au Maroc en 2 à 4 jours.",
       },
       {
         eyebrow: "Nouveautés",
-        title: "De nouveaux articles chaque semaine",
-        subtitle:
-          "Le colis arrive en 2 à 4 jours ouvrables, payé à la réception.",
+        title: "De nouveaux articles chaque semaine.",
+        subtitle: "Les arrivages de la semaine, en stock, prêts à partir.",
       },
       {
-        eyebrow: "Promotions",
-        title: "Des prix réduits sur une sélection",
-        subtitle:
-          "Les articles dont le prix a baissé, jusqu'à épuisement du stock.",
+        eyebrow: "Prix réduits",
+        title: "Les prix ont baissé sur une sélection.",
+        subtitle: "Des articles à prix réduit, jusqu'à épuisement du stock.",
       },
     ],
-    heroPrimary: "Voir les produits",
-    heroSecondary: "Catégories",
+    heroPrimary: "Voir les articles",
+    heroSecondary: "Parcourir les rayons",
+    // Read by the hero's trust line and again, in full, by the terms band at the
+    // bottom of the page. Order: delivery, payment, returns.
     promises: [
-      { title: "Paiement à la livraison", body: "Aucune carte, aucun paiement en ligne." },
-      { title: "Livraison en 2 à 4 jours", body: "Partout au Maroc, jours ouvrables." },
+      { title: "Livraison 2 à 4 jours", body: "Partout au Maroc, jours ouvrables." },
+      {
+        title: "Paiement à la livraison",
+        body: "Aucune carte, rien à payer avant le colis.",
+      },
       { title: "Retour sous 7 jours", body: "Article complet, non utilisé." },
     ],
-    categoriesTitle: "Nos catégories",
-    categoriesSubtitle: "Quatre rayons, un seul panier, un seul livreur.",
-    categoriesAll: "Toutes les catégories",
-    productsCount: (n: number) => `${n} produit${n > 1 ? "s" : ""}`,
+    categoriesTitle: "Nos rayons",
+    categoriesMeta: (count: number, total: number) =>
+      `${count} rayons · ${total} articles`,
+    categoriesAll: "Tout voir",
+    categoriesAllTile: "Tout le catalogue",
     newTitle: "Nouveautés",
-    newSubtitle: "Les derniers articles ajoutés au catalogue.",
+    newMeta: (n: number) => `${n} derniers articles`,
     newAll: "Tout le catalogue",
     dealsTitle: "Prix réduits",
-    dealsSubtitle: "Les articles dont le prix a baissé en ce moment.",
-    dealsAll: "Voir les promotions",
-    categoryRailSubtitle: (name: string) => `Une sélection de ${name.toLowerCase()}.`,
-    deliveryTitle: "Livraison et paiement",
-    deliverySubtitle:
-      "Les conditions que vous acceptez au moment de commander, sans petites lignes.",
-    deliveryLinks: "Conditions de livraison",
-    returnsLinks: "Retours et remboursements",
-    trackTitle: "Suivre une commande",
-    trackBody:
-      "Chaque commande reçoit un lien de suivi qui fonctionne sans compte. Créez un compte pour retrouver toutes vos commandes au même endroit.",
-    trackPrimary: "Créer un compte",
-    trackSecondary: "Voir mes commandes",
+    dealsMeta: (n: number) => `${n} articles à prix réduit`,
+    dealsAll: "Voir tout",
+    codEyebrow: "Paiement à la livraison",
+    codTitle: "Vous ne payez qu'à la réception.",
+    codBody:
+      "Aucune carte, aucun paiement en ligne. Vous recevez le colis, vous le vérifiez, et vous réglez en espèces au livreur.",
+    codPaymentDetail: "En espèces, au livreur",
+    codReturnDetail: "Article complet et non utilisé",
+    codLink: "Livraison et retours",
     unavailable: "Le catalogue est momentanément indisponible. Réessayez dans un instant.",
     empty: "Aucun produit n'est publié pour le moment.",
   },
