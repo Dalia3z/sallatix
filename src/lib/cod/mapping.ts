@@ -113,7 +113,7 @@ export async function mapCatalogueToCod(options: { apply: boolean }): Promise<Ma
         match = exact[0];
         how = "name";
         report.matchedExact += 1;
-      } else if (storeTokens.length >= 2) {
+      } else if (storeTokens.length >= 3) {
         // Containment: how much of the store name the COD title carries.
         const wanted = new Set(storeTokens);
         let best: Candidate | null = null;
@@ -162,6 +162,8 @@ export async function mapCatalogueToCod(options: { apply: boolean }): Promise<Ma
     }
 
     if (!match) {
+      // A one or two word name is too generic to match on similarity, and it
+      // lands here rather than being guessed at.
       report.unmatched.push({ name: product.name, bestCandidate: null, score: 0 });
       continue;
     }
