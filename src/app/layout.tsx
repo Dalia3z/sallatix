@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { TopProgressBar } from "@/components/top-progress-bar";
-import { getSellerIdentity } from "@/components/seller-identity";
 import { listActiveCategories } from "@/lib/catalog/queries";
 import { htmlLang } from "@/lib/i18n";
 import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
@@ -64,8 +63,6 @@ export default async function RootLayout({
     .slice(0, 6)
     .map((c) => ({ name: c.name, slug: c.slug }));
 
-  const seller = getSellerIdentity();
-
   return (
     <html lang={htmlLang} dir="ltr">
       <body className="flex min-h-screen flex-col antialiased">
@@ -78,7 +75,7 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <TopProgressBar />
         </Suspense>
-        <SiteChrome categories={navCategories} phone={seller.phone} />
+        <SiteChrome categories={navCategories} />
         <div className="flex-1">{children}</div>
         <SiteFooter />
       </body>

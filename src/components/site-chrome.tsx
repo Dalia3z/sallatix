@@ -17,10 +17,8 @@ type Session = { cartCount: number; user: HeaderUser | null; emailVerified: bool
  */
 export function SiteChrome({
   categories,
-  phone,
 }: {
   categories: Array<{ name: string; slug: string }>;
-  phone: string | null;
 }) {
   const [session, setSession] = useState<Session>({ cartCount: 0, user: null, emailVerified: true });
 
@@ -43,12 +41,7 @@ export function SiteChrome({
   return (
     <>
       {session.emailVerified ? null : <VerifyEmailBanner />}
-      <SiteHeader
-        cartCount={session.cartCount}
-        user={session.user}
-        categories={categories}
-        phone={phone}
-      />
+      <SiteHeader cartCount={session.cartCount} user={session.user} categories={categories} />
     </>
   );
 }

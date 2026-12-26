@@ -36,12 +36,10 @@ export function SiteHeader({
   cartCount = 0,
   user = null,
   categories = [],
-  phone = null,
 }: {
   cartCount?: number;
   user?: HeaderUser | null;
   categories?: HeaderCategory[];
-  phone?: string | null;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,25 +64,6 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-brand-100 bg-surface/95 backdrop-blur">
-      {/* Promise strip */}
-      <div className="bg-brand-950 text-white">
-        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-3 px-4 text-[11px] sm:text-xs">
-          <p className="flex items-center gap-2">
-            <span>{t.announce.delivery}</span>
-            <span aria-hidden className="text-white/30">·</span>
-            <span className="font-medium text-accent-400">{t.announce.payment}</span>
-          </p>
-          {phone ? (
-            <a
-              href={`tel:${phone.replace(/\s+/g, "")}`}
-              className="hidden shrink-0 hover:text-accent-400 sm:inline"
-            >
-              {phone}
-            </a>
-          ) : null}
-        </div>
-      </div>
-
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
         <button
           type="button"
