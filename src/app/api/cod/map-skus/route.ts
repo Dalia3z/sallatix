@@ -18,9 +18,13 @@ export async function GET(request: Request) {
   if (request.headers.get("x-cod-cron-secret") !== secret) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
-  const apply = new URL(request.url).searchParams.get("apply") === "1";
+  const params = new URL(request.url).searchParams;
+  const apply = params.get("apply") === "1";
+  // ?apply=1&only=sku writes only what the product's own COD SKU proves, and
+  // leaves every name match alone.
+  const only = params.get("only") === "sku" ? "sku" : "all";
   try {
-    const report = await mapCatalogueToCod({ apply });
+    const report = await mapCatalogueToCod({ apply, only });
     return NextResponse.json(report);
   } catch (error) {
     return NextResponse.json(

@@ -56,12 +56,17 @@ export type MappingReport = {
   ambiguous: number;
   unmatched: Array<{ name: string; bestCandidate: string | null; score: number }>;
   applied: boolean;
+  written: number;
   examples: Array<{ store: string; cod: string; sku: string; how: string }>;
 };
 
 type Candidate = { product: CodProduct; score: number };
 
-export async function mapCatalogueToCod(options: { apply: boolean }): Promise<MappingReport> {
+export async function mapCatalogueToCod(options: {
+  apply: boolean;
+  /** "sku" writes only the matches proven by the product's own COD SKU. */
+  only?: "sku" | "all";
+}): Promise<MappingReport> {
   const [codProducts, storeProducts] = await Promise.all([
     listSellerProducts(),
     prisma.product.findMany({ select: { id: true, name: true, sku: true, codSku: true } }),
@@ -90,10 +95,12 @@ export async function mapCatalogueToCod(options: { apply: boolean }): Promise<Ma
     ambiguous: 0,
     unmatched: [],
     applied: options.apply,
+    written: 0,
     examples: [],
   };
 
   const writes: Array<{ id: string; codSku: string }> = [];
+  const skuOnly = new Set<string>();
 
   for (const product of storeProducts) {
     if (product.codSku) continue; // already mapped, never overwritten
@@ -106,6 +113,7 @@ export async function mapCatalogueToCod(options: { apply: boolean }): Promise<Ma
     if (COD_SKU.test(ownSku) && bySku.has(ownSku)) {
       match = bySku.get(ownSku);
       how = "sku";
+      skuOnly.add(product.id);
       report.matchedBySku += 1;
     } else {
       const exact = byName.get(normaliseName(product.name));
@@ -179,9 +187,11 @@ export async function mapCatalogueToCod(options: { apply: boolean }): Promise<Ma
   }
 
   if (options.apply) {
-    for (const write of writes) {
+    const allowed = options.only === "sku" ? writes.filter((write) => skuOnly.has(write.id)) : writes;
+    for (const write of allowed) {
       await prisma.product.update({ where: { id: write.id }, data: { codSku: write.codSku } });
     }
+    report.written = allowed.length;
   }
 
   return report;
