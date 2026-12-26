@@ -260,6 +260,11 @@ export const fr = {
     contactUs: "Nous contacter",
     placed: (date: string) => `Passée le ${date}.`,
     keepLink: "Conservez ce lien : c'est par lui que vous suivez cette commande.",
+    trackingTitle: "Suivre votre commande",
+    trackingBody:
+      "Chaque commande reçoit un lien de suivi par e-mail, juste après la validation. Ce lien ouvre votre commande, son état et l'adresse de livraison, sans mot de passe.",
+    trackingGuest:
+      "Vous avez commandé sans compte ? Gardez cet e-mail : le lien reste valable 90 jours. Si vous l'avez perdu, écrivez-nous avec la référence de la commande (elle commence par ORD-).",
     successTitle: "Commande enregistrée",
     successBody:
       "Merci pour votre commande. Vous payez en espèces à la livraison ; la confirmation part par e-mail avec le lien de suivi.",

@@ -5,6 +5,7 @@ import { formatMinorUnits } from "@/lib/domain/money";
 import { verifyOrderLinkToken } from "@/lib/order-link";
 import { formatDateTime } from "@/app/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
+import { IconCheck } from "@/components/icons";
 import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -37,10 +38,16 @@ function Unavailable() {
  */
 export default async function OrderLinkPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ confirmation?: string }>;
 }) {
   const { token } = await params;
+  const sp = await searchParams;
+  // Reached straight after checkout, so it opens with the confirmation. The
+  // same page without the flag is the tracking page from the e-mail.
+  const confirmation = sp.confirmation === "1";
   const target = verifyOrderLinkToken(token);
   if (!target) return <Unavailable />;
 
@@ -62,7 +69,33 @@ export default async function OrderLinkPage({
 
     return (
       <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
-        <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">{t.order.title}</h1>
+      {confirmation ? (
+        <div className="mb-6 rounded-md border border-brand-200 bg-brand-50 p-5 text-center">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-surface text-brand-700">
+            <IconCheck className="h-5 w-5" />
+          </span>
+          <p className="mt-3 font-display text-lead font-semibold text-ink">
+            {t.order.successTitle}
+          </p>
+          <p className="mx-auto mt-1 max-w-[52ch] text-body text-sand-700">
+            {t.order.successBody}
+          </p>
+        </div>
+      ) : null}
+            {confirmation ? (
+        <div className="mb-6 rounded-md border border-brand-200 bg-brand-50 p-5 text-center">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-surface text-brand-700">
+            <IconCheck className="h-5 w-5" />
+          </span>
+          <p className="mt-3 font-display text-lead font-semibold text-ink">
+            {t.order.successTitle}
+          </p>
+          <p className="mx-auto mt-1 max-w-[52ch] text-body text-sand-700">
+            {t.order.successBody}
+          </p>
+        </div>
+      ) : null}
+              <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">{t.order.title}</h1>
         <p className="mt-2 text-body text-sand-700">
           {t.order.placed(formatDateTime(group.createdAt))} {t.order.keepLink}
         </p>

@@ -42,7 +42,7 @@ export function SiteFooter() {
       links: [
         { href: "/delivery", label: t.footer.delivery },
         { href: "/returns", label: t.footer.returns },
-        { href: "/account/orders", label: t.footer.trackOrder },
+        { href: "/order", label: t.footer.trackOrder },
         { href: "/contact", label: t.footer.contact },
       ],
     },
