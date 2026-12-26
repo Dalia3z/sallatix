@@ -3,7 +3,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { verifyOrderLinkToken } from "@/lib/order-link";
-import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { formatDateTime } from "@/app/admin/_components/ui";
+import { OrderStateBadge } from "@/components/order-status";
 import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +16,12 @@ export const metadata: Metadata = {
 
 function Unavailable() {
   return (
-    <main className="mx-auto max-w-xl px-4 py-16 text-center">
-      <h1 className="text-xl font-bold text-brand-950">{t.order.invalidTitle}</h1>
-      <p className="mt-2 text-sm text-brand-900/75">
+    <main className="mx-auto max-w-[460px] px-4 py-16 text-center">
+      <h1 className="font-display text-title font-semibold tracking-tight text-ink">{t.order.invalidTitle}</h1>
+      <p className="mt-2 text-body text-sand-700">
         {t.order.invalidBody}
       </p>
-      <Link href="/contact" className="mt-4 inline-block text-sm font-medium text-brand-600">
+      <Link href="/contact" className="mt-6 inline-flex h-11 items-center rounded-sm border border-sand-300 px-5 text-body font-medium text-ink transition-colors duration-150 hover:border-brand-600 hover:text-brand-700">
         {t.order.contactUs}
       </Link>
     </main>
@@ -60,9 +61,9 @@ export default async function OrderLinkPage({
     if (!group) return <Unavailable />;
 
     return (
-      <main className="mx-auto max-w-3xl px-4 py-12">
-        <h1 className="text-2xl font-bold tracking-tight text-brand-950">{t.order.title}</h1>
-        <p className="mt-2 text-sm text-brand-900/75">
+      <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
+        <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">{t.order.title}</h1>
+        <p className="mt-2 text-body text-sand-700">
           {t.order.placed(formatDateTime(group.createdAt))} {t.order.keepLink}
         </p>
 
@@ -70,15 +71,15 @@ export default async function OrderLinkPage({
           {group.orders.map((order) => (
             <section
               key={order.id}
-              className="rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm"
+              className="rounded-md border border-sand-200 bg-surface p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-brand-950">
+                <h2 className="text-body font-semibold text-ink">
                   {order.merchant.name} · {order.reference}
                 </h2>
-                <StatusBadge label={order.status} tone={autoTone(order.status)} />
+                <OrderStateBadge state={order.status} />
               </div>
-              <ul className="mt-3 space-y-1 text-sm text-brand-900/80">
+              <ul className="mt-3 space-y-1.5 text-body text-sand-700">
                 {order.items.map((item) => (
                   <li key={item.id} className="flex justify-between">
                     <span>
@@ -88,7 +89,7 @@ export default async function OrderLinkPage({
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex justify-between border-t border-brand-100 pt-3 text-sm font-semibold text-brand-950">
+              <div className="mt-3 flex justify-between border-t border-sand-200 pt-3 text-body font-semibold text-ink">
                 <span>{t.order.total}</span>
                 <span>{formatMinorUnits(order.totalMinor, order.currency)}</span>
               </div>
@@ -96,11 +97,11 @@ export default async function OrderLinkPage({
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-brand-950">{t.order.deliveringTo}</h2>
+        <div className="mt-6 rounded-md border border-sand-200 bg-surface p-5">
+          <h2 className="text-body font-semibold text-ink">{t.order.deliveringTo}</h2>
           {group.shippingAddress ? (
-            <div className="mt-2 text-sm text-brand-900/80">
-              <p className="font-medium text-brand-950">{group.shippingAddress.recipientName}</p>
+            <div className="mt-2 space-y-0.5 text-body text-sand-700">
+              <p className="font-medium text-ink">{group.shippingAddress.recipientName}</p>
               <p>
                 {group.shippingAddress.line1}
                 {group.shippingAddress.line2 ? `, ${group.shippingAddress.line2}` : ""}
@@ -109,9 +110,9 @@ export default async function OrderLinkPage({
               <p>{group.shippingAddress.phone}</p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-brand-900/75">{t.order.noAddress}</p>
+            <p className="mt-2 text-body text-sand-700">{t.order.noAddress}</p>
           )}
-          <p className="mt-3 text-xs text-brand-900/75">
+          <p className="mt-3 text-meta text-sand-600">
             {t.order.payCash}
           </p>
         </div>
@@ -130,20 +131,20 @@ export default async function OrderLinkPage({
   if (!order) return <Unavailable />;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+    <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
+      <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">
         {t.order.title} {order.reference}
       </h1>
-      <p className="mt-2 text-sm text-brand-900/75">
+      <p className="mt-2 text-body text-sand-700">
         {t.order.placed(formatDateTime(order.createdAt))} {t.order.keepLink}
       </p>
 
-      <section className="mt-6 rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
+      <section className="mt-6 rounded-md border border-sand-200 bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-brand-950">{order.merchant.name}</h2>
-          <StatusBadge label={order.status} tone={autoTone(order.status)} />
+          <h2 className="text-body font-semibold text-ink">{order.merchant.name}</h2>
+          <OrderStateBadge state={order.status} />
         </div>
-        <ul className="mt-3 space-y-1 text-sm text-brand-900/80">
+        <ul className="mt-3 space-y-1.5 text-body text-sand-700">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between">
               <span>
@@ -153,17 +154,17 @@ export default async function OrderLinkPage({
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex justify-between border-t border-brand-100 pt-3 text-sm font-semibold text-brand-950">
+        <div className="mt-3 flex justify-between border-t border-sand-200 pt-3 text-body font-semibold text-ink">
           <span>{t.order.total}</span>
           <span>{formatMinorUnits(order.totalMinor, order.currency)}</span>
         </div>
       </section>
 
-      <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-brand-950">{t.order.deliveringTo}</h2>
+      <div className="mt-6 rounded-md border border-sand-200 bg-surface p-5">
+        <h2 className="text-body font-semibold text-ink">{t.order.deliveringTo}</h2>
         {order.shippingAddress ? (
-          <div className="mt-2 text-sm text-brand-900/80">
-            <p className="font-medium text-brand-950">{order.shippingAddress.recipientName}</p>
+          <div className="mt-2 space-y-0.5 text-body text-sand-700">
+            <p className="font-medium text-ink">{order.shippingAddress.recipientName}</p>
             <p>
               {order.shippingAddress.line1}
               {order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ""}
@@ -172,7 +173,7 @@ export default async function OrderLinkPage({
             <p>{order.shippingAddress.phone}</p>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-brand-900/75">{t.order.noAddress}</p>
+          <p className="mt-2 text-body text-sand-700">{t.order.noAddress}</p>
         )}
       </div>
     </main>
