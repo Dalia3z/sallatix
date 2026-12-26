@@ -11,12 +11,12 @@ export interface FilterParams {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500";
+  "w-full rounded-sm border border-sand-300 bg-surface px-3 py-2 text-body text-ink outline-none transition-colors duration-150 focus:border-brand-600";
 const selectClass =
-  "mt-2 w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500";
+  "mt-2 h-10 w-full rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 focus:border-brand-600";
 const sectionClass = "mb-5";
 const labelClass =
-  "block text-xs font-semibold uppercase tracking-wide text-brand-900/75";
+  "block text-meta font-semibold uppercase tracking-[0.12em] text-sand-600";
 
 function buildHref(
   params: FilterParams,
@@ -50,11 +50,11 @@ export function ProductFilters({
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-brand-950">{t.listing.filters}</h2>
+        <h2 className="text-body font-semibold text-ink">{t.listing.filters}</h2>
         {activeCount > 0 ? (
           <Link
             href="/products"
-            className="text-xs font-medium text-brand-600 hover:text-brand-700"
+            className="text-meta font-medium text-brand-700 hover:text-brand-800"
           >
             {t.listing.clearAll}
           </Link>
@@ -64,14 +64,14 @@ export function ProductFilters({
       {/* Categories */}
       <div className={`${sectionClass} mt-4`}>
         <h3 className={labelClass}>{t.listing.category}</h3>
-        <ul className="mt-2 space-y-1 text-sm">
+        <ul className="mt-2 space-y-0.5 text-body">
           <li>
             <Link
               href={buildHref(params, { category: undefined })}
-              className={`block rounded-lg px-3 py-1.5 ${
+              className={`block rounded-sm px-3 py-2 transition-colors duration-150 ${
                 !params.category
                   ? "bg-brand-50 font-medium text-brand-700"
-                  : "text-brand-900/75 hover:bg-brand-50"
+                  : "text-sand-700 hover:bg-sand-100"
               }`}
             >
               {t.listing.allCategories}
@@ -81,10 +81,10 @@ export function ProductFilters({
             <li key={c.id}>
               <Link
                 href={buildHref(params, { category: c.slug })}
-                className={`block rounded-lg px-3 py-1.5 ${
+                className={`block rounded-sm px-3 py-2 transition-colors duration-150 ${
                   params.category === c.slug
                     ? "bg-brand-50 font-medium text-brand-700"
-                    : "text-brand-900/75 hover:bg-brand-50"
+                    : "text-sand-700 hover:bg-sand-100"
                 }`}
               >
                 {c.name}
@@ -113,7 +113,7 @@ export function ProductFilters({
               className={inputClass}
               aria-label="Prix minimum"
             />
-            <span className="text-brand-900/40">–</span>
+            <span className="text-sand-400">–</span>
             <input
               type="number"
               name="maxPrice"
@@ -156,7 +156,7 @@ export function ProductFilters({
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+          className="h-11 w-full rounded-sm bg-brand-600 px-4 text-body font-medium text-white transition-colors duration-150 hover:bg-brand-700"
         >
           {t.listing.apply}
         </button>

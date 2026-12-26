@@ -126,6 +126,16 @@ export function IconArrowRight(props: IconProps) {
   );
 }
 
+export function IconFilter(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 8h4.5M12.5 8h8M3.5 16h8M15.5 16h5" />
+      <circle cx="10.25" cy="8" r="2.25" />
+      <circle cx="13.75" cy="16" r="2.25" />
+    </Icon>
+  );
+}
+
 export function IconCheck(props: IconProps) {
   return (
     <Icon {...props}>

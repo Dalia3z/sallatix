@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IconArrowRight, categoryGlyph } from "@/components/icons";
 import { listActiveCategoriesWithCounts } from "@/lib/catalog/queries";
 import { t } from "@/lib/i18n";
 
@@ -35,59 +36,61 @@ export default async function CategoriesPage() {
   });
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10">
-      <nav className="text-sm text-brand-900/75">
-        <Link href="/" className="hover:text-brand-900">
+    <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-12 lg:px-10">
+      <nav className="text-meta text-sand-600">
+        <Link href="/" className="transition-colors duration-150 hover:text-ink">
           {t.nav.home}
         </Link>
         {" / "}
-        <span className="text-brand-900">{t.nav.categories}</span>
+        <span className="text-ink">{t.nav.categories}</span>
       </nav>
 
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-brand-950">
+      <h1 className="mt-5 font-display text-title font-semibold tracking-tight text-ink">
         {t.categories.title}
       </h1>
-      <p className="mt-1 text-sm text-brand-900/75">
+      <p className="mt-2 max-w-[62ch] text-body text-sand-700">
         {t.categories.subtitle(categories.length)}{" "}
-        <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/products" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
           {t.categories.allProducts}
         </Link>
         .
       </p>
 
       {!result.ok ? (
-        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
+        <div className="mt-8 rounded-md border border-dashed border-sand-300 px-6 py-10 text-center text-body text-sand-600">
           {t.categories.unavailable}
         </div>
       ) : categories.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 text-center text-sm text-brand-900/75">
+        <div className="mt-8 rounded-md border border-sand-200 bg-surface px-6 py-10 text-center text-body text-sand-600">
           {t.categories.empty}
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
           {categories.map((category) => {
-            const initial = category.name.trim().charAt(0).toUpperCase();
+            const Glyph = categoryGlyph(category.name);
             return (
-              <Link
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                className="group flex min-w-0 items-center gap-3 rounded-xl border border-brand-100 bg-surface p-3 shadow-card transition-all hover:border-brand-300 hover:shadow-lift"
-              >
-                <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-brand-50 text-base font-bold text-brand-600">
-                  {initial}
-                </span>
-                <span className="min-w-0">
-                  <span className="block break-words text-sm font-medium leading-tight text-brand-950">
-                    {category.name}
+              <li key={category.id}>
+                <Link
+                  href={`/categories/${category.slug}`}
+                  className="group flex items-center gap-3.5 rounded-md border border-sand-200 bg-surface px-4 py-3.5 transition-[border-color,background-color] duration-150 hover:border-brand-300 hover:bg-brand-50"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-brand-50 text-brand-700 transition-colors duration-150 group-hover:bg-surface">
+                    <Glyph className="h-5 w-5" />
                   </span>
-                  <span className="mt-0.5 block text-xs text-brand-900/75">
-                    {t.categories.productsCount(category.productCount)}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-medium leading-snug text-ink">
+                      {category.name}
+                    </span>
+                    <span className="mt-0.5 block text-meta text-sand-600">
+                      {t.categories.productsCount(category.productCount)}
+                    </span>
                   </span>
-                </span>
-              </Link>
+                  <IconArrowRight className="h-4 w-4 shrink-0 text-sand-400 transition-[transform,color] duration-200 ease-out-quad group-hover:translate-x-0.5 group-hover:text-brand-700" />
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </main>
   );

@@ -126,13 +126,13 @@ export default async function CatalogPage({
   const queryString = filterQuery.toString();
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-12 lg:px-10">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-sand-200 pb-4 md:mb-8">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+          <h1 className="font-display text-title font-semibold tracking-tight text-ink">
             {q ? t.listing.resultsFor(q) : t.listing.title}
           </h1>
-          <p className="mt-1 text-sm text-brand-900/75">
+          <p className="mt-1 text-meta text-sand-600">
             {result.ok ? t.listing.count(result.data.total) : t.listing.title}
             {activeFilterCount > 0 ? ` · ${t.listing.filtered}` : ""}
           </p>
@@ -150,7 +150,7 @@ export default async function CatalogPage({
       <div className="flex gap-6">
         {/* Desktop sidebar */}
         <aside className="hidden w-60 shrink-0 lg:block">
-          <div className="sticky top-20 rounded-2xl border border-brand-100 bg-surface p-4">
+          <div className="sticky top-24 rounded-md border border-sand-200 bg-surface p-4">
             <ProductFilters params={filterParams} categories={catData} />
           </div>
         </aside>
@@ -158,17 +158,17 @@ export default async function CatalogPage({
         {/* Results */}
         <div className="min-w-0 flex-1">
           {!result.ok ? (
-            <div className="rounded-xl border border-dashed border-brand-200 bg-surface p-10 text-center text-sm text-brand-900/75">
+            <div className="rounded-md border border-dashed border-sand-300 px-6 py-12 text-center text-body text-sand-600">
               {t.listing.unavailable}
             </div>
           ) : result.data.items.length === 0 ? (
-            <div className="rounded-xl border border-brand-100 bg-surface p-10 text-center">
-              <p className="text-sm text-brand-900/75">
+            <div className="rounded-md border border-sand-200 bg-surface px-6 py-12 text-center">
+              <p className="text-body text-sand-700">
                 {t.listing.noResults}
               </p>
               <Link
                 href="/products"
-                className="mt-4 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                className="mt-4 inline-block rounded-sm bg-brand-600 px-4 py-2.5 text-body font-medium text-white transition-colors duration-150 hover:bg-brand-700"
               >
                 {t.listing.clearFilters}
               </Link>
