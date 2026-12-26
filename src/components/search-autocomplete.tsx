@@ -161,11 +161,11 @@ export function SearchAutocomplete({
         />
       </form>
 
+      {/* On a phone the panel is anchored to the search box, which sits between
+          the logo and the cart: 174px of a 390px screen, enough for two lines of
+          nine characters. Below sm it spans the header instead, under the 65px
+          sticky header; from sm up it stays anchored to the input. */}
       {showDropdown ? (
-        {/* On a phone the panel is anchored to the search box, which sits
-            between the logo and the cart: 174px of a 390px screen, enough for
-            two lines of nine characters. Below sm it spans the header instead,
-            sitting under the sticky header (65px). */}
         <div className="fixed left-3 right-3 top-[69px] z-50 overflow-hidden rounded-md border border-sand-200 bg-surface shadow-pop sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2">
           {loading && items.length === 0 ? (
             <p className="px-4 py-3 text-body text-sand-600">{t.search.searching}</p>
