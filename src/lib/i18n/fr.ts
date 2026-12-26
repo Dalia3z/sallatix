@@ -348,6 +348,7 @@ export const fr = {
     rights: (year: number) => `© ${year} Sallatix. Tous droits réservés.`,
     paymentNote: "Paiement à la livraison · Aucune carte bancaire nécessaire",
     serviceTitle: "Service client",
+    navLabel: "Liens du pied de page",
   },
 
   errors: {
