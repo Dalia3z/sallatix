@@ -163,14 +163,17 @@ export default async function CatalogPage({
             </div>
           ) : result.data.items.length === 0 ? (
             <div className="rounded-md border border-sand-200 bg-surface px-6 py-12 text-center">
+              {/* A search that finds nothing is not a filter problem: telling
+                  the buyer to clear filters when they typed a word sends them
+                  to a button that cannot help. */}
               <p className="text-body text-sand-700">
-                {t.listing.noResults}
+                {q ? t.search.noResults(q) : t.listing.noResults}
               </p>
               <Link
                 href="/products"
-                className="mt-4 inline-block rounded-sm bg-brand-600 px-4 py-2.5 text-body font-medium text-white transition-colors duration-150 hover:bg-brand-700"
+                className="mt-4 inline-flex h-11 items-center rounded-sm border border-sand-300 px-5 text-body font-medium text-ink transition-colors duration-150 hover:border-brand-600 hover:text-brand-700"
               >
-                {t.listing.clearFilters}
+                {q ? t.listing.seeAll : t.listing.clearFilters}
               </Link>
             </div>
           ) : (

@@ -135,7 +135,7 @@ export const fr = {
     title: "Tous les produits",
     resultsFor: (q: string) => `Résultats pour « ${q} »`,
     count: (n: number) => `${n} produit${n > 1 ? "s" : ""}`,
-    filtered: "filtré",
+    filtered: "filtres appliqués",
     filters: "Filtres",
     clearAll: "Tout effacer",
     category: "Catégorie",
@@ -156,6 +156,7 @@ export const fr = {
     unavailable: "Le catalogue est momentanément indisponible. Réessayez dans un instant.",
     noResults: "Aucun produit ne correspond à ces filtres.",
     clearFilters: "Effacer les filtres",
+    seeAll: "Voir tous les produits",
     loading: "Chargement…",
   },
 
