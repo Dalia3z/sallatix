@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { TopProgressBar } from "@/components/top-progress-bar";
-import { listActiveCategories } from "@/lib/catalog/queries";
+import { listNavCategories } from "@/lib/catalog/queries";
 import { htmlLang } from "@/lib/i18n";
 import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { appBaseUrl } from "@/lib/site-url";
@@ -93,14 +93,10 @@ export default async function RootLayout({
   // the site dynamic and uncacheable, including the product pages that are the
   // whole point of the edge cache. The header asks /api/session for the cart
   // count and the account state from the browser instead (see SiteChrome).
-  const categories = await listActiveCategories();
-
-  // The header's category row is real catalogue data. Empty on a database
-  // hiccup, which simply hides the row instead of showing an empty bar.
-  const navCategories = (categories.ok ? categories.data : [])
-    .filter((c) => c.name.trim().length > 0)
-    .slice(0, 6)
-    .map((c) => ({ name: c.name, slug: c.slug }));
+  // The header's category row is real catalogue data, cached for a minute in
+  // listNavCategories: it is the same six names on every page, and reading it
+  // live put a database round trip in front of every dynamic route.
+  const navCategories = await listNavCategories();
 
   return (
     <html lang={htmlLang} dir="ltr" className={`${bricolage.variable} ${instrument.variable}`}>

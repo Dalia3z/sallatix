@@ -343,6 +343,51 @@ export function listActiveCategoriesWithCounts() {
   });
 }
 
+/**
+ * The header's category row, cached in the process for a minute.
+ *
+ * The root layout renders this on every request, and reading it live meant one
+ * database round trip in front of every dynamically rendered page: the listing,
+ * the cart, checkout, the sign-in form. Measured on the deployed build that was
+ * about 0.75s of time-to-first-byte on all of them, paid by every visitor, for
+ * a list of six category names that changes a few times a year.
+ *
+ * A minute of staleness on a nav row is invisible; three quarters of a second
+ * in front of checkout is not. A failed read keeps the last good list rather
+ * than blanking the nav.
+ */
+const NAV_TTL_MS = 60_000;
+
+export interface NavCategory {
+  name: string;
+  slug: string;
+}
+
+let navCategoriesCache: { at: number; data: NavCategory[] } | null = null;
+
+export async function listNavCategories(): Promise<NavCategory[]> {
+  const now = Date.now();
+  if (navCategoriesCache && now - navCategoriesCache.at < NAV_TTL_MS) {
+    return navCategoriesCache.data;
+  }
+
+  const result = await safeQuery(() =>
+    prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { position: "asc" },
+      select: { name: true, slug: true },
+    }),
+  );
+
+  if (!result.ok) return navCategoriesCache?.data ?? [];
+
+  const data = result.data
+    .filter((c) => c.name.trim().length > 0)
+    .slice(0, 6);
+  navCategoriesCache = { at: now, data };
+  return data;
+}
+
 export function listActiveCategories() {
   return safeQuery(() =>
     prisma.category.findMany({
