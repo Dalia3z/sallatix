@@ -42,13 +42,17 @@ export const revalidate = 300;
 // on its first visit instead of being rendered for that visitor. A product added
 // after the build still works: dynamicParams is on by default, so it is generated
 // on demand and cached the same way.
+//
+// Capped at 60 on purpose. Every prerendered page probes its cover image, so the
+// cap is build minutes, not correctness: a product past the first 60 is rendered
+// by its first visitor and then cached exactly like the rest.
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
   try {
     return await prisma.product.findMany({
       where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
       select: { slug: true },
       orderBy: { createdAt: "desc" },
-      take: 200,
+      take: 60,
     });
   } catch {
     // A database that is not reachable during the build is not a build failure:
