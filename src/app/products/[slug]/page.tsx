@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
-import { ProductCard } from "@/components/product-card";
+import { ProductTile } from "@/components/product-tile";
 import { ProductGallery } from "@/components/product-gallery";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
@@ -147,10 +147,10 @@ export default async function ProductDetailPage({
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="text-xl font-bold text-brand-950">{t.product.unavailableTitle}</h1>
-        <p className="mt-2 text-sm text-brand-900/75">
+        <p className="mt-2 text-body text-sand-700">
           {t.product.unavailableBody}
         </p>
-        <Link href="/products" className="mt-4 inline-block text-sm font-medium text-brand-600">
+        <Link href="/products" className="mt-4 inline-block text-body font-medium text-brand-700">
           {t.product.backToProducts}
         </Link>
       </main>
@@ -198,13 +198,13 @@ export default async function ProductDetailPage({
   ];
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10">
+    <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-10 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <nav className="text-sm text-brand-900/75" aria-label="Fil d'Ariane">
-        <Link href="/products" className="hover:text-brand-900">
+      <nav className="text-meta text-sand-600" aria-label="Fil d'Ariane">
+        <Link href="/products" className="transition-colors duration-150 hover:text-ink">
           {t.nav.products}
         </Link>
         {product.category ? (
@@ -212,20 +212,20 @@ export default async function ProductDetailPage({
             {" / "}
             <Link
               href={`/categories/${product.category.slug}`}
-              className="hover:text-brand-900"
+              className="transition-colors duration-150 hover:text-ink"
             >
               {product.category.name}
             </Link>
           </>
         ) : null}
         {" / "}
-        <span className="text-brand-900">{product.name}</span>
+        <span className="text-ink">{product.name}</span>
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
         {/* Gallery */}
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <div className="overflow-hidden rounded-2xl border border-brand-100 bg-surface p-3 shadow-card">
+          <div className="overflow-hidden rounded-lg bg-surface p-2 md:p-3">
             <ProductGallery images={product.images} name={product.name} />
           </div>
         </div>
@@ -235,22 +235,22 @@ export default async function ProductDetailPage({
             pushed the whole column wider than the phone. */}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
+            <span className="rounded-xs bg-brand-50 px-2 py-1 text-meta font-semibold uppercase tracking-[0.1em] text-brand-700">
               {CONDITION_LABEL[product.condition] ?? product.condition}
             </span>
             {product.brand ? (
-              <span className="text-sm text-brand-900/75">
+              <span className="text-meta text-sand-600">
                 {t.product.brand} : {product.brand}
               </span>
             ) : null}
           </div>
 
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-950 sm:text-3xl">
+          <h1 className="mt-3 text-balance font-display text-title font-semibold tracking-tight text-ink">
             {product.name}
           </h1>
 
           {product.reviews.length > 0 ? (
-            <div className="mt-3 flex items-center gap-2 text-sm text-brand-900/75">
+            <div className="mt-3 flex items-center gap-2 text-meta text-sand-600">
               <StarRating
                 value={
                   product.reviews.reduce((s, r) => s + r.rating, 0) /
@@ -267,37 +267,37 @@ export default async function ProductDetailPage({
             </div>
           ) : null}
 
-          <p className="mt-4 text-3xl font-bold tracking-tight text-brand-700">
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-3 font-display text-title font-semibold tracking-tight text-clay-600">
             {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
             {hasActiveSale(product) ? (
-              <span className="ml-2 text-base font-normal text-brand-900/75 line-through">
+              <span className="tnum text-body font-normal text-sand-500 line-through">
                 {formatMinorUnits(product.priceMinor, product.currency)}
               </span>
             ) : null}
           </p>
 
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-meta">
             {soldOut ? (
               <span className="font-medium text-red-600">{t.product.soldOut}</span>
             ) : available <= 5 ? (
-              <span className="font-medium text-amber-600">
+              <span className="font-medium text-clay-600">
                 {t.product.onlyLeft(available)}
               </span>
             ) : (
-              <span className="font-medium text-green-700">{t.product.inStock}</span>
+              <span className="font-medium text-brand-700">{t.product.inStock}</span>
             )}
           </p>
 
           <div className="mt-6 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               {soldOut ? (
-                <span className="inline-flex items-center justify-center rounded-xl bg-brand-100 px-6 py-3 text-sm font-semibold text-brand-900/75">
+                <span className="inline-flex h-12 items-center justify-center rounded-sm bg-sand-100 px-6 text-body font-semibold text-sand-600">
                   {t.product.soldOut}
                 </span>
               ) : (
                 <Link
                   href={`/checkout/${product.slug}`}
-                  className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+                  className="inline-flex h-12 items-center justify-center rounded-sm bg-clay-600 px-6 text-body font-semibold text-white shadow-card transition-[background-color,transform] duration-150 ease-out-quad hover:bg-clay-700 active:translate-y-px"
                 >
                   {t.product.buyNow}
                 </Link>
@@ -309,24 +309,24 @@ export default async function ProductDetailPage({
               currency={product.currency}
               available={available}
             />
-            <p className="text-xs text-brand-900/75">
+            <p className="text-meta text-sand-600">
               {t.product.codNote}
             </p>
           </div>
 
-          <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
+          <dl className="mt-6 space-y-2.5 border-t border-sand-200 pt-4 text-body">
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/75">{t.product.category}</dt>
-              <dd className="text-brand-950">{product.category?.name ?? "—"}</dd>
+              <dt className="w-32 shrink-0 text-sand-600">{t.product.category}</dt>
+              <dd className="text-ink">{product.category?.name ?? "—"}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="w-32 text-brand-900/75">{t.product.delivery}</dt>
-              <dd className="text-brand-950">
+              <dt className="w-32 shrink-0 text-sand-600">{t.product.delivery}</dt>
+              <dd className="text-ink">
                 {deliveryDisplayLabel()}
                 {" · "}
                 <Link
                   href="/delivery"
-                  className="font-medium text-brand-600 hover:text-brand-700"
+                  className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600"
                 >
                   {t.product.deliveryAndReturns}
                 </Link>
@@ -334,16 +334,16 @@ export default async function ProductDetailPage({
             </div>
             {product.weightGrams != null ? (
               <div className="flex gap-2">
-                <dt className="w-32 text-brand-900/75">{t.product.weight}</dt>
-                <dd className="text-brand-950">{product.weightGrams} g</dd>
+                <dt className="w-32 shrink-0 text-sand-600">{t.product.weight}</dt>
+                <dd className="text-ink">{product.weightGrams} g</dd>
               </div>
             ) : null}
             {product.lengthCm != null ||
             product.widthCm != null ||
             product.heightCm != null ? (
               <div className="flex gap-2">
-                <dt className="w-32 text-brand-900/75">{t.product.dimensions}</dt>
-                <dd className="text-brand-950">
+                <dt className="w-32 shrink-0 text-sand-600">{t.product.dimensions}</dt>
+                <dd className="text-ink">
                   {[product.lengthCm, product.widthCm, product.heightCm]
                     .filter((v) => v != null)
                     .join(" × ")}{" "}
@@ -357,25 +357,25 @@ export default async function ProductDetailPage({
 
       {/* Description */}
       {product.description ? (
-        <section className="mt-10 max-w-3xl">
-          <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <section className="mt-12 max-w-[68ch] md:mt-16">
+          <h2 className="font-display text-title font-semibold tracking-tight text-ink">
             {t.product.description}
           </h2>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-brand-900/80">
+          <p className="mt-3 whitespace-pre-line text-body text-sand-700">
             {product.description}
           </p>
         </section>
       ) : null}
 
       {/* Reviews */}
-      <section className="mt-8 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+      <section className="mt-12 rounded-md border border-sand-200 bg-surface p-5 md:p-6">
+        <h2 className="font-display text-title font-semibold tracking-tight text-ink">
           {t.product.reviews}
         </h2>
 
         {product.reviews.length > 0 ? (
           <>
-            <div className="mt-2 flex items-center gap-2 text-sm text-brand-900/75">
+            <div className="mt-2 flex items-center gap-2 text-meta text-sand-600">
               <StarRating
                 value={
                   product.reviews.reduce((s, r) => s + r.rating, 0) /
@@ -392,15 +392,15 @@ export default async function ProductDetailPage({
             </div>
             <ul className="mt-4 space-y-4">
               {product.reviews.map((r, i) => (
-                <li key={i} className="rounded-lg border border-brand-100 p-4">
+                <li key={i} className="rounded-sm border border-sand-200 p-4">
                   <div className="flex items-center gap-2">
                     <StarRating value={r.rating} className="text-xs" />
                     {r.title ? (
-                      <span className="text-sm font-semibold text-brand-950">{r.title}</span>
+                      <span className="text-body font-semibold text-ink">{r.title}</span>
                     ) : null}
                   </div>
-                  <p className="mt-2 text-sm text-brand-900/80">{r.body}</p>
-                  <p className="mt-2 text-xs text-brand-900/75">
+                  <p className="mt-2 text-body text-sand-700">{r.body}</p>
+                  <p className="mt-2 text-meta text-sand-600">
                     {r.buyer.name ?? t.product.buyer} ·{" "}
                     {r.createdAt.toLocaleDateString("fr-MA")}
                   </p>
@@ -409,12 +409,12 @@ export default async function ProductDetailPage({
             </ul>
           </>
         ) : (
-          <p className="mt-2 text-sm text-brand-900/75">{t.product.noReviews}</p>
+          <p className="mt-2 text-body text-sand-600">{t.product.noReviews}</p>
         )}
 
-        <div className="mt-6 border-t border-brand-100 pt-4">
-          <h3 className="text-sm font-semibold text-brand-950">{t.product.writeReview}</h3>
-          <p className="mt-1 text-xs text-brand-900/75">
+        <div className="mt-6 border-t border-sand-200 pt-4">
+          <h3 className="text-body font-semibold text-ink">{t.product.writeReview}</h3>
+          <p className="mt-1 text-meta text-sand-600">
             {t.product.reviewAfterPurchase}
           </p>
           <div className="mt-3">
@@ -425,13 +425,17 @@ export default async function ProductDetailPage({
 
       {/* Related products */}
       {related.ok && related.data.length > 0 ? (
-        <section className="mt-8">
-          <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <section className="mt-12 border-t border-sand-200 pt-8">
+          <h2 className="font-display text-title font-semibold tracking-tight text-ink">
             {t.product.related}
           </h2>
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
             {related.data.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductTile
+                key={p.id}
+                product={p}
+                sizes="(max-width: 767px) 46vw, 23vw"
+              />
             ))}
           </div>
         </section>

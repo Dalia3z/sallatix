@@ -61,7 +61,7 @@ export function SiteFooter() {
     "text-meta font-semibold uppercase tracking-[0.12em] text-sand-600";
 
   return (
-    <footer className="border-t border-sand-200 bg-surface">
+    <footer className="border-t border-sand-200 bg-sand-50">
       <div className="mx-auto max-w-[1320px] px-4 py-12 md:px-6 md:py-16 lg:px-10">
         <div className="grid gap-10 md:grid-cols-12 md:gap-8">
           {/* The shop itself, and the one number a buyer can call. */}

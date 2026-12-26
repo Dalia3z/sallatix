@@ -115,7 +115,12 @@ export default async function RootLayout({
           <TopProgressBar />
         </Suspense>
         <SiteChrome categories={navCategories} />
-        <div className="flex-1">{children}</div>
+        {/* No flex-1 here on purpose. Growing this wrapper pinned the footer to
+            the bottom of the viewport, which on a short page (the category index)
+            left a band of empty paper between the last row and the footer. The
+            footer now follows the content, and because it sits on the same paper
+            as the page, a short page simply ends instead of showing a seam. */}
+        <div>{children}</div>
         <SiteFooter />
       </body>
     </html>
