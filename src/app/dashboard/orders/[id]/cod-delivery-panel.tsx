@@ -5,7 +5,31 @@ import { retryCodPushFormAction } from "@/lib/commerce/order-actions";
  *
  * A failure has to be visible here: COD refusing an order is not something the
  * seller should discover in the supplier's dashboard days later.
+ *
+ * The status is the one COD reports, shown with their own wording. Only the
+ * states their call centre actually uses are renamed; anything else is shown
+ * exactly as it came back, because a status we do not recognise is still
+ * information and a made-up label is not.
  */
+const COD_STATUS_LABELS: Record<string, string> = {
+  new_lead: "New lead",
+  to_be_called: "To be called",
+  call_center_taken: "With the call centre",
+  confirmed: "Confirmed",
+  no_response: "No answer",
+  unreached: "Unreached",
+  wrong_number: "Wrong number",
+  double: "Duplicate",
+  expired: "Expired",
+  canceled: "Cancelled",
+  cancelled: "Cancelled",
+};
+
+function codStatusLabel(raw: string): string {
+  const key = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return COD_STATUS_LABELS[key] ?? raw.trim();
+}
+
 export function CodDeliveryPanel({
   orderId,
   status,
@@ -18,6 +42,8 @@ export function CodDeliveryPanel({
     codRef: string | null;
     lastStatus: string | null;
     lastError: string | null;
+    /** True once COD has been read for this order, whatever it answered. */
+    checked: boolean;
   } | null;
 }) {
   const pendingConfirmation = status === "PENDING_CONFIRMATION";
@@ -33,9 +59,14 @@ export function CodDeliveryPanel({
   } else if (cod.state === "PUSHED") {
     tone = "border-emerald-200 bg-emerald-50 text-emerald-900";
     title = "Sent to COD";
+    const statusLine = cod.lastStatus
+      ? `Their status: ${codStatusLabel(cod.lastStatus)}.`
+      : cod.checked
+        ? "COD has not reported a status for it yet."
+        : "Their status: not read yet.";
     body = cod.codRef
-      ? `COD reference ${cod.codRef}. Their status: ${cod.lastStatus ?? "not read yet"}.`
-      : `COD order created. Their status: ${cod.lastStatus ?? "not read yet"}.`;
+      ? `COD reference ${cod.codRef}. ${statusLine}`
+      : `COD order created. ${statusLine}`;
   } else if (cod.state === "FAILED") {
     tone = "border-red-200 bg-red-50 text-red-900";
     title = "COD did not take this order";

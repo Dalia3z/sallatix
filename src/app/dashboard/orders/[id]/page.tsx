@@ -71,6 +71,9 @@ export default async function SellerOrderDetailPage({
                 codRef: order.codOrder.codRef,
                 lastStatus: order.codOrder.lastStatus,
                 lastError: order.codOrder.lastError,
+                // A stored history, even an empty one, is the record that COD
+                // was read for this order.
+                checked: order.codOrder.history !== null,
               }
             : null
         }

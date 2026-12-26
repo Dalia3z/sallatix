@@ -41,10 +41,14 @@ export type CodProduct = {
   available_quantity?: { key?: string; label?: string };
 };
 
+export type CodState = { name?: string; key?: string; label?: string } | string | null;
+
 export type CodOrderHistoryEntry = {
-  id: number;
+  /** A number in their docs, a string in some responses. */
+  id: number | string;
   comment?: string | null;
-  state?: { name?: string; key?: string } | null;
+  state?: CodState;
+  state_name?: string | null;
 };
 
 export type CodOrder = {
@@ -56,6 +60,9 @@ export type CodOrder = {
   amount?: number | string;
   items?: unknown[];
   history?: CodOrderHistoryEntry[];
+  /** Some responses carry the state at the top level instead of in history. */
+  state?: CodState;
+  status?: CodState;
 };
 
 type Paginated<T> = {
@@ -218,16 +225,48 @@ export async function getOrder(id: string): Promise<CodOrder> {
   return body.data;
 }
 
-/**
- * The state of an order, from the history entry with the highest id.
- * Their history order is undocumented, so the last element is not trusted.
- */
-export function latestState(order: CodOrder): string | null {
-  const history = Array.isArray(order.history) ? order.history : [];
-  let best: CodOrderHistoryEntry | null = null;
-  for (const entry of history) {
-    if (!entry || typeof entry.id !== "number") continue;
-    if (!best || entry.id > best.id) best = entry;
+/** One label out of a state that may be an object, a bare string, or absent. */
+function stateLabel(state: unknown): string | null {
+  if (typeof state === "string") return state.trim() || null;
+  if (state && typeof state === "object") {
+    const value = state as { name?: unknown; key?: unknown; label?: unknown };
+    for (const candidate of [value.name, value.key, value.label]) {
+      if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+    }
   }
-  return best?.state?.key ?? best?.state?.name ?? null;
+  return null;
+}
+
+/**
+ * The status COD reports for an order, as the string their own dashboard shows.
+ *
+ * Their payload is not uniform, and an order that arrives without a readable
+ * status must not be reported as one: the seller sees "not read yet" only when
+ * nothing was read at all. So this looks, in order, at the newest history entry
+ * (highest id, because their history order is undocumented), at the entry's
+ * `state_name`, and at a top-level state before giving up.
+ */
+export function readOrderStatus(order: CodOrder | null | undefined): string | null {
+  if (!order) return null;
+  const history = Array.isArray(order.history) ? order.history : [];
+
+  let newest: CodOrderHistoryEntry | null = null;
+  let newestId = Number.NEGATIVE_INFINITY;
+  for (const entry of history) {
+    if (!entry) continue;
+    const id = typeof entry.id === "number" ? entry.id : Number(entry.id);
+    if (!Number.isFinite(id)) continue;
+    if (id > newestId) {
+      newest = entry;
+      newestId = id;
+    }
+  }
+  // If no entry had a usable id, the last element is the best guess at newest.
+  const candidates = newest ? [newest] : history.slice(-1);
+  for (const entry of candidates) {
+    const label = stateLabel(entry.state) ?? stateLabel(entry.state_name);
+    if (label) return label;
+  }
+
+  return stateLabel(order.state) ?? stateLabel(order.status);
 }
