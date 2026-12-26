@@ -34,9 +34,12 @@ function buildHref(
 export function ProductFilters({
   params,
   categories,
+  titleHidden = false,
 }: {
   params: FilterParams;
   categories: { id: string; name: string; slug: string }[];
+  /** The drawer already prints "Filtres" in its own header. */
+  titleHidden?: boolean;
 }) {
   const activeCount = [
     params.q,
@@ -50,7 +53,9 @@ export function ProductFilters({
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="text-body font-semibold text-ink">{t.listing.filters}</h2>
+        <h2 className={titleHidden ? "sr-only" : "text-body font-semibold text-ink"}>
+          {t.listing.filters}
+        </h2>
         {activeCount > 0 ? (
           <Link
             href="/products"

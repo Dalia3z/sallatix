@@ -141,7 +141,7 @@ export default async function CatalogPage({
           <SortControl current={sort} />
           <div className="lg:hidden">
             <FiltersDrawer activeCount={activeFilterCount}>
-              <ProductFilters params={filterParams} categories={catData} />
+              <ProductFilters params={filterParams} categories={catData} titleHidden />
             </FiltersDrawer>
           </div>
         </div>

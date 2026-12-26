@@ -57,6 +57,7 @@ export const fr = {
     noResults: (q: string) => `Aucun résultat pour « ${q} »`,
     category: "Catégorie",
     product: "Produit",
+    seeAll: (q: string) => `Voir tous les résultats pour « ${q} »`,
   },
 
   home: {

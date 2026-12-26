@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { IconArrowRight, IconBag, IconTag } from "@/components/icons";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { t } from "@/lib/i18n";
 
@@ -161,11 +162,11 @@ export function SearchAutocomplete({
       </form>
 
       {showDropdown ? (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-brand-100 bg-surface shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-md border border-sand-200 bg-surface shadow-pop">
           {loading && items.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-brand-900/75">{t.search.searching}</p>
+            <p className="px-4 py-3 text-body text-sand-600">{t.search.searching}</p>
           ) : items.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-brand-900/75">
+            <p className="px-4 py-3 text-body text-sand-600">
               {t.search.noResults(query.trim())}
             </p>
           ) : (
@@ -180,8 +181,8 @@ export function SearchAutocomplete({
                       setQuery("");
                       onNavigate?.();
                     }}
-                    className={`flex items-center gap-3 px-3 py-2 text-sm ${
-                      i === highlight ? "bg-brand-50" : ""
+                    className={`flex items-center gap-3 px-3 py-2.5 text-body ${
+                      i === highlight ? "bg-sand-100" : ""
                     }`}
                   >
                     {item.kind === "product" ? (
@@ -190,32 +191,45 @@ export function SearchAutocomplete({
                         <img
                           src={item.image}
                           alt=""
-                          className="h-9 w-9 shrink-0 rounded-md border border-brand-100 object-cover"
+                          className="h-10 w-10 shrink-0 rounded-sm border border-sand-200 object-cover"
                         />
                       ) : (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-base">
-                          🛍️
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-sand-200 bg-sand-50 text-sand-600">
+                          <IconBag className="h-4 w-4" />
                         </span>
                       )
                     ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-100/60 text-base">
-                        🏷️
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-sand-200 bg-sand-50 text-sand-600">
+                        <IconTag className="h-4 w-4" />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-brand-950">
-                        {item.name}
-                      </span>
-                      <span className="block truncate text-xs text-brand-900/75">
+                      {/* Two lines, not one: on a phone the panel is narrow and a
+                          single clipped line turned every result into "Coque po…". */}
+                      <span className="line-clamp-2 font-medium text-ink">{item.name}</span>
+                      <span className="mt-0.5 block truncate text-meta text-sand-600">
                         {item.kind === "category" ? t.search.category : item.meta}
                       </span>
                     </span>
-                    <span aria-hidden className="text-brand-900/30">↗</span>
+                    <IconArrowRight className="h-3.5 w-3.5 shrink-0 text-sand-500" />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
+          {query.trim().length >= 2 ? (
+            <Link
+              href={`/products?q=${encodeURIComponent(query.trim())}`}
+              onClick={() => {
+                setOpen(false);
+                setQuery("");
+                onNavigate?.();
+              }}
+              className="block border-t border-sand-200 px-3 py-2.5 text-meta font-medium text-brand-700 hover:bg-sand-50"
+            >
+              {t.search.seeAll(query.trim())}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </div>
