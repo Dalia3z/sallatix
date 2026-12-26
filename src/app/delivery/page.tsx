@@ -20,17 +20,17 @@ export default function DeliveryPage() {
   const delivery = deliveryCopy();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">Livraison</h1>
-      <p className="mt-2 text-sm text-brand-900/75">
+    <main className="mx-auto max-w-[68ch] px-4 py-10 md:py-14">
+      <h1 className="font-display text-title font-semibold tracking-tight text-ink">Livraison</h1>
+      <p className="mt-2 text-sm text-sand-700">
         Comment votre commande vous parvient, et ce que vous payez au livreur.
       </p>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Zones desservies
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Nous livrons dans toutes les villes du Maroc. Si une adresse ne peut pas
           être desservie, nous vous contactons avant l&apos;expédition et la
           commande est annulée sans frais.
@@ -38,10 +38,10 @@ export default function DeliveryPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Délais
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           La commande est préparée puis remise au transporteur. La livraison
           intervient sous 2 à 4 jours ouvrables après confirmation de la commande.
           Les délais peuvent s&apos;allonger les jours fériés et pendant les périodes
@@ -50,24 +50,24 @@ export default function DeliveryPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Frais de livraison
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">{delivery.feeParagraph}</p>
+        <p className="mt-2 text-sm text-sand-700">{delivery.feeParagraph}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Paiement à la livraison
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">{delivery.paymentParagraph}</p>
+        <p className="mt-2 text-sm text-sand-700">{delivery.paymentParagraph}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Réception du colis
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Vérifiez le colis en présence du livreur. Si l&apos;emballage est
           endommagé, refusez le colis ou signalez-le immédiatement : c&apos;est la
           preuve qui permet le remplacement. Le livreur peut vous appeler avant de
@@ -76,22 +76,22 @@ export default function DeliveryPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Suivi de votre commande
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Chaque commande reçoit une référence, par exemple{" "}
           <span className="font-mono">ORD-1A2B3C4D</span>, envoyée par e-mail avec un
           lien de suivi. Ce lien fonctionne sans compte. Conservez-le : c&apos;est
           la référence utilisée pour toute question ou tout retour.
         </p>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Pour un retour, voir{" "}
-          <Link href="/returns" className="font-medium text-brand-600 hover:text-brand-700">
+          <Link href="/returns" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
             Retours et remboursements
           </Link>
           . Les conditions de vente complètes sont dans les{" "}
-          <Link href="/terms" className="font-medium text-brand-600 hover:text-brand-700">
+          <Link href="/terms" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
             conditions générales de vente
           </Link>
           .

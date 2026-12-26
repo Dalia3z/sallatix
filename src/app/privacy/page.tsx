@@ -10,23 +10,23 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+    <main className="mx-auto max-w-[68ch] px-4 py-10 md:py-14">
+      <h1 className="font-display text-title font-semibold tracking-tight text-ink">
         Politique de confidentialité
       </h1>
-      <p className="mt-2 text-sm text-brand-900/75">
+      <p className="mt-2 text-sm text-sand-700">
         Version en vigueur au 22 décembre 2026.
       </p>
 
-      <div className="mt-8 space-y-8 text-sm leading-relaxed text-brand-900/80">
+      <div className="mt-8 space-y-8 text-body leading-relaxed text-sand-700">
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             1. Responsable du traitement
           </h2>
           <p className="mt-2">
             Le vendeur identifié en bas de page est responsable des traitements
             décrits ici. Contact : la{" "}
-            <Link href="/contact" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/contact" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
               page de contact
             </Link>
             .
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             2. Données collectées
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             3. Finalités et bases légales
           </h2>
           <p className="mt-2">
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             4. Destinataires
           </h2>
           <p className="mt-2">
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             5. Durée de conservation
           </h2>
           <p className="mt-2">
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             6. Vos droits
           </h2>
           <p className="mt-2">
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">7. Sécurité</h2>
+          <h2 className="text-lead font-semibold tracking-tight text-ink">7. Sécurité</h2>
           <p className="mt-2">
             Les mots de passe sont hachés, les sessions signées et l&apos;accès aux
             données est limité par rôle et contrôlé côté serveur.

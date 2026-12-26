@@ -17,17 +17,17 @@ export const metadata: Metadata = {
  */
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+    <main className="mx-auto max-w-[68ch] px-4 py-10 md:py-14">
+      <h1 className="font-display text-title font-semibold tracking-tight text-ink">
         Conditions générales de vente
       </h1>
-      <p className="mt-2 text-sm text-brand-900/75">
+      <p className="mt-2 text-sm text-sand-700">
         Version en vigueur au 22 décembre 2026.
       </p>
 
-      <div className="mt-8 space-y-8 text-sm leading-relaxed text-brand-900/80">
+      <div className="mt-8 space-y-8 text-body leading-relaxed text-sand-700">
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">1. Objet</h2>
+          <h2 className="text-lead font-semibold tracking-tight text-ink">1. Objet</h2>
           <p className="mt-2">
             Les présentes conditions régissent la vente à distance des produits
             proposés sur le site Sallatix aux clients consommateurs au Maroc. Toute
@@ -37,7 +37,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             2. Produits et disponibilité
           </h2>
           <p className="mt-2">
@@ -50,7 +50,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">3. Prix</h2>
+          <h2 className="text-lead font-semibold tracking-tight text-ink">3. Prix</h2>
           <p className="mt-2">
             Les prix sont indiqués en dirhams marocains (MAD), toutes taxes
             comprises. Le montant total dû, frais de livraison compris lorsqu&apos;ils
@@ -62,7 +62,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             4. Commande et paiement
           </h2>
           <p className="mt-2">
@@ -78,12 +78,12 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">5. Livraison</h2>
+          <h2 className="text-lead font-semibold tracking-tight text-ink">5. Livraison</h2>
           <p className="mt-2">
             La livraison est assurée dans toutes les villes du Maroc sous 2 à 4 jours
             ouvrables après confirmation de la commande. Les modalités et le coût de
             la livraison sont détaillés sur la page{" "}
-            <Link href="/delivery" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/delivery" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
               Livraison
             </Link>{" "}
             et rappelés dans le récapitulatif de commande.
@@ -91,7 +91,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             6. Droit de rétractation et retours
           </h2>
           <p className="mt-2">
@@ -101,7 +101,7 @@ export default function TermsPage() {
             pour exercer son droit de rétractation, sans justification ni pénalité.
             Les conditions, les exclusions (produits d&apos;hygiène descellés) et les
             modalités de remboursement sont précisées sur la page{" "}
-            <Link href="/returns" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/returns" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
               Retours et remboursements
             </Link>
             .
@@ -109,7 +109,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             7. Garanties et produits défectueux
           </h2>
           <p className="mt-2">
@@ -121,7 +121,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             8. Responsabilité
           </h2>
           <p className="mt-2">
@@ -134,13 +134,13 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             9. Données personnelles
           </h2>
           <p className="mt-2">
             Les données collectées servent uniquement à traiter et livrer les
             commandes. Elles sont traitées conformément à la{" "}
-            <Link href="/privacy" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/privacy" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
               politique de confidentialité
             </Link>{" "}
             et à la loi n° 09-08 relative à la protection des personnes physiques à
@@ -149,12 +149,12 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-brand-950">
+          <h2 className="text-lead font-semibold tracking-tight text-ink">
             10. Réclamations et droit applicable
           </h2>
           <p className="mt-2">
             Toute réclamation s&apos;adresse via la{" "}
-            <Link href="/contact" className="font-medium text-brand-600 hover:text-brand-700">
+            <Link href="/contact" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
               page de contact
             </Link>{" "}
             en rappelant la référence de commande. Les présentes conditions sont

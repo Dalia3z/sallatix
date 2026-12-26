@@ -8,12 +8,12 @@ export default function ContactPage() {
   const seller = getSellerIdentity();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
+    <main className="mx-auto max-w-[68ch] px-4 py-10 md:py-14">
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-brand-950">
+        <h1 className="font-display text-title font-semibold tracking-tight text-ink">
           {t.contact.title}
         </h1>
-        <p className="mt-2 text-sm text-brand-900/75">{t.contact.subtitle}</p>
+        <p className="mt-2 text-sm text-sand-700">{t.contact.subtitle}</p>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -29,10 +29,10 @@ export default function ContactPage() {
         ) : null}
       </div>
 
-      <div className="mt-6 rounded-2xl border border-brand-100 bg-surface p-6 shadow-card">
-        <h2 className="text-sm font-semibold text-brand-950">{t.contact.hours}</h2>
-        <p className="mt-1 text-sm text-brand-900/75">{t.contact.hoursValue}</p>
-        <p className="mt-3 text-sm text-brand-900/75">{t.order.payCash}</p>
+      <div className="mt-6 rounded-md border border-sand-200 bg-surface p-6">
+        <h2 className="text-sm font-semibold text-ink">{t.contact.hours}</h2>
+        <p className="mt-1 text-sm text-sand-700">{t.contact.hoursValue}</p>
+        <p className="mt-3 text-sm text-sand-700">{t.order.payCash}</p>
       </div>
     </main>
   );
@@ -48,17 +48,17 @@ function ContactCard({
   href?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-brand-100 bg-surface p-5 text-center shadow-card">
-      <h2 className="text-sm font-semibold text-brand-950">{title}</h2>
+    <div className="rounded-md border border-sand-200 bg-surface p-5 text-center">
+      <h2 className="text-sm font-semibold text-ink">{title}</h2>
       {href ? (
         <a
           href={href}
-          className="mt-1 inline-block text-sm text-brand-600 hover:underline"
+          className="mt-1 inline-block text-sm text-brand-700 underline decoration-brand-300 underline-offset-4"
         >
           {value}
         </a>
       ) : (
-        <p className="mt-1 text-sm text-brand-900/75">{value}</p>
+        <p className="mt-1 text-sm text-sand-700">{value}</p>
       )}
     </div>
   );
