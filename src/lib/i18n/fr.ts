@@ -266,6 +266,22 @@ export const fr = {
       "Chaque commande reçoit un lien de suivi par e-mail, juste après la validation. Ce lien ouvre votre commande, son état et l'adresse de livraison, sans mot de passe.",
     trackingGuest:
       "Vous avez commandé sans compte ? Gardez cet e-mail : le lien reste valable 90 jours. Si vous l'avez perdu, écrivez-nous avec la référence de la commande (elle commence par ORD-).",
+    lookupIntro:
+      "Vous avez déjà commandé et vous voulez savoir où en est votre commande ? Renseignez sa référence et l'e-mail utilisé ce jour-là.",
+    lookupReference: "Référence de la commande",
+    lookupReferenceHint: "Elle commence par ORD- et se trouve dans l'e-mail de confirmation.",
+    lookupEmail: "E-mail utilisé pour la commande",
+    lookupEmailHint: "Celui que vous avez saisi au moment de la commande.",
+    lookupSubmit: "Voir ma commande",
+    lookupSearching: "Recherche…",
+    lookupMissing: "Renseignez la référence et l'e-mail de la commande.",
+    lookupNotFound:
+      "Aucune commande ne correspond à cette référence et à cet e-mail. Vérifiez les deux, ou écrivez-nous en indiquant la référence.",
+    lookupTooMany: (minutes: number) =>
+      `Trop de tentatives. Réessayez dans ${minutes} minute${minutes > 1 ? "s" : ""}, ou écrivez-nous en indiquant la référence.`,
+    lookupPrivacy:
+      "Par sécurité, nous ne dirons jamais si une commande existe : une référence inconnue et un e-mail qui ne correspond pas donnent la même réponse.",
+    lookupExplainerTitle: "Le lien reçu par e-mail",
     successTitle: "Commande enregistrée",
     successBody:
       "Merci pour votre commande. Vous payez en espèces à la livraison ; la confirmation part par e-mail avec le lien de suivi.",
