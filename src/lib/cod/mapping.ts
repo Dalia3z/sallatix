@@ -34,9 +34,6 @@ export type ApplyReport = {
   mappedBefore: number;
   mappedAfter: number;
   remainingUnmapped: number;
-  /** Why the store has more rows than the public catalogue. */
-  byStatus: Record<string, number>;
-  byModeration: Record<string, number>;
 };
 
 type Candidate = { id: string; name: string; codSku: string; source: string };
@@ -53,15 +50,9 @@ export async function applyCodSkuMappings(options: {
   dryRun?: boolean;
 }): Promise<ApplyReport> {
   const storeProducts = await prisma.product.findMany({
-    select: { id: true, name: true, sku: true, codSku: true, status: true, moderationStatus: true },
+    select: { id: true, name: true, sku: true, codSku: true },
   });
   const byId = new Map(storeProducts.map((product) => [product.id, product]));
-  const byStatus: Record<string, number> = {};
-  const byModeration: Record<string, number> = {};
-  for (const product of storeProducts) {
-    byStatus[product.status] = (byStatus[product.status] ?? 0) + 1;
-    byModeration[product.moderationStatus] = (byModeration[product.moderationStatus] ?? 0) + 1;
-  }
 
   const candidates: Candidate[] = [];
 
@@ -86,18 +77,9 @@ export async function applyCodSkuMappings(options: {
     }
   }
 
-  // The same product can arrive twice: once from its own sku field and once
-  // from COD_SKU_MAP. That is one product, not a duplicate listing, so the id is
-  // what gets deduped before any collision check runs.
-  const byProductId = new Map<string, Candidate>();
-  for (const candidate of candidates) {
-    if (!byProductId.has(candidate.id)) byProductId.set(candidate.id, candidate);
-  }
-  const uniqueCandidates = [...byProductId.values()];
-
   const report: ApplyReport = {
     dryRun: options.dryRun === true,
-    candidates: uniqueCandidates.length,
+    candidates: candidates.length,
     wouldWrite: 0,
     written: 0,
     alreadyMapped: 0,
@@ -107,8 +89,6 @@ export async function applyCodSkuMappings(options: {
     mappedBefore: storeProducts.filter((product) => product.codSku).length,
     mappedAfter: 0,
     remainingUnmapped: 0,
-    byStatus: {},
-    byModeration: {},
   };
 
   // Who already owns a COD SKU, and which rows are already mapped.
@@ -119,7 +99,7 @@ export async function applyCodSkuMappings(options: {
 
   const toWrite: Candidate[] = [];
   const seen = new Set<string>();
-  for (const candidate of uniqueCandidates) {
+  for (const candidate of candidates) {
     const product = byId.get(candidate.id)!;
     if (product.codSku) {
       report.alreadyMapped += 1;
@@ -179,9 +159,6 @@ export async function applyCodSkuMappings(options: {
       }
     }
   }
-
-  report.byStatus = byStatus;
-  report.byModeration = byModeration;
 
   const after = await prisma.product.findMany({ select: { codSku: true } });
   report.mappedAfter = after.filter((product) => product.codSku).length;
