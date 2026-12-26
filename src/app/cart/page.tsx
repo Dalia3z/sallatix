@@ -4,7 +4,6 @@ import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import {
   amountUntilFreeDeliveryMinor,
-  deliveryIsCharged,
   getDeliveryConfig,
   resolveOrderTotals,
 } from "@/lib/commerce/delivery";
@@ -155,28 +154,31 @@ export default async function CartPage() {
                 </li>
               ))}
             </ul>
-            <footer className="space-y-1.5 border-t border-sand-200 px-4 py-3">
-              <div className="flex items-center justify-between">
-                <span className="text-body text-sand-600">{t.cart.subtotal}</span>
-                <span className="text-body tabular-nums text-ink">
-                  {formatMinorUnits(group.subtotal, group.lines[0]!.currency)}
-                </span>
-              </div>
-              {group.deliveryFee > 0 ? (
+            {/*
+              The order panel below owns the total, and prints it once above the
+              button. This footer only explains how that number is built, so it
+              shows a subtotal row when there is more than one seller to add up,
+              and a delivery row when delivery is charged. With one seller and
+              free delivery there is nothing to explain, and the footer is gone.
+            */}
+            {groups.length > 1 || group.deliveryFee > 0 ? (
+              <footer className="space-y-1.5 border-t border-sand-200 px-4 py-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-body text-sand-600">{t.cart.delivery}</span>
+                  <span className="text-body text-sand-600">{t.cart.subtotal}</span>
                   <span className="text-body tabular-nums text-ink">
-                    {formatMinorUnits(group.deliveryFee, group.lines[0]!.currency)}
+                    {formatMinorUnits(group.subtotal, group.lines[0]!.currency)}
                   </span>
                 </div>
-              ) : null}
-              <div className="flex items-center justify-between">
-                <span className="text-body font-semibold text-ink">{t.cart.total}</span>
-                <span className="text-body font-semibold tabular-nums text-ink">
-                  {formatMinorUnits(group.total, group.lines[0]!.currency)}
-                </span>
-              </div>
-            </footer>
+                {group.deliveryFee > 0 ? (
+                  <div className="flex items-center justify-between">
+                    <span className="text-body text-sand-600">{t.cart.delivery}</span>
+                    <span className="text-body tabular-nums text-ink">
+                      {formatMinorUnits(group.deliveryFee, group.lines[0]!.currency)}
+                    </span>
+                  </div>
+                ) : null}
+              </footer>
+            ) : null}
           </section>
         ))}
         </div>
@@ -189,14 +191,6 @@ export default async function CartPage() {
             {formatMinorUnits(grandTotal, currency)}
           </span>
         </div>
-        {deliveryIsCharged(delivery) ? (
-          <p className="mt-1 text-right text-meta text-sand-600">
-            {t.cart.itemsPlusDelivery(
-              formatMinorUnits(grandSubtotal, currency),
-              formatMinorUnits(grandTotal - grandSubtotal, currency),
-            )}
-          </p>
-        ) : null}
         {untilFree != null ? (
           <p className="mt-3 rounded-sm bg-brand-50 px-3 py-2 text-center text-meta font-medium text-brand-700">
             {t.cart.addMoreForFree(formatMinorUnits(untilFree, currency))}

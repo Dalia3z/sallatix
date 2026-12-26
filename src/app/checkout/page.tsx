@@ -6,7 +6,6 @@ import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import {
   amountUntilFreeDeliveryMinor,
-  deliveryIsCharged,
   getDeliveryConfig,
   resolveOrderTotals,
 } from "@/lib/commerce/delivery";
@@ -92,40 +91,39 @@ export default async function CheckoutPage() {
   const grandTotal = groups.reduce((sum, g) => sum + g.total, 0);
   const untilFree = amountUntilFreeDeliveryMinor(grandSubtotal, delivery);
 
-  return (
-    <main className="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
-      <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">{t.checkout.title}</h1>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:gap-8">
-        <div className="space-y-4 lg:order-2 lg:col-span-5">
-        {groups.map((group) => (
-          <section
-            key={group.merchantId}
-            className="rounded-md border border-sand-200 bg-surface p-5"
-          >
-            <div className="flex items-center justify-between">
-              {groups.length > 1 ? (
-                <h2 className="text-body font-semibold text-ink">
-                  {group.merchantName}
-                </h2>
-              ) : (
-                <span />
-              )}
-              <span className="text-meta text-sand-600">
-                {t.checkout.itemsCount(group.itemCount)}
-              </span>
-            </div>
-            <ul className="mt-3 space-y-1.5 text-body text-sand-700">
-              {group.lines.map((line, i) => (
-                <li key={i} className="flex justify-between">
-                  <span>
-                    {line.name}
-                    {line.variantName ? ` · ${line.variantName}` : ""} × {line.quantity}
-                  </span>
-                  <span>{formatMinorUnits(line.lineTotal, group.currency)}</span>
-                </li>
-              ))}
-            </ul>
+  const summaryCard = (
+    <div className="space-y-4">
+      {groups.map((group) => (
+        <section
+          key={group.merchantId}
+          className="rounded-md border border-sand-200 bg-surface p-5"
+        >
+          <div className="flex items-center justify-between">
+            {groups.length > 1 ? (
+              <h2 className="text-body font-semibold text-ink">
+                {group.merchantName}
+              </h2>
+            ) : (
+              <span className="text-body font-semibold text-ink">{t.checkout.title}</span>
+            )}
+            <span className="text-meta text-sand-600">
+              {t.checkout.itemsCount(group.itemCount)}
+            </span>
+          </div>
+          <ul className="mt-3 space-y-1.5 text-body text-sand-700">
+            {group.lines.map((line, i) => (
+              <li key={i} className="flex justify-between gap-4">
+                <span>
+                  {line.name}
+                  {line.variantName ? ` · ${line.variantName}` : ""} × {line.quantity}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {formatMinorUnits(line.lineTotal, group.currency)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {groups.length > 1 || group.deliveryFee > 0 ? (
             <div className="mt-3 space-y-1.5 border-t border-sand-200 pt-3 text-body">
               <div className="flex items-center justify-between">
                 <span className="text-sand-600">{t.cart.subtotal}</span>
@@ -141,51 +139,51 @@ export default async function CheckoutPage() {
                   </span>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between font-semibold">
-                <span className="font-semibold text-ink">{t.cart.total}</span>
-                <span className="font-semibold tabular-nums text-ink">
-                  {formatMinorUnits(group.total, group.currency)}
-                </span>
-              </div>
             </div>
-          </section>
-        ))}
+          ) : null}
+        </section>
+      ))}
 
-        <div className="rounded-md border border-sand-200 bg-surface p-5">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="text-body text-sand-600">{t.cart.totalCod}</span>
-            <span className="font-display text-title font-semibold tracking-tight text-clay-600">
-              {formatMinorUnits(grandTotal, currency)}
-            </span>
-          </div>
-          {deliveryIsCharged(delivery) ? (
-            <p className="mt-1 text-right text-meta text-sand-600">
-              {t.cart.itemsPlusDelivery(
-                formatMinorUnits(grandSubtotal, currency),
-                formatMinorUnits(grandTotal - grandSubtotal, currency),
-              )}
+      <div className="rounded-md border border-sand-200 bg-surface p-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="text-body text-sand-600">{t.cart.totalCod}</span>
+          <span className="font-display text-title font-semibold tracking-tight text-clay-600">
+            {formatMinorUnits(grandTotal, currency)}
+          </span>
+        </div>
+        {untilFree != null ? (
+          <p className="mt-3 rounded-sm bg-brand-50 px-3 py-2 text-center text-meta font-medium text-brand-700">
+            {t.cart.addMoreForFree(formatMinorUnits(untilFree, currency))}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+
+  return (
+    <main className="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
+      <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">{t.checkout.title}</h1>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="space-y-4 lg:order-1 lg:col-span-7">
+          {!ctx ? (
+            <p className="rounded-md border border-sand-200 bg-brand-50 px-4 py-3 text-body text-ink">
+              {t.checkout.signInPrompt}{" "}
+              <Link href="/login?next=/checkout" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
+                {t.checkout.signIn}
+              </Link>
+              .
             </p>
           ) : null}
-          {untilFree != null ? (
-            <p className="mt-3 rounded-sm bg-brand-50 px-3 py-2 text-meta font-medium text-brand-700">
-              {t.cart.addMoreForFree(formatMinorUnits(untilFree, currency))}
-            </p>
-          ) : null}
-        </div>
+
+          {/* On a phone the summary is rendered by the form itself, directly
+              above the button that commits the order. From lg it moves to the
+              sticky right column. */}
+          <CheckoutForm signedIn={!!ctx} summary={summaryCard} />
         </div>
 
-        <div className="mt-6 space-y-4 lg:order-1 lg:col-span-7 lg:mt-0">
-      {!ctx ? (
-        <p className="rounded-md border border-sand-200 bg-brand-50 px-4 py-3 text-body text-ink">
-          {t.checkout.signInPrompt}{" "}
-          <Link href="/login?next=/checkout" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
-            {t.checkout.signIn}
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      <CheckoutForm signedIn={!!ctx} />
+        <div className="hidden lg:order-2 lg:col-span-5 lg:block">
+          <div className="lg:sticky lg:top-24">{summaryCard}</div>
         </div>
       </div>
     </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { Spinner } from "@/components/spinner";
 import { createCheckoutAction } from "@/lib/commerce/checkout-actions";
 import { t } from "@/lib/i18n";
@@ -8,7 +8,14 @@ import { t } from "@/lib/i18n";
 const inputClass =
   "mt-1.5 block h-11 w-full rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 focus:border-brand-600";
 
-export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
+export function CheckoutForm({
+  signedIn = true,
+  summary,
+}: {
+  signedIn?: boolean;
+  /** Order summary, rendered above the place-order button on small screens. */
+  summary?: ReactNode;
+}) {
   const [idempotencyKey] = useState(() =>
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -88,6 +95,8 @@ export function CheckoutForm({ signedIn = true }: { signedIn?: boolean }) {
           {t.checkout.noAccount}
         </p>
       ) : null}
+
+      {summary ? <div className="pt-2 lg:hidden">{summary}</div> : null}
 
       <button
         type="submit"
