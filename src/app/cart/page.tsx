@@ -133,7 +133,7 @@ export default async function CartPage() {
                   className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-body font-medium text-ink">
+                    <p className="line-clamp-2 text-body font-medium text-ink">
                       {line.name}
                     </p>
                     {line.variantName ? (
