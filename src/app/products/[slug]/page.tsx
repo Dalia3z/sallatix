@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
 import { ProductTile } from "@/components/product-tile";
 import { ProductGallery } from "@/components/product-gallery";
-import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
@@ -367,61 +366,11 @@ export default async function ProductDetailPage({
         </section>
       ) : null}
 
-      {/* Reviews */}
-      <section className="mt-12 rounded-md border border-sand-200 bg-surface p-5 md:p-6">
-        <h2 className="font-display text-title font-semibold tracking-tight text-ink">
-          {t.product.reviews}
-        </h2>
-
-        {product.reviews.length > 0 ? (
-          <>
-            <div className="mt-2 flex items-center gap-2 text-meta text-sand-600">
-              <StarRating
-                value={
-                  product.reviews.reduce((s, r) => s + r.rating, 0) /
-                  product.reviews.length
-                }
-              />
-              <span>
-                {(
-                  product.reviews.reduce((s, r) => s + r.rating, 0) /
-                  product.reviews.length
-                ).toFixed(1)}{" "}
-                · {t.product.reviewCount(product.reviews.length)}
-              </span>
-            </div>
-            <ul className="mt-4 space-y-4">
-              {product.reviews.map((r, i) => (
-                <li key={i} className="rounded-sm border border-sand-200 p-4">
-                  <div className="flex items-center gap-2">
-                    <StarRating value={r.rating} className="text-xs" />
-                    {r.title ? (
-                      <span className="text-body font-semibold text-ink">{r.title}</span>
-                    ) : null}
-                  </div>
-                  <p className="mt-2 text-body text-sand-700">{r.body}</p>
-                  <p className="mt-2 text-meta text-sand-600">
-                    {r.buyer.name ?? t.product.buyer} ·{" "}
-                    {r.createdAt.toLocaleDateString("fr-MA")}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="mt-2 text-body text-sand-600">{t.product.noReviews}</p>
-        )}
-
-        <div className="mt-6 border-t border-sand-200 pt-4">
-          <h3 className="text-body font-semibold text-ink">{t.product.writeReview}</h3>
-          <p className="mt-1 text-meta text-sand-600">
-            {t.product.reviewAfterPurchase}
-          </p>
-          <div className="mt-3">
-            <ReviewForm productId={product.id} slug={product.slug} />
-          </div>
-        </div>
-      </section>
+      {/* No reviews block. The catalogue has no reviews yet, and an empty
+          "Avis" panel with a star form on every product page reads as a shop
+          nobody has ever bought from. ReviewForm and the review data path stay
+          in the codebase; the section comes back the day there is something to
+          show. */}
 
       {/* Related products */}
       {related.ok && related.data.length > 0 ? (
