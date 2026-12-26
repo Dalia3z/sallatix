@@ -9,7 +9,7 @@
  *      its own records for the products whose names do not resemble COD's
  *      bilingual titles.
  *
- * Name matching is deliberately not used to write anything: it produced zero
+ * Name matching is not used to write anything at all: it produced zero
  * confident matches on this catalogue and guessing is worse than leaving a
  * product unmapped.
  *
