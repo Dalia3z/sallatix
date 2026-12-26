@@ -6,10 +6,10 @@ import { SingleImageUpload } from "@/components/single-image-upload";
 import { createMerchantAction } from "@/lib/auth/merchant-actions";
 
 const inputClass =
-  "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
+  "mt-1.5 block h-11 w-full rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 focus:border-brand-600";
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-xs text-red-600">{message}</p> : null;
+  return message ? <p className="mt-1.5 text-meta text-red-700">{message}</p> : null;
 }
 
 export function OnboardingForm() {
@@ -18,50 +18,50 @@ export function OnboardingForm() {
   return (
     <form action={formAction} className="mt-6 space-y-4">
       <div>
-        <label htmlFor="storeName" className="block text-sm font-medium text-brand-900">
-          Store name
+        <label htmlFor="storeName" className="block text-body font-medium text-ink">
+          Nom de la boutique
         </label>
         <input id="storeName" name="storeName" type="text" required className={inputClass} />
         <FieldError message={state.errors?.storeName} />
       </div>
 
       <div>
-        <label htmlFor="fullName" className="block text-sm font-medium text-brand-900">
-          Full legal name
+        <label htmlFor="fullName" className="block text-body font-medium text-ink">
+          Nom complet, tel qu'il figure sur la CIN
         </label>
         <input id="fullName" name="fullName" type="text" required className={inputClass} />
         <FieldError message={state.errors?.fullName} />
       </div>
 
       <div>
-        <label htmlFor="cinNumber" className="block text-sm font-medium text-brand-900">
-          CIN number
+        <label htmlFor="cinNumber" className="block text-body font-medium text-ink">
+          Numéro de la CIN
         </label>
         <input id="cinNumber" name="cinNumber" type="text" required className={inputClass} />
         <FieldError message={state.errors?.cinNumber} />
       </div>
 
       <div>
-        <span className="block text-sm font-medium text-brand-900">
-          National ID (CIN) photo
+        <span className="block text-body font-medium text-ink">
+          Photo de la CIN
         </span>
         <div className="mt-1">
           <SingleImageUpload
             name="cinImageUrl"
             purpose="kyc"
-            label="Upload CIN photo"
+            label="Envoyer la photo de la CIN"
           />
         </div>
         <FieldError message={state.errors?.cinImageUrl} />
       </div>
 
-      <p className="rounded-lg bg-brand-50 p-3 text-xs text-brand-900/70">
-        Your application will be reviewed by our team. Once approved, you can
-        complete your store and start selling.
+      <p className="rounded-sm border border-sand-200 bg-sand-50 p-3 text-meta text-sand-600">
+        Votre demande est examinée par notre équipe. Une fois acceptée, vous
+        complétez votre boutique et vous commencez à vendre.
       </p>
 
       {state.error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-body text-red-700">
           {state.error}
         </p>
       ) : null}
@@ -69,15 +69,15 @@ export function OnboardingForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand-600 px-5 text-body font-semibold text-white transition-colors duration-150 hover:bg-brand-700 disabled:opacity-60"
       >
         {pending ? (
           <>
             <Spinner />
-            Submitting…
+            Envoi…
           </>
         ) : (
-          "Submit application"
+          "Envoyer ma demande"
         )}
       </button>
     </form>

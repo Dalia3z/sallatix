@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { IconCheck } from "@/components/icons";
 import { Spinner } from "@/components/spinner";
 import { addToCartAction } from "@/lib/cart/cart-actions";
 import { t } from "@/lib/i18n";
@@ -34,7 +35,7 @@ export function AddToCartForm({
 
       {variants && variants.length > 0 ? (
         <div>
-          <span className="block text-sm font-medium text-brand-900">{t.product.option}</span>
+          <span className="block text-meta font-semibold uppercase tracking-[0.12em] text-sand-600">{t.product.option}</span>
           <div className="mt-2 flex flex-wrap gap-2">
             {variants.map((v, i) => (
               <label key={v.id} className="cursor-pointer">
@@ -45,7 +46,7 @@ export function AddToCartForm({
                   defaultChecked={i === 0}
                   className="peer sr-only"
                 />
-                <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/75 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
+                <span className="block rounded-sm border border-sand-300 px-3 py-2 text-body text-sand-700 transition-colors duration-150 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-ink">
                   {v.name}
                   {" · "}
                   {formatMinorUnits(v.priceMinor, currency)}
@@ -65,12 +66,12 @@ export function AddToCartForm({
           defaultValue={1}
           aria-label={t.product.quantity}
           disabled={soldOut}
-          className="w-20 rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500"
+          className="h-12 w-20 rounded-sm border border-sand-300 bg-surface px-3 text-body tabular-nums text-ink outline-none transition-colors duration-150 focus:border-brand-600"
         />
         <button
           type="submit"
           disabled={pending || soldOut}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 transition-colors hover:bg-brand-50 disabled:opacity-60"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-sm border border-ink/15 px-4 text-body font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-out-quad hover:border-ink/30 hover:bg-sand-100 active:translate-y-px disabled:opacity-60"
         >
           {pending ? (
             <>
@@ -86,12 +87,12 @@ export function AddToCartForm({
       </div>
 
       {state.error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-body text-red-600">
           {state.error}
         </p>
       ) : null}
       {state.ok ? (
-        <p className="text-sm font-medium text-green-600">{t.product.added}</p>
+        <p className="inline-flex items-center gap-1.5 text-body font-medium text-brand-700"><IconCheck className="h-4 w-4" />{t.product.added}</p>
       ) : null}
     </form>
   );

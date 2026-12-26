@@ -254,11 +254,10 @@ export async function createOrderAction(
 
   revalidatePath("/account/orders");
 
-  if (!buyerId) {
-    const link = orderLinkPath({ kind: "order", id: orderId });
-    redirect(link ?? "/products");
-  }
-  redirect(`/account/orders/${orderId}`);
+  // Same as the cart flow: the signed link is the confirmation, and it works
+  // with or without a session.
+  const link = orderLinkPath({ kind: "order", id: orderId });
+  redirect(link ? `${link}?confirmation=1` : `/account/orders/${orderId}`);
 }
 
 // ---------------------------------------------------------------------------

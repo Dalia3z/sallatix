@@ -35,12 +35,12 @@ export function CartItemControls({
           max={100}
           defaultValue={quantity}
           aria-label={t.cart.quantity}
-          className="w-16 rounded-lg border border-brand-200 bg-surface px-2 py-1 text-sm text-brand-950 outline-none focus:border-brand-500"
+          className="h-10 w-16 rounded-sm border border-sand-300 bg-surface px-2 text-body tabular-nums text-ink outline-none transition-colors duration-150 focus:border-brand-600"
         />
         <button
           type="submit"
           disabled={updatePending}
-          className="rounded-lg border border-brand-200 px-2.5 py-1 text-sm text-brand-900 hover:bg-brand-50 disabled:opacity-60"
+          className="h-10 rounded-sm border border-sand-300 px-3 text-body text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60"
         >
           {t.cart.update}
         </button>
@@ -50,13 +50,13 @@ export function CartItemControls({
         <button
           type="submit"
           disabled={removePending}
-          className="rounded-lg px-2.5 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
+          className="h-10 rounded-sm px-3 text-body text-red-700 transition-colors duration-150 hover:bg-red-50 disabled:opacity-60"
         >
           {t.cart.remove}
         </button>
       </form>
       {updateState.error ?? removeState.error ? (
-        <p className="text-xs text-red-600">
+        <p className="text-meta text-red-700">
           {updateState.error ?? removeState.error}
         </p>
       ) : null}
@@ -72,12 +72,12 @@ export function ClearCartButton() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900 hover:bg-brand-50 disabled:opacity-60"
+        className="h-10 rounded-sm border border-sand-300 px-3 text-body text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60"
       >
         {t.cart.clear}
       </button>
       {state.error ? (
-        <p className="mt-1 text-xs text-red-600">{state.error}</p>
+        <p className="mt-1 text-meta text-red-700">{state.error}</p>
       ) : null}
     </form>
   );

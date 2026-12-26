@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { verifyEmailVerificationToken } from "@/lib/email/token";
+import { IconCheck } from "@/components/icons";
 
-export const metadata = { title: "Verify email" };
+export const metadata = { title: "Confirmation de l'adresse e-mail" };
 
 export default async function VerifyEmailPage({
   searchParams,
@@ -13,7 +14,7 @@ export default async function VerifyEmailPage({
   const token = sp.token ?? "";
 
   let ok = false;
-  let message = "This verification link is invalid or has expired.";
+  let message = "Ce lien de confirmation n'est plus valide. Demandez-en un nouveau depuis votre compte.";
 
   if (token) {
     const payload = verifyEmailVerificationToken(token);
@@ -30,23 +31,31 @@ export default async function VerifyEmailPage({
           });
         }
         ok = true;
-        message = "Your email has been verified. Thank you!";
+        message = "Votre adresse e-mail est confirmée. Merci !";
       }
     }
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <div className="text-4xl">{ok ? "✅" : "⚠️"}</div>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-brand-950">
-        {ok ? "Email verified" : "Verification failed"}
+    <main className="mx-auto max-w-[460px] px-4 py-16 text-center md:py-20">
+      <span
+        className={`inline-flex h-12 w-12 items-center justify-center rounded-full border ${
+          ok
+            ? "border-brand-200 bg-brand-50 text-brand-700"
+            : "border-sand-300 bg-sand-50 text-sand-600"
+        }`}
+      >
+        <IconCheck className="h-6 w-6" />
+      </span>
+      <h1 className="mt-5 font-display text-title font-semibold tracking-tight text-ink">
+        {ok ? "Adresse confirmée" : "Confirmation impossible"}
       </h1>
-      <p className="mt-2 text-sm text-brand-900/75">{message}</p>
+      <p className="mt-2 text-body text-sand-700">{message}</p>
       <Link
         href="/"
-        className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+        className="mt-7 inline-flex h-12 items-center rounded-sm bg-clay-600 px-6 text-body font-semibold text-white shadow-card transition-[background-color,transform] duration-150 ease-out-quad hover:bg-clay-700 active:translate-y-px"
       >
-        Continue
+        Continuer
       </Link>
     </main>
   );

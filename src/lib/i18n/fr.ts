@@ -57,60 +57,69 @@ export const fr = {
     noResults: (q: string) => `Aucun résultat pour « ${q} »`,
     category: "Catégorie",
     product: "Produit",
+    seeAll: (q: string) => `Voir tous les résultats pour « ${q} »`,
   },
 
   home: {
     carouselLabel: "Images de la boutique",
     slideLabel: (n: number, total: number) => `Afficher l'image ${n} sur ${total}`,
-    // One set per hero photo, matching what the picture actually shows.
+    // One set per hero photo, matching what the picture actually shows. The
+    // promise leads, because on a cash-on-delivery shop that is the question a
+    // first-time buyer is asking before anything else.
     heroSlides: [
       {
-        eyebrow: "Boutique en ligne marocaine",
-        title: "Tout le marché marocain, livré chez vous",
+        eyebrow: "Boutique marocaine",
+        title: "Commandez maintenant, payez à la livraison.",
         subtitle:
-          "Santé, maison, téléphonie et sport. Vous payez à la livraison, partout au Maroc.",
+          "Santé, maison, téléphonie, sport : ce qu'il faut chez soi, livré partout au Maroc en 2 à 4 jours.",
       },
       {
         eyebrow: "Nouveautés",
-        title: "De nouveaux articles chaque semaine",
-        subtitle:
-          "Le colis arrive en 2 à 4 jours ouvrables, payé à la réception.",
+        title: "De nouveaux articles chaque semaine.",
+        subtitle: "Les arrivages de la semaine, en stock, prêts à partir.",
       },
       {
-        eyebrow: "Promotions",
-        title: "Des prix réduits sur une sélection",
-        subtitle:
-          "Les articles dont le prix a baissé, jusqu'à épuisement du stock.",
+        eyebrow: "Prix réduits",
+        title: "Les prix ont baissé sur une sélection.",
+        subtitle: "Des articles à prix réduit, jusqu'à épuisement du stock.",
       },
     ],
-    heroPrimary: "Voir les produits",
-    heroSecondary: "Catégories",
+    heroPrimary: "Voir les articles",
+    heroSecondary: "Parcourir les rayons",
+    // Read by the hero's trust line and again, in full, by the terms band at the
+    // bottom of the page. Order: delivery, payment, returns.
     promises: [
-      { title: "Paiement à la livraison", body: "Aucune carte, aucun paiement en ligne." },
-      { title: "Livraison en 2 à 4 jours", body: "Partout au Maroc, jours ouvrables." },
+      { title: "Livraison 2 à 4 jours", body: "Partout au Maroc, jours ouvrables." },
+      {
+        title: "Paiement à la livraison",
+        body: "Aucune carte, rien à payer avant le colis.",
+      },
       { title: "Retour sous 7 jours", body: "Article complet, non utilisé." },
     ],
-    categoriesTitle: "Nos catégories",
-    categoriesSubtitle: "Quatre rayons, un seul panier, un seul livreur.",
-    categoriesAll: "Toutes les catégories",
-    productsCount: (n: number) => `${n} produit${n > 1 ? "s" : ""}`,
+    categoriesTitle: "Nos rayons",
+    categoriesMeta: (count: number, total: number) =>
+      `${count} rayons · ${total} articles`,
+    categoriesAll: "Tout voir",
+    categoriesAllTile: "Tout le catalogue",
     newTitle: "Nouveautés",
-    newSubtitle: "Les derniers articles ajoutés au catalogue.",
+    newMeta: (n: number) => `${n} derniers articles`,
     newAll: "Tout le catalogue",
     dealsTitle: "Prix réduits",
-    dealsSubtitle: "Les articles dont le prix a baissé en ce moment.",
-    dealsAll: "Voir les promotions",
-    categoryRailSubtitle: (name: string) => `Une sélection de ${name.toLowerCase()}.`,
-    deliveryTitle: "Livraison et paiement",
-    deliverySubtitle:
-      "Les conditions que vous acceptez au moment de commander, sans petites lignes.",
-    deliveryLinks: "Conditions de livraison",
-    returnsLinks: "Retours et remboursements",
-    trackTitle: "Suivre une commande",
-    trackBody:
-      "Chaque commande reçoit un lien de suivi qui fonctionne sans compte. Créez un compte pour retrouver toutes vos commandes au même endroit.",
-    trackPrimary: "Créer un compte",
-    trackSecondary: "Voir mes commandes",
+    dealsMeta: (n: number) => `${n} articles à prix réduit`,
+    dealsAll: "Voir tout",
+    codEyebrow: "Paiement à la livraison",
+    codTitle: "Vous ne payez qu'à la réception.",
+    codBody:
+      "Aucune carte, aucun paiement en ligne. Vous recevez le colis, vous le vérifiez, et vous réglez en espèces au livreur.",
+    // The three terms under the band's headline: a title and one line of fact,
+    // nothing repeated. The delivery line gets the fee the checkout charges,
+    // appended by the page, so it cannot promise something the rule does not do.
+    codFacts: [
+      { title: "Livraison 2 à 4 jours", detail: "Jours ouvrables, partout au Maroc" },
+      { title: "Paiement à la livraison", detail: "En espèces au livreur, rien avant" },
+      { title: "Retour sous 7 jours", detail: "Article complet et non utilisé" },
+    ],
+    codLink: "Livraison et retours",
     unavailable: "Le catalogue est momentanément indisponible. Réessayez dans un instant.",
     empty: "Aucun produit n'est publié pour le moment.",
   },
@@ -127,7 +136,7 @@ export const fr = {
     title: "Tous les produits",
     resultsFor: (q: string) => `Résultats pour « ${q} »`,
     count: (n: number) => `${n} produit${n > 1 ? "s" : ""}`,
-    filtered: "filtré",
+    filtered: "filtres appliqués",
     filters: "Filtres",
     clearAll: "Tout effacer",
     category: "Catégorie",
@@ -148,6 +157,7 @@ export const fr = {
     unavailable: "Le catalogue est momentanément indisponible. Réessayez dans un instant.",
     noResults: "Aucun produit ne correspond à ces filtres.",
     clearFilters: "Effacer les filtres",
+    seeAll: "Voir tous les produits",
     loading: "Chargement…",
   },
 
@@ -216,6 +226,10 @@ export const fr = {
 
   checkout: {
     title: "Commande",
+    product: "Produit",
+    unavailableTitle: "La commande n'est pas disponible",
+    unavailableBody:
+      "Ce produit n'est pas disponible pour le moment. Réessayez dans un instant ou choisissez un autre article.",
     itemsCount: (n: number) => `${n} article${n > 1 ? "s" : ""}`,
     shipping: "Adresse de livraison",
     fullName: "Nom complet",
@@ -248,6 +262,27 @@ export const fr = {
     contactUs: "Nous contacter",
     placed: (date: string) => `Passée le ${date}.`,
     keepLink: "Conservez ce lien : c'est par lui que vous suivez cette commande.",
+    trackingTitle: "Suivre votre commande",
+    trackingBody:
+      "Chaque commande reçoit un lien de suivi par e-mail, juste après la validation. Ce lien ouvre votre commande, son état et l'adresse de livraison, sans mot de passe.",
+    trackingGuest:
+      "Vous avez commandé sans compte ? Gardez cet e-mail : le lien reste valable 90 jours. Si vous l'avez perdu, écrivez-nous avec la référence de la commande (elle commence par ORD-).",
+    lookupIntro:
+      "Vous avez déjà commandé et vous voulez savoir où en est votre commande ? Renseignez sa référence et l'e-mail utilisé ce jour-là.",
+    lookupReference: "Référence de la commande",
+    lookupReferenceHint: "Elle commence par ORD- et se trouve dans l'e-mail de confirmation.",
+    lookupEmail: "E-mail utilisé pour la commande",
+    lookupEmailHint: "Celui que vous avez saisi au moment de la commande.",
+    lookupSubmit: "Voir ma commande",
+    lookupSearching: "Recherche…",
+    lookupMissing: "Renseignez la référence et l'e-mail de la commande.",
+    lookupNotFound:
+      "Aucune commande ne correspond à cette référence et à cet e-mail. Vérifiez les deux, ou écrivez-nous en indiquant la référence.",
+    lookupTooMany: (minutes: number) =>
+      `Trop de tentatives. Réessayez dans ${minutes} minute${minutes > 1 ? "s" : ""}, ou écrivez-nous en indiquant la référence.`,
+    lookupPrivacy:
+      "Par sécurité, nous ne dirons jamais si une commande existe : une référence inconnue et un e-mail qui ne correspond pas donnent la même réponse.",
+    lookupExplainerTitle: "Le lien reçu par e-mail",
     successTitle: "Commande enregistrée",
     successBody:
       "Merci pour votre commande. Vous payez en espèces à la livraison ; la confirmation part par e-mail avec le lien de suivi.",
@@ -295,6 +330,27 @@ export const fr = {
     unavailable: "Les catégories n'ont pas pu être chargées. Réessayez dans un instant.",
   },
 
+  // The buyer's words for an order state, one level deep so each label is a
+  // key the i18n check can see (a nested block reads as a missing key).
+  orderStates: {
+    PENDING_CONFIRMATION: "En attente de confirmation",
+    CONFIRMED: "Confirmée",
+    AWAITING_SHIPMENT_PREPARATION: "En préparation",
+    READY_FOR_PICKUP: "Prête pour l'enlèvement",
+    SHIPMENT_REQUESTED: "Expédition demandée",
+    SHIPPED: "Expédiée",
+    IN_TRANSIT: "En livraison",
+    DELIVERY_ATTEMPTED: "Tentative de livraison",
+    DELIVERED: "Livrée",
+    DELIVERY_DISPUTED: "Livraison contestée",
+    CANCELLATION_REQUESTED: "Annulation demandée",
+    CANCELLED: "Annulée",
+    RETURN_REQUESTED: "Retour demandé",
+    RETURN_IN_TRANSIT: "Retour en cours",
+    RETURNED: "Retournée",
+    CLOSED: "Clôturée",
+  },
+
   account: {
     title: "Mon compte",
     ordersUnavailable: "Vos commandes n'ont pas pu être chargées. Réessayez dans un instant.",
@@ -306,6 +362,20 @@ export const fr = {
     placed: "Passée le",
     placedLower: "Passée le",
     each: "l'unité",
+    signOut: "Se déconnecter",
+    myOrders: "Mes commandes",
+    sellerDashboard: "Espace vendeur",
+    shippingAddress: "Adresse de livraison",
+    history: "Suivi de la commande",
+    subtotal: "Sous-total",
+    total: "Total",
+    cancelOrder: "Annuler la commande",
+    cancelling: "Annulation…",
+    viewProducts: "Voir les produits",
+    orderCount: (n: number) => `${n} commande${n > 1 ? "s" : ""}`,
+    historyUpdate: "Mise à jour de la commande",
+    noHistory: "Aucun événement pour l'instant.",
+    // What the buyer reads instead of the database's state names.
   },
 
   contact: {
@@ -340,6 +410,7 @@ export const fr = {
     rights: (year: number) => `© ${year} Sallatix. Tous droits réservés.`,
     paymentNote: "Paiement à la livraison · Aucune carte bancaire nécessaire",
     serviceTitle: "Service client",
+    navLabel: "Liens du pied de page",
   },
 
   errors: {

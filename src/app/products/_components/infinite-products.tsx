@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLoader } from "@/components/brand-loader";
-import { ProductCard } from "@/components/product-card";
+import { ProductTile } from "@/components/product-tile";
 import type { PublicProduct } from "@/lib/catalog/queries";
 
 /** Infinite-scroll product grid. Loads the next page as the sentinel enters. */
@@ -60,9 +60,13 @@ export function InfiniteProducts({
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((p) => (
-          <ProductCard key={p.id} product={p} />
+          <ProductTile
+            key={p.id}
+            product={p}
+            sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, (max-width: 1279px) 23vw, 18vw"
+          />
         ))}
       </div>
       {!done ? (

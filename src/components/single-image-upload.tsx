@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 export function SingleImageUpload({
   name,
   purpose = "kyc",
-  label = "Upload image",
+  label = "Envoyer une image",
   accept = "image/*",
   defaultImage = null,
 }: {
@@ -37,11 +37,11 @@ export function SingleImageUpload({
         error?: string;
       };
       if (!res.ok || !data.ok || !data.url) {
-        throw new Error(data.error ?? "Upload failed.");
+        throw new Error(data.error ?? "L'envoi a échoué.");
       }
       setUrl(data.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed.");
+      setError(err instanceof Error ? err.message : "L'envoi a échoué.");
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -57,11 +57,11 @@ export function SingleImageUpload({
           <img
             src={url}
             alt=""
-            className="h-20 w-20 rounded-lg border border-brand-100 object-cover"
+            className="h-20 w-20 rounded-sm border border-sand-200 object-cover"
           />
         ) : null}
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-brand-300 bg-brand-50/50 px-4 py-2 text-sm font-medium text-brand-800 hover:bg-brand-50">
-          {busy ? "Uploading…" : label}
+        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-sm border border-dashed border-sand-300 bg-sand-50 px-4 text-body font-medium text-ink hover:border-brand-600 hover:text-brand-700">
+          {busy ? "Envoi…" : label}
           <input
             ref={inputRef}
             type="file"
@@ -76,7 +76,7 @@ export function SingleImageUpload({
             onClick={() => setUrl(null)}
             className="text-xs text-red-600 hover:underline"
           >
-            Remove
+            Retirer
           </button>
         ) : null}
       </div>

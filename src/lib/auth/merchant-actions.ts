@@ -39,12 +39,12 @@ export async function createMerchantAction(
   const cinImageUrl = String(formData.get("cinImageUrl") ?? "").trim();
 
   const errors: Record<string, string> = {};
-  if (!storeName) errors.storeName = "Store name is required.";
-  else if (storeName.length < 2) errors.storeName = "Store name must be at least 2 characters.";
-  else if (storeName.length > 120) errors.storeName = "Store name must be at most 120 characters.";
-  if (!fullName) errors.fullName = "Full legal name is required.";
-  if (!cinNumber) errors.cinNumber = "CIN number is required.";
-  if (!cinImageUrl) errors.cinImageUrl = "Please upload a photo of your national ID (CIN).";
+  if (!storeName) errors.storeName = "Indiquez le nom de votre boutique.";
+  else if (storeName.length < 2) errors.storeName = "Le nom de la boutique fait au moins 2 caractères.";
+  else if (storeName.length > 120) errors.storeName = "Le nom de la boutique fait 120 caractères au maximum.";
+  if (!fullName) errors.fullName = "Indiquez votre nom complet.";
+  if (!cinNumber) errors.cinNumber = "Indiquez le numéro de votre CIN.";
+  if (!cinImageUrl) errors.cinImageUrl = "Envoyez une photo de votre CIN.";
 
   if (Object.keys(errors).length > 0) return { errors };
 

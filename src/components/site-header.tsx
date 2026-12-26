@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { IconBag, IconClose, IconMenu } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { logoutAction } from "@/lib/auth/auth-actions";
@@ -63,24 +64,16 @@ export function SiteHeader({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-100 bg-surface/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-sand-200 bg-surface">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-label={menuOpen ? t.nav.closeMenu : t.nav.menu}
           aria-expanded={menuOpen}
-          className="rounded-lg p-2 text-brand-900 hover:bg-brand-50 md:hidden"
+          className="rounded-sm p-2.5 text-ink transition-colors duration-150 hover:bg-sand-100 md:hidden"
         >
-          {menuOpen ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
-              <path d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+          {menuOpen ? <IconClose className="h-5 w-5" /> : <IconMenu className="h-5 w-5" />}
         </button>
 
         <Link href="/" className="shrink-0" aria-label={`${t.brand.name} – ${t.nav.home}`}>
@@ -95,32 +88,18 @@ export function SiteHeader({
         <SearchAutocomplete
           className="min-w-0 flex-1 sm:justify-center"
           placeholder={t.header.searchShort}
-          inputClassName="w-full min-w-0 rounded-lg border border-brand-200 bg-surface px-2.5 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500 sm:max-w-md sm:px-3"
+          inputClassName="h-10 w-full min-w-0 rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 placeholder:text-sand-500 focus:border-brand-600 sm:max-w-md"
         />
 
         <nav aria-label={t.nav.accountActions} className="ml-auto flex shrink-0 items-center gap-1.5">
           <Link
             href="/cart"
             aria-label={t.header.cartAria(cartCount)}
-            className="relative rounded-lg p-2 text-brand-900 hover:bg-brand-50"
+            className="relative rounded-sm p-2.5 text-ink transition-colors duration-150 hover:bg-sand-100"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-              aria-hidden
-            >
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
+            <IconBag className="h-5 w-5" />
             {cartCount > 0 ? (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-clay-600 px-1 text-meta font-semibold tabular-nums text-white">
                 {cartCount > 99 ? "99+" : cartCount}
               </span>
             ) : null}
@@ -129,14 +108,14 @@ export function SiteHeader({
           <div className="hidden items-center gap-1.5 md:flex">
             {user ? (
               <>
-                <span className="hidden max-w-32 truncate px-2 text-sm font-medium text-brand-900/75 lg:inline">
+                <span className="hidden max-w-32 truncate px-2 text-body font-medium text-sand-600 lg:inline">
                   {t.header.hello(user.name ?? "")}
                 </span>
                 {accountLinks.map((l) => (
                   <Link
                     key={l.href}
                     href={l.href}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                    className="rounded-sm px-3 py-2 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
                   >
                     {l.label}
                   </Link>
@@ -144,7 +123,7 @@ export function SiteHeader({
                 <form action={logoutAction}>
                   <button
                     type="submit"
-                    className="rounded-lg border border-brand-200 px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                    className="rounded-sm border border-sand-300 px-3 py-2 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
                   >
                     {t.header.signOut}
                   </button>
@@ -154,13 +133,13 @@ export function SiteHeader({
               <>
                 <Link
                   href="/login"
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                  className="rounded-sm px-3 py-2 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
                 >
                   {t.header.signIn}
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                  className="rounded-sm bg-brand-600 px-4 py-2 text-body font-medium text-white transition-colors duration-150 hover:bg-brand-700"
                 >
                   {t.header.register}
                 </Link>
@@ -172,7 +151,7 @@ export function SiteHeader({
 
       {/* Category row: the departments the catalogue actually has. */}
       {categories.length > 0 ? (
-        <div className="hidden border-t border-brand-100 md:block">
+        <div className="hidden border-t border-sand-200 md:block">
           <nav
             aria-label={t.nav.categories}
             className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -181,20 +160,20 @@ export function SiteHeader({
               <Link
                 key={c.slug}
                 href={`/categories/${c.slug}`}
-                className="whitespace-nowrap px-3 py-2.5 text-sm font-medium text-brand-900/80 transition-colors hover:text-brand-700"
+                className="whitespace-nowrap px-3 py-2.5 text-body font-medium text-sand-700 transition-colors duration-150 hover:text-brand-700"
               >
                 {c.name}
               </Link>
             ))}
             <Link
               href="/products"
-              className="whitespace-nowrap px-3 py-2.5 text-sm font-medium text-brand-700 hover:text-brand-800"
+              className="whitespace-nowrap px-3 py-2.5 text-body font-medium text-brand-700 transition-colors duration-150 hover:text-brand-800"
             >
               {t.nav.products}
             </Link>
             <Link
               href="/categories"
-              className="ml-auto whitespace-nowrap px-3 py-2.5 text-sm text-brand-900/75 hover:text-brand-900"
+              className="ml-auto whitespace-nowrap px-3 py-2.5 text-body text-sand-600 transition-colors duration-150 hover:text-ink"
             >
               {t.nav.allCategories}
             </Link>
@@ -203,7 +182,7 @@ export function SiteHeader({
       ) : null}
 
       {menuOpen ? (
-        <div className="border-t border-brand-100 bg-surface md:hidden">
+        <div className="border-t border-sand-200 bg-surface md:hidden">
           <div className="space-y-1 px-4 py-3">
             {/* No search field here: the header already carries one on a phone
                 (its own row under the logo), and a second one inside the drawer
@@ -213,7 +192,7 @@ export function SiteHeader({
                 key={c.slug}
                 href={`/categories/${c.slug}`}
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                className="block rounded-sm px-3 py-2.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
               >
                 {c.name}
               </Link>
@@ -221,20 +200,20 @@ export function SiteHeader({
             <Link
               href="/products"
               onClick={() => setMenuOpen(false)}
-              className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+              className="block rounded-sm px-3 py-2.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
             >
               {t.nav.products}
             </Link>
             <Link
               href="/cart"
               onClick={() => setMenuOpen(false)}
-              className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+              className="block rounded-sm px-3 py-2.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
             >
               {t.header.cart} ({cartCount})
             </Link>
             {user ? (
               <>
-                <p className="px-3 pt-1 text-xs font-semibold uppercase tracking-wide text-brand-900/75">
+                <p className="px-3 pt-1 text-meta font-semibold uppercase tracking-[0.12em] text-sand-600">
                   {t.header.hello(user.name ?? "")}
                 </p>
                 {accountLinks.map((l) => (
@@ -242,7 +221,7 @@ export function SiteHeader({
                     key={l.href}
                     href={l.href}
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                    className="block rounded-sm px-3 py-2.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
                   >
                     {l.label}
                   </Link>
@@ -250,7 +229,7 @@ export function SiteHeader({
                 <form action={logoutAction}>
                   <button
                     type="submit"
-                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-900 hover:bg-brand-50"
+                    className="block w-full rounded-sm px-3 py-2.5 text-left text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
                   >
                     {t.header.signOut}
                   </button>
@@ -261,14 +240,14 @@ export function SiteHeader({
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50"
+                  className="block rounded-sm px-3 py-2.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
                 >
                   {t.header.signIn}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                  className="block rounded-sm bg-brand-600 px-3 py-2.5 text-body font-medium text-white transition-colors duration-150 hover:bg-brand-700"
                 >
                   {t.header.register}
                 </Link>

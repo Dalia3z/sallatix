@@ -6,7 +6,14 @@ import type { SellerMerchant } from "@/lib/auth/seller";
 
 /**
  * Seller shell (server component). Distinct from the buyer area and from /admin.
+ *
+ * A tool, not a shopfront: one hairline under the bar, one row of text links,
+ * the shop's own type scale, and nothing decorative between the seller and the
+ * page they came for.
  */
+const navLink =
+  "inline-flex h-10 shrink-0 items-center rounded-sm px-3 text-body text-sand-700 transition-colors duration-150 hover:bg-sand-100 hover:text-ink";
+
 export function SellerShell({
   merchant,
   children,
@@ -15,63 +22,65 @@ export function SellerShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-brand-100 bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <div>
+    <div className="min-h-screen bg-surface">
+      <header className="border-b border-sand-200 bg-surface">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 md:px-6">
+          <div className="flex min-w-0 items-baseline gap-3">
             <Link href="/dashboard" className="flex items-center gap-2">
-              <Logo className="h-8 w-auto" />
-              <span className="text-lg font-bold text-brand-500">Seller</span>
+              <Logo className="h-7 w-auto" />
             </Link>
+            <span className="text-meta font-semibold uppercase tracking-[0.12em] text-sand-600">
+              Vendeur
+            </span>
             {merchant ? (
-              <p className="text-xs text-brand-900/60">{merchant.name}</p>
+              <span className="truncate text-meta text-sand-600">{merchant.name}</span>
             ) : null}
           </div>
           <form action={logoutAction}>
             <button
               type="submit"
-              className="rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900 hover:bg-brand-50"
+              className="inline-flex h-10 items-center rounded-sm border border-sand-300 px-4 text-body font-medium text-ink transition-colors duration-150 hover:border-brand-600 hover:text-brand-700"
             >
-              Sign out
+              Se déconnecter
             </button>
           </form>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
-          <Link href="/dashboard" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-            Overview
+        <nav className="mx-auto flex max-w-[1320px] gap-1 overflow-x-auto px-4 md:px-6">
+          <Link href="/dashboard" className={navLink}>
+            Vue d'ensemble
           </Link>
           {merchant ? (
             merchant.status === "ACTIVE" ? (
               <>
-                <Link href="/dashboard/orders" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-                  Orders
+                <Link href="/dashboard/orders" className={navLink}>
+                  Commandes
                 </Link>
-                <Link href="/dashboard/products" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-                  Products
+                <Link href="/dashboard/products" className={navLink}>
+                  Produits
                 </Link>
-                <Link href="/dashboard/earnings" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-                  Earnings
+                <Link href="/dashboard/earnings" className={navLink}>
+                  Revenus
                 </Link>
-                <Link href="/dashboard/products/new" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-                  New product
+                <Link href="/dashboard/products/new" className={navLink}>
+                  Nouveau produit
                 </Link>
-                <Link href="/dashboard/store" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-                  Store settings
+                <Link href="/dashboard/store" className={navLink}>
+                  Boutique
                 </Link>
               </>
             ) : (
-              <Link href="/dashboard/onboarding" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-                Application
+              <Link href="/dashboard/onboarding" className={navLink}>
+                Ma demande
               </Link>
             )
           ) : (
-            <Link href="/dashboard/onboarding" className="rounded-lg px-3 py-2 text-sm text-brand-900/80 hover:bg-brand-50">
-              Set up store
+            <Link href="/dashboard/onboarding" className={navLink}>
+              Ouvrir ma boutique
             </Link>
           )}
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6">{children}</main>
     </div>
   );
 }

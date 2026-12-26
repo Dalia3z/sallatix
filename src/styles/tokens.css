@@ -1,0 +1,156 @@
+/**
+ * Sallatix design tokens.
+ *
+ * One file, one source of truth. Every colour, type size, radius, shadow and
+ * easing the storefront uses comes from here; no page invents a hex value or a
+ * font size of its own. The values are Tailwind v4 theme tokens, so each one is
+ * available both as a CSS variable (`var(--color-brand-600)`) and as a utility
+ * (`bg-brand-600`, `text-title`, `rounded-md`).
+ *
+ * The palette is built from the two colours already in the logo: the emerald of
+ * the mark and the navy of the wordmark. Nothing else was introduced, so the
+ * shop's screens and its logo finally read as the same brand.
+ *
+ * Contrast: every pair used for text is measured, not guessed. The ratios are
+ * written next to the tokens that carry them.
+ */
+
+@theme {
+  /* ---------------------------------------------------------------------
+   * Brand — the emerald of the logo mark (#0BAC85 sampled from the file).
+   * 50–400 are tints for surfaces and icons; 500–700 carry text and fills;
+   * 800–900 are for the deepest ink-on-green cases.
+   *   white on brand-600 ... 4.55:1  (AA, primary solid)
+   *   white on brand-700 ... 6.58:1
+   *   brand-700 on paper .... 6.16:1 (links)
+   * ------------------------------------------------------------------- */
+  --color-brand-50: #e9f8f1;
+  --color-brand-100: #c9efdf;
+  --color-brand-200: #97e0c6;
+  --color-brand-300: #5ecba8;
+  --color-brand-400: #26b48a;
+  --color-brand-500: #0fa37c;
+  --color-brand-600: #0b8666;
+  --color-brand-700: #086a52;
+  --color-brand-800: #075343;
+  --color-brand-900: #063d32;
+  --color-brand-950: #05291f;
+
+  /* ---------------------------------------------------------------------
+   * Sand — the warm neutral. A shop that sells household goods should not sit
+   * on a cold grey; these carry a little yellow so paper reads as paper.
+   *   50  page background          100-200  borders and quiet fills
+   *   300-400 non-text decoration only (sand-400 on white is 2.5:1)
+   *   600 muted text (6.00:1 on paper)   700-900 body and headings
+   * ------------------------------------------------------------------- */
+  --color-sand-50: #fbf7f0;
+  --color-sand-100: #f4ede2;
+  --color-sand-200: #e8dfd1;
+  --color-sand-300: #d6cab8;
+  --color-sand-400: #b0a28c;
+  --color-sand-500: #8a7c66;
+  --color-sand-600: #6a5d4a;
+  --color-sand-700: #4a4033;
+  --color-sand-800: #2b241c;
+  --color-sand-900: #1a1610;
+
+  /* ---------------------------------------------------------------------
+   * Ink — the navy of the wordmark (#021A37 in the file, lifted so it stays
+   * readable rather than crushing). Used for headings and body text, and for
+   * the one dark band on the homepage.
+   *   ink on paper ......... 16.25:1
+   *   white on ink ......... 17.35:1
+   * ------------------------------------------------------------------- */
+  --color-ink: #0e1b2b;
+  --color-ink-soft: #2a3b4f;
+
+  /* ---------------------------------------------------------------------
+   * Clay — the single accent. It appears on two things and nothing else: the
+   * price, and the one primary action on a screen. Terracotta against the
+   * emerald is the pairing the country's own tiles and pottery use.
+   *   clay-600 on paper .... 5.19:1
+   *   white on clay-600 .... 5.55:1
+   * ------------------------------------------------------------------- */
+  --color-clay-50: #fdf1ec;
+  --color-clay-100: #fadfd3;
+  --color-clay-200: #f4bda7;
+  --color-clay-500: #c9552b;
+  --color-clay-600: #b4441e;
+  --color-clay-700: #983717;
+
+  /* Surfaces. Kept under their old names because the rest of the app reads
+   * them; the values now come from the sand ramp. */
+  --color-surface: #ffffff;
+  --color-surface-muted: #fbf7f0;
+  --color-surface-subtle: #f4ede2;
+
+  /* Amber is gone from the storefront; these three names survive only because
+   * the admin and the verification banner still reference them, and they now
+   * resolve to the clay accent so nothing orange survives anywhere. */
+  --color-accent-400: #c9552b;
+  --color-accent-500: #b4441e;
+  --color-accent-600: #983717;
+
+  /* ---------------------------------------------------------------------
+   * Type. Two faces, both self-hosted through next/font from files in
+   * src/app/fonts (41 KB + 30 KB, latin subset only):
+   *   display — Bricolage Grotesque: a grotesque with real quirks in the a, g
+   *             and y, so a headline has a voice. Not Inter, not a template.
+   *   text    — Instrument Sans: neutral enough for prices and labels, and it
+   *             holds up at 15px on a phone.
+   * ------------------------------------------------------------------- */
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-sans);
+
+  /* ---------------------------------------------------------------------
+   * The type scale: five sizes, five fixed line heights. Nothing in the
+   * storefront uses a size that is not on this list.
+   *   meta    12/16  eyebrows, card meta, legal
+   *   body    15/22  running text, card names, form labels
+   *   lead    18/26  prices, standfirsts
+   *   title   26/30  section titles
+   *   display 34-56  the one headline per page
+   * ------------------------------------------------------------------- */
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.625rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.875rem;
+  --text-display: clamp(2.125rem, 5.2vw, 3.5rem);
+  --text-display--line-height: 1.03;
+
+  /* ---------------------------------------------------------------------
+   * Spacing is the 4px grid, and only these steps are used:
+   *   1 = 4   2 = 8   3 = 12   4 = 16   5 = 20   6 = 24
+   *   8 = 32  10 = 40  12 = 48  16 = 64  20 = 80
+   * Gutter: 16px on a phone, 24px from md, 40px on a wide screen.
+   * Section rhythm: 48px between blocks on a phone, 64px from md.
+   * ------------------------------------------------------------------- */
+
+  /* ---------------------------------------------------------------------
+   * Radii. The shop is squared off on purpose: a 6px corner reads as a shop,
+   * a 16px one reads as a dashboard. lg is reserved for the photo frames.
+   * ------------------------------------------------------------------- */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+
+  /* ---------------------------------------------------------------------
+   * Shadows. Two, both barely there: cards do not float in this design, they
+   * sit on the paper, and only the thing under the pointer lifts.
+   * ------------------------------------------------------------------- */
+  --shadow-card: 0 1px 2px rgba(14, 27, 43, 0.05);
+  --shadow-lift: 0 10px 24px -12px rgba(14, 27, 43, 0.28);
+  --shadow-pop: 0 16px 40px -12px rgba(14, 27, 43, 0.32);
+
+  /* ---------------------------------------------------------------------
+   * Motion. Fast enough to feel like a response, slow enough to be seen.
+   * ------------------------------------------------------------------- */
+  --ease-out-quad: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -19,7 +19,7 @@ export function SortControl({ current }: { current: string }) {
       value={current}
       onChange={onChange}
       aria-label={t.listing.sort}
-      className="rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none focus:border-brand-500"
+      className="h-10 rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 focus:border-brand-600"
     >
       <option value="newest">{t.listing.sortNewest}</option>
       <option value="price-asc">{t.listing.sortPriceAsc}</option>

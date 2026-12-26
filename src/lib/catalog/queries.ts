@@ -37,6 +37,9 @@ export interface PublicProduct {
   merchant: { name: string };
   images: Array<{ objectKey: string; altText: string | null }>;
   reviews: Array<{ rating: number }>;
+  /** Set by listPublicProducts, which gets ratings in one grouped query. */
+  ratingAverage?: number | null;
+  reviewCount?: number;
   createdAt: Date;
 }
 
@@ -51,6 +54,10 @@ export interface PublicProductFilters {
 }
 
 const CONDITIONS = new Set(["NEW", "USED", "REFURBISHED"]);
+
+const LIST_TTL_MS = 60_000;
+const LIST_CACHE_MAX = 60;
+const listPageCache = new Map<string, { at: number; data: Paginated<PublicProduct> }>();
 
 export function listPublicProducts(
   page = 1,
@@ -108,6 +115,18 @@ export function listPublicProducts(
       ? { condition: condition as Condition }
       : {}),
   };
+  // The listing is the page that sells, and it is also the page that paid the
+  // most for its data: first byte arrives in ~0.3s and then the grid streams
+  // for another ~1.3s while Prisma runs the count plus the page of products
+  // with five relations each. Holding a page of results for a minute in the
+  // process makes the common case - the same first page, the same few sorts
+  // and filters - cost nothing. A price or stock change lands within a minute.
+  const cacheKey = JSON.stringify([safePage, safeSize, filters]);
+  const cached = listPageCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < LIST_TTL_MS) {
+    return Promise.resolve({ ok: true as const, data: cached.data });
+  }
+
   return safeQuery(async (): Promise<Paginated<PublicProduct>> => {
     const [total, items] = await Promise.all([
       prisma.product.count({ where }),
@@ -133,21 +152,48 @@ export function listPublicProducts(
             orderBy: { position: "asc" },
             take: 1,
           },
-          reviews: {
-            where: { status: "PUBLISHED", type: "PRODUCT" },
-            select: { rating: true },
-          },
           createdAt: true,
         },
       }),
     ]);
-    return {
-      items,
+
+    // Ratings, for just the products on this page, in one grouped query. The
+    // old select pulled every published review row for each product - a shop
+    // with 200 reviews paid for 200 rows to draw one star.
+    const ids = items.map((item) => item.id);
+    const ratings = ids.length
+      ? await prisma.review.groupBy({
+          by: ["productId"],
+          where: { productId: { in: ids }, status: "PUBLISHED", type: "PRODUCT" },
+          _avg: { rating: true },
+          _count: { _all: true },
+        })
+      : [];
+    const byProduct = new Map(
+      ratings.map((row) => [row.productId, { average: row._avg.rating ?? null, count: row._count._all }]),
+    );
+    const withRatings = items.map((item) => {
+      const rating = byProduct.get(item.id);
+      return {
+        ...item,
+        reviews: [],
+        ratingAverage: rating?.average ?? null,
+        reviewCount: rating?.count ?? 0,
+      };
+    });
+    const pageResult = {
+      items: withRatings,
       total,
       page: safePage,
       pageSize: safeSize,
       totalPages: Math.max(1, Math.ceil(total / safeSize)),
     };
+    listPageCache.set(cacheKey, { at: Date.now(), data: pageResult });
+    if (listPageCache.size > LIST_CACHE_MAX) {
+      const oldest = [...listPageCache.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+      if (oldest) listPageCache.delete(oldest[0]);
+    }
+    return pageResult;
   });
 }
 
@@ -341,6 +387,51 @@ export function listActiveCategoriesWithCounts() {
       productCount: row._count.products,
     }));
   });
+}
+
+/**
+ * The header's category row, cached in the process for a minute.
+ *
+ * The root layout renders this on every request, and reading it live meant one
+ * database round trip in front of every dynamically rendered page: the listing,
+ * the cart, checkout, the sign-in form. Measured on the deployed build that was
+ * about 0.75s of time-to-first-byte on all of them, paid by every visitor, for
+ * a list of six category names that changes a few times a year.
+ *
+ * A minute of staleness on a nav row is invisible; three quarters of a second
+ * in front of checkout is not. A failed read keeps the last good list rather
+ * than blanking the nav.
+ */
+const NAV_TTL_MS = 60_000;
+
+export interface NavCategory {
+  name: string;
+  slug: string;
+}
+
+let navCategoriesCache: { at: number; data: NavCategory[] } | null = null;
+
+export async function listNavCategories(): Promise<NavCategory[]> {
+  const now = Date.now();
+  if (navCategoriesCache && now - navCategoriesCache.at < NAV_TTL_MS) {
+    return navCategoriesCache.data;
+  }
+
+  const result = await safeQuery(() =>
+    prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { position: "asc" },
+      select: { name: true, slug: true },
+    }),
+  );
+
+  if (!result.ok) return navCategoriesCache?.data ?? [];
+
+  const data = result.data
+    .filter((c) => c.name.trim().length > 0)
+    .slice(0, 6);
+  navCategoriesCache = { at: now, data };
+  return data;
 }
 
 export function listActiveCategories() {

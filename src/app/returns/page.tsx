@@ -13,19 +13,19 @@ export default function ReturnsPage() {
   const delivery = deliveryCopy();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-950">
+    <main className="mx-auto max-w-[68ch] px-4 py-10 md:py-14">
+      <h1 className="font-display text-title font-semibold tracking-tight text-ink">
         Retours et remboursements
       </h1>
-      <p className="mt-2 text-sm text-brand-900/75">
+      <p className="mt-2 text-sm text-sand-700">
         Ce que vous pouvez renvoyer, dans quel délai, et comment vous êtes remboursé.
       </p>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Délai de retour
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Vous disposez de <span className="font-semibold">7 jours</span> à compter
           de la réception du colis pour demander un retour, sans avoir à justifier
           votre décision.
@@ -33,10 +33,10 @@ export default function ReturnsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Conditions
         </h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-brand-900/80">
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-sand-700">
           <li>
             L&apos;article doit être complet, non utilisé et dans son emballage
             d&apos;origine, avec ses éventuels accessoires.
@@ -54,12 +54,12 @@ export default function ReturnsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Comment demander un retour
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Écrivez-nous depuis la{" "}
-          <Link href="/contact" className="font-medium text-brand-600 hover:text-brand-700">
+          <Link href="/contact" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
             page de contact
           </Link>{" "}
           en indiquant la référence de la commande (par exemple{" "}
@@ -70,10 +70,10 @@ export default function ReturnsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Frais de retour
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Le retour est gratuit lorsque l&apos;article est défectueux, incomplet ou
           ne correspond pas à la commande. Dans les autres cas, les frais de renvoi
           sont à la charge du client.
@@ -81,32 +81,32 @@ export default function ReturnsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Livraison et paiement
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">{delivery.feeParagraph}</p>
-        <p className="mt-2 text-sm text-brand-900/80">{delivery.paymentParagraph}</p>
+        <p className="mt-2 text-sm text-sand-700">{delivery.feeParagraph}</p>
+        <p className="mt-2 text-sm text-sand-700">{delivery.paymentParagraph}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Remboursement
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Les commandes sont payées en espèces à la livraison. Après réception et
           contrôle de l&apos;article retourné, le remboursement est effectué sous 7
           jours ouvrables, en espèces ou par virement bancaire, selon ce que vous
           préférez. Nous vous confirmons le montant et la date par e-mail ou par
           téléphone.
         </p>
-        <p className="mt-2 text-sm text-brand-900/80">{delivery.returnParagraph}</p>
+        <p className="mt-2 text-sm text-sand-700">{delivery.returnParagraph}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold tracking-tight text-brand-950">
+        <h2 className="text-lead font-semibold tracking-tight text-ink">
           Article non retiré
         </h2>
-        <p className="mt-2 text-sm text-brand-900/80">
+        <p className="mt-2 text-sm text-sand-700">
           Si le colis revient après plusieurs tentatives de livraison ou un refus,
           la commande est annulée et aucun montant n&apos;est dû. Les frais de
           transport aller-retour restent à la charge du client en cas de refus

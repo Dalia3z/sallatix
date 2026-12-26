@@ -71,9 +71,9 @@ export async function createCheckoutAction(
   revalidatePath("/account/orders");
   revalidatePath("/", "layout");
 
-  if (!ctx) {
-    const link = orderLinkPath({ kind: "group", id: result.groupId });
-    redirect(link ?? "/products");
-  }
-  redirect(`/checkout/success/${result.groupId}`);
+  // Every buyer lands on the confirmation the link token carries, signed in or
+  // not. A guest has no session to read their order back from, so sending them
+  // to an account page would lose them the order they just placed.
+  const link = orderLinkPath({ kind: "group", id: result.groupId });
+  redirect(link ? `${link}?confirmation=1` : `/checkout/success/${result.groupId}`);
 }

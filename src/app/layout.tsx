@@ -1,13 +1,52 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { TopProgressBar } from "@/components/top-progress-bar";
-import { listActiveCategories } from "@/lib/catalog/queries";
+import { listNavCategories } from "@/lib/catalog/queries";
 import { htmlLang } from "@/lib/i18n";
 import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { appBaseUrl } from "@/lib/site-url";
 import "./globals.css";
+
+/**
+ * The two faces, served from this deployment and from nowhere else.
+ *
+ * They are files in `src/app/fonts`, not a call to a font CDN: the build needs
+ * no network, the browser makes no third-party request, and there is no
+ * render-blocking stylesheet from someone else's domain. Both are variable
+ * files cut to the latin subset (the French accents live there), 41 KB and
+ * 30 KB, and both are preloaded because both are painted above the fold.
+ *
+ * `adjustFontFallback` gives the pre-swap text Arial's metrics, so the swap
+ * moves nothing: CLS stays at 0 rather than the usual jump when a web font
+ * lands.
+ *
+ * Display: Bricolage Grotesque — a grotesque with quirks in the a, g and y.
+ * Text: Instrument Sans — quiet at 15px on a phone, clear in a price.
+ */
+const bricolage = localFont({
+  src: "./fonts/bricolage.woff2",
+  variable: "--font-bricolage",
+  weight: "400 800",
+  style: "normal",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: "Arial",
+  fallback: ["Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+});
+
+const instrument = localFont({
+  src: "./fonts/instrument.woff2",
+  variable: "--font-instrument",
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: "Arial",
+  fallback: ["Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   // Absolute URLs for canonical links and link previews. Without it Next warns
@@ -44,7 +83,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#187e66",
+  themeColor: "#0b8666",
 };
 
 export default async function RootLayout({
@@ -54,17 +93,13 @@ export default async function RootLayout({
   // the site dynamic and uncacheable, including the product pages that are the
   // whole point of the edge cache. The header asks /api/session for the cart
   // count and the account state from the browser instead (see SiteChrome).
-  const categories = await listActiveCategories();
-
-  // The header's category row is real catalogue data. Empty on a database
-  // hiccup, which simply hides the row instead of showing an empty bar.
-  const navCategories = (categories.ok ? categories.data : [])
-    .filter((c) => c.name.trim().length > 0)
-    .slice(0, 6)
-    .map((c) => ({ name: c.name, slug: c.slug }));
+  // The header's category row is real catalogue data, cached for a minute in
+  // listNavCategories: it is the same six names on every page, and reading it
+  // live put a database round trip in front of every dynamic route.
+  const navCategories = await listNavCategories();
 
   return (
-    <html lang={htmlLang} dir="ltr">
+    <html lang={htmlLang} dir="ltr" className={`${bricolage.variable} ${instrument.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <script
           type="application/ld+json"
@@ -76,7 +111,12 @@ export default async function RootLayout({
           <TopProgressBar />
         </Suspense>
         <SiteChrome categories={navCategories} />
-        <div className="flex-1">{children}</div>
+        {/* No flex-1 here on purpose. Growing this wrapper pinned the footer to
+            the bottom of the viewport, which on a short page (the category index)
+            left a band of empty paper between the last row and the footer. The
+            footer now follows the content, and because it sits on the same paper
+            as the page, a short page simply ends instead of showing a seam. */}
+        <div>{children}</div>
         <SiteFooter />
       </body>
     </html>
