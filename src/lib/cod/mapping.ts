@@ -34,6 +34,9 @@ export type ApplyReport = {
   mappedBefore: number;
   mappedAfter: number;
   remainingUnmapped: number;
+  /** Why the store has more rows than the public catalogue. */
+  byStatus: Record<string, number>;
+  byModeration: Record<string, number>;
 };
 
 type Candidate = { id: string; name: string; codSku: string; source: string };
@@ -77,9 +80,32 @@ export async function applyCodSkuMappings(options: {
     }
   }
 
+  // The same product can arrive twice: once from its own sku field and once from
+  // the publishing agent's list. That is one product, not a duplicate listing, so
+  // the id is deduped before any collision check runs.
+  const seenIds = new Set<string>();
+  const uniqueCandidates: Candidate[] = [];
+  for (const candidate of candidates) {
+    if (seenIds.has(candidate.id)) continue;
+    seenIds.add(candidate.id);
+    uniqueCandidates.push(candidate);
+  }
+
+  const statusGroups = await prisma.product.groupBy({ by: ["status"], _count: { _all: true } });
+  const moderationGroups = await prisma.product.groupBy({
+    by: ["moderationStatus"],
+    _count: { _all: true },
+  });
+  const byStatus: Record<string, number> = Object.fromEntries(
+    statusGroups.map((group) => [group.status, group._count._all]),
+  );
+  const byModeration: Record<string, number> = Object.fromEntries(
+    moderationGroups.map((group) => [group.moderationStatus, group._count._all]),
+  );
+
   const report: ApplyReport = {
     dryRun: options.dryRun === true,
-    candidates: candidates.length,
+    candidates: uniqueCandidates.length,
     wouldWrite: 0,
     written: 0,
     alreadyMapped: 0,
@@ -89,6 +115,8 @@ export async function applyCodSkuMappings(options: {
     mappedBefore: storeProducts.filter((product) => product.codSku).length,
     mappedAfter: 0,
     remainingUnmapped: 0,
+    byStatus,
+    byModeration,
   };
 
   // Who already owns a COD SKU, and which rows are already mapped.
@@ -99,7 +127,7 @@ export async function applyCodSkuMappings(options: {
 
   const toWrite: Candidate[] = [];
   const seen = new Set<string>();
-  for (const candidate of candidates) {
+  for (const candidate of uniqueCandidates) {
     const product = byId.get(candidate.id)!;
     if (product.codSku) {
       report.alreadyMapped += 1;

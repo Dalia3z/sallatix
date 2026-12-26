@@ -1,14 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader, type HeaderUser } from "@/components/site-header";
+import { SiteChrome } from "@/components/site-chrome";
 import { TopProgressBar } from "@/components/top-progress-bar";
-import { VerifyEmailBanner } from "@/components/verify-email-banner";
 import { getSellerIdentity } from "@/components/seller-identity";
-import { prisma } from "@/lib/db";
-import { getAuthContext } from "@/lib/auth/authorize";
-import { getSellerMerchant } from "@/lib/auth/seller";
-import { getCartCount } from "@/lib/cart/cart-service";
 import { listActiveCategories } from "@/lib/catalog/queries";
 import { htmlLang } from "@/lib/i18n";
 import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
@@ -56,25 +51,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [ctx, cartCount, categories] = await Promise.all([
-    getAuthContext(),
-    getCartCount(),
-    listActiveCategories(),
-  ]);
-
-  let user: HeaderUser | null = null;
-  let emailVerified = true;
-  if (ctx) {
-    const [isSeller, profile] = await Promise.all([
-      getSellerMerchant(ctx.userId),
-      prisma.user.findUnique({
-        where: { id: ctx.userId },
-        select: { name: true, emailVerifiedAt: true },
-      }),
-    ]);
-    user = { role: ctx.role, isSeller: !!isSeller, name: profile?.name ?? null };
-    emailVerified = !!profile?.emailVerifiedAt;
-  }
+  // Deliberately session-free. Reading the session here would make every page on
+  // the site dynamic and uncacheable, including the product pages that are the
+  // whole point of the edge cache. The header asks /api/session for the cart
+  // count and the account state from the browser instead (see SiteChrome).
+  const categories = await listActiveCategories();
 
   // The header's category row is real catalogue data. Empty on a database
   // hiccup, which simply hides the row instead of showing an empty bar.
@@ -97,13 +78,7 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <TopProgressBar />
         </Suspense>
-        {!emailVerified ? <VerifyEmailBanner /> : null}
-        <SiteHeader
-          cartCount={cartCount}
-          user={user}
-          categories={navCategories}
-          phone={seller.phone}
-        />
+        <SiteChrome categories={navCategories} phone={seller.phone} />
         <div className="flex-1">{children}</div>
         <SiteFooter />
       </body>

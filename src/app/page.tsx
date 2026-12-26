@@ -11,7 +11,10 @@ import {
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { t } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
+// Catalogue pages are cached at the edge and rebuilt in the background. The
+// layout no longer reads the session, so this is safe: nothing on the page
+// differs per visitor. Cart, checkout, account, order and admin stay dynamic.
+export const revalidate = 300;
 
 // The root layout supplies the title and description; the homepage is the one
 // page that is the canonical version of itself.

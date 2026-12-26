@@ -8,7 +8,10 @@ export const metadata: Metadata = {
   description: "Toutes les catégories du catalogue Sallatix.",
 };
 
-export const dynamic = "force-dynamic";
+// Catalogue pages are cached at the edge and rebuilt in the background. The
+// layout no longer reads the session, so this is safe: nothing on the page
+// differs per visitor. Cart, checkout, account, order and admin stay dynamic.
+export const revalidate = 300;
 
 /**
  * The full category index.
