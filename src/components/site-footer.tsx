@@ -14,9 +14,10 @@ import { t } from "@/lib/i18n";
  *
  * Rebuilt in the stage-1 system, so it obeys the same rules as the homepage:
  * the words are left-aligned (a footer is a column of text, not a poster), the
- * column titles are small caps labels rather than another heading size, the
- * links are body-sized ink that goes emerald on hover, and the only accent is
- * the clay that marks the payment note. The phone number is the one loud thing
+ * column titles are small caps labels rather than another heading size, and the
+ * links are body-sized ink that goes emerald on hover. The clay accent stays
+ * where the tokens say it may - the price and the primary action - so the legal
+ * line is ink with a small emerald glyph. The phone number is the one loud thing
  * in the block, because it is the one thing a buyer actually reaches for.
  *
  * On a phone: brand and service first, then Acheter and Aide side by side, then
@@ -113,8 +114,8 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-sand-200 pt-6 md:mt-12 md:flex-row md:items-center md:justify-between">
           <p className="text-meta text-sand-600">{t.footer.rights(year)}</p>
-          <p className="inline-flex items-center gap-1.5 text-meta font-medium text-clay-600">
-            <IconCash className="h-4 w-4" />
+          <p className="inline-flex items-center gap-1.5 text-meta font-medium text-ink">
+            <IconCash className="h-4 w-4 text-brand-700" />
             {t.footer.paymentNote}
           </p>
         </div>
