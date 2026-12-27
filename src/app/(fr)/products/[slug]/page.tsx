@@ -144,7 +144,6 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const t = getT(locale);
-  const displayName = localizedProductName(locale, product);
   const CONDITION_LABEL: Record<string, string> = {
     NEW: t.card.conditionNew,
     USED: t.card.conditionUsed,
@@ -169,6 +168,8 @@ export default async function ProductDetailPage({
 
   const product = result.data;
   if (!product) notFound();
+
+  const displayName = localizedProductName(locale, product);
 
   const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
 

@@ -40,6 +40,7 @@ export async function lookupOrderAction(
   _prev: LookupState,
   formData: FormData,
 ): Promise<LookupState> {
+  const t = getT(await requestLocale());
   const reference = normalizeReference(String(formData.get("reference") ?? ""));
   const email = String(formData.get("email") ?? "").trim();
 
