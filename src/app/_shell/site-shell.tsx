@@ -35,6 +35,50 @@ const bricolage = localFont({
   fallback: ["Arial", "ui-sans-serif", "system-ui", "sans-serif"],
 });
 
+/**
+ * Arabic, self-hosted for the same reason as the Latin faces: no third-party
+ * request at runtime and no build that depends on someone else's CDN.
+ *
+ * IBM Plex Sans Arabic: a humanist Arabic with real 400/500/600/700 weights,
+ * drawn to sit beside a Latin grotesque rather than compete with it. Its
+ * letterforms stay open at 13px, which is where Arabic usually fills in and
+ * turns into a grey band, and the headline weight reads as a headline without
+ * the calligraphic heaviness that made the inherited Latin fallback look wrong.
+ *
+ * Two families are declared, not one: the Arabic subset carries no Latin glyphs,
+ * so prices, model numbers and brand names ("MAD", "Kemei KM-034") are drawn by
+ * the Latin subset of the same family, then by Instrument Sans.
+ */
+const arabic = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-arabic-400-arabic.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-arabic-500-arabic.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex-arabic-600-arabic.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/ibm-plex-arabic-700-arabic.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-arabic",
+  display: "swap",
+  // Only the Arabic tree uses it; preloading it in the French tree would spend
+  // bytes on a font those pages never reference.
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["Segoe UI", "Noto Naskh Arabic", "Arial", "sans-serif"],
+});
+
+const arabicLatin = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-arabic-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-arabic-500-latin.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex-arabic-600-latin.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/ibm-plex-arabic-700-latin.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-arabic-latin",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["Arial", "sans-serif"],
+});
+
 const instrument = localFont({
   src: "../fonts/instrument.woff2",
   variable: "--font-instrument",
@@ -71,7 +115,11 @@ export async function SiteShell({
     <html
       lang={htmlLang(locale)}
       dir={direction(locale)}
-      className={`${bricolage.variable} ${instrument.variable}`}
+      className={
+        locale === "ar"
+          ? `${arabic.variable} ${arabicLatin.variable} ${bricolage.variable} ${instrument.variable}`
+          : `${bricolage.variable} ${instrument.variable}`
+      }
     >
       <body className="flex min-h-screen flex-col antialiased">
         <script

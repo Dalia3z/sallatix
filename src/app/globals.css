@@ -126,10 +126,33 @@
  * glyphs, and the alternative is a third web font on every page for a script
  * whose system faces are already good on iOS, Android and Windows.
  * ------------------------------------------------------------------------- */
+/* Arabic is set in IBM Plex Sans Arabic, self-hosted in src/app/fonts and
+   declared in the Arabic root layout. The Arabic subset carries no Latin
+   glyphs, so the same family's Latin subset follows it for prices, model
+   numbers and brand names, and Instrument Sans after that. */
+[lang="ar"] body,
 [dir="rtl"] body {
   font-family:
-    "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic",
-    var(--font-instrument), Arial, sans-serif;
+    var(--font-arabic), var(--font-arabic-latin), var(--font-instrument),
+    "Segoe UI", Arial, sans-serif;
+  /* Arabic sits lower than Latin at the same size: 1.7 keeps the ascenders and
+     the diacritics off the line above without opening the paragraph up. */
+  line-height: 1.7;
+}
+
+/* Headings, in the Arabic tree, are the Arabic family too. Bricolage has no
+   Arabic glyphs, so leaving `font-display` alone would silently fall back to
+   whatever the device has. */
+[lang="ar"] .font-display {
+  font-family: var(--font-arabic), var(--font-arabic-latin), var(--font-instrument), Arial, sans-serif;
+  line-height: 1.35;
+}
+
+/* Arabic is a joined script: any letter-spacing pulls the letters apart and the
+   word stops being a word. The French design uses tracking on eyebrows and
+   headlines, so it is zeroed for the whole Arabic tree rather than per element. */
+[lang="ar"] * {
+  letter-spacing: normal !important;
 }
 
 [dir="rtl"] .ml-auto {
