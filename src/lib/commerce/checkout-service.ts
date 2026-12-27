@@ -20,6 +20,15 @@ export type CheckoutResult =
   | { ok: true; groupId: string }
   | { ok: false; error: string };
 
+/**
+ * The key a cart line is grouped under: one order per seller *and* per supplier,
+ * because a COD Solutions product and a HeroDrop product are two shipments.
+ * Pure and exported so the rule is testable without a database.
+ */
+export function orderGroupKey(merchantId: string, herodropSku: string | null): string {
+  return `${merchantId}:${herodropSku ? "herodrop" : "cod"}`;
+}
+
 function generateOrderReference(): string {
   return `ORD-${randomBytes(4).toString("hex").toUpperCase()}`;
 }
@@ -133,7 +142,13 @@ export async function createCheckout(input: {
             throw new CheckoutError(`"${product.name}" is out of stock.`);
           }
 
-          let group = groups.get(product.merchantId);
+          // One order per seller *and* per supplier. A cart can hold a COD
+          // Solutions product and a HeroDrop product, and neither supplier can
+          // deliver the other's item, so they are two shipments, two orders and
+          // two confirmations. The buyer sees both on the confirmation page and
+          // in the e-mail, each with the line that says who ships it.
+          const groupKey = orderGroupKey(product.merchantId, product.herodropSku);
+          let group = groups.get(groupKey);
           if (!group) {
             group = {
               merchantId: product.merchantId,
@@ -142,7 +157,7 @@ export async function createCheckout(input: {
               deliveryFeeMinor: 0,
               totalMinor: 0,
             };
-            groups.set(product.merchantId, group);
+            groups.set(groupKey, group);
           }
           group.lines.push({
             productId: product.id,

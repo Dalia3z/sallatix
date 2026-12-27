@@ -286,6 +286,11 @@ export const fr = {
     successTitle: "Commande enregistrée",
     successBody:
       "Merci pour votre commande. Vous payez en espèces à la livraison ; la confirmation part par e-mail avec le lien de suivi.",
+    // A checkout can produce one order per supplier. The buyer is told who
+    // ships each one, in plain words, and never that a third party is selling:
+    // it is still Sallatix.
+    shippedByHerodrop: "Expédié par HeroDrop",
+    shippedByWarehouse: "Expédié par nos entrepôts",
     deliveringTo: "Livraison à",
     noAddress: "Aucune adresse sur cette commande.",
     payCash:

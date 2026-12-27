@@ -23,7 +23,9 @@ export default async function CheckoutSuccessPage({
       orders: {
         include: {
           merchant: { select: { name: true } },
-          items: true,
+          // The product is read for one thing: which supplier ships this order,
+          // because a checkout can now produce one order per supplier.
+          items: { include: { product: { select: { herodropSku: true } } } },
         },
         orderBy: { createdAt: "asc" },
       },
@@ -57,6 +59,11 @@ export default async function CheckoutSuccessPage({
               </h2>
               <span className="text-meta tabular-nums text-sand-600">{order.reference}</span>
             </div>
+            <p className="mt-1 text-meta text-sand-600">
+              {order.items.some((item) => item.product?.herodropSku)
+                ? t.order.shippedByHerodrop
+                : t.order.shippedByWarehouse}
+            </p>
             <ul className="mt-3 space-y-1.5 text-body text-sand-700">
               {order.items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4">

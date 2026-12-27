@@ -76,6 +76,9 @@ export async function sendOrderConfirmationForGroup(groupId: string): Promise<vo
           contactEmail: true,
           merchant: { select: { name: true } },
           buyer: { select: { email: true } },
+          // Which supplier ships this order: a checkout can produce one order
+          // per supplier, and the buyer is told so in plain words.
+          items: { select: { product: { select: { herodropSku: true } } } },
         },
       },
     },
@@ -99,7 +102,11 @@ export async function sendOrderConfirmationForGroup(groupId: string): Promise<vo
           .map(
             (order) => `
           <tr>
-            <td style="padding:6px 0;border-bottom:1px solid #e2e8f0">${order.merchant.name} · ${order.reference}</td>
+            <td style="padding:6px 0;border-bottom:1px solid #e2e8f0">${order.merchant.name} · ${order.reference}<br><span style="color:#64748b;font-size:12px">${
+              order.items.some((item) => item.product?.herodropSku)
+                ? "Shipped by HeroDrop"
+                : "Shipped by our warehouse"
+            }</span></td>
             <td style="padding:6px 0;border-bottom:1px solid #e2e8f0;text-align:right">${formatMinorUnits(order.totalMinor, group.currency)}</td>
           </tr>`,
           )
