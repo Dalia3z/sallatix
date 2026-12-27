@@ -22,6 +22,10 @@ export function getCartWithItems(cartId: string) {
                 currency: true,
                 status: true,
                 moderationStatus: true,
+                // The cart needs it for one thing: whether this line is a
+                // HeroDrop product, which decides if the order ships in two
+                // parcels. Nothing else in the cart reads it.
+                herodropSku: true,
                 merchant: { select: { id: true, name: true } },
               },
             },

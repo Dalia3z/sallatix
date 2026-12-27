@@ -32,6 +32,16 @@ interface SellerGroup {
   total: number;
 }
 
+/**
+ * Shown when one cart holds both kinds of product.
+ *
+ * It lives here, next to the rule that decides it, the way delivery.ts owns
+ * its own copy: the sentence and the condition can never drift apart. It does
+ * not name the suppliers, because a buyer deals with Sallatix, not with them.
+ */
+const TWO_PARCELS_NOTICE =
+  "Votre commande arrivera en deux colis séparés, chacun payé à sa livraison.";
+
 export default async function CartPage() {
   const cartId = await resolveCartIdReadOnly();
   const result = cartId ? await getCartWithItems(cartId) : null;
@@ -102,6 +112,15 @@ export default async function CartPage() {
   const grandSubtotal = groups.reduce((sum, g) => sum + g.subtotal, 0);
   const currency = groups[0]!.lines[0]!.currency;
   const untilFree = amountUntilFreeDeliveryMinor(grandSubtotal, delivery);
+
+  // The same rule checkout uses (orderGroupKey in checkout-service): a line is
+  // a HeroDrop product when it carries a HeroDrop SKU, and a warehouse product
+  // otherwise. A cart with both becomes two orders, two parcels and two cash
+  // payments, so the buyer is told here, before the total, instead of finding
+  // out at the door. One supplier only, and the line stays away.
+  const shipsInTwoParcels =
+    cart.items.some((item) => Boolean(item.product.herodropSku)) &&
+    cart.items.some((item) => !item.product.herodropSku);
 
   return (
     <main className="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
@@ -185,6 +204,11 @@ export default async function CartPage() {
 
         <aside className="lg:col-span-5">
       <div className="rounded-md border border-sand-200 bg-surface p-5 lg:sticky lg:top-24">
+        {shipsInTwoParcels ? (
+          <p className="mb-3 rounded-sm bg-brand-50 px-3 py-2 text-center text-meta font-medium text-brand-700">
+            {TWO_PARCELS_NOTICE}
+          </p>
+        ) : null}
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-body text-sand-600">{t.cart.totalCod}</span>
           <span className="font-display text-title font-semibold tracking-tight text-clay-600">
