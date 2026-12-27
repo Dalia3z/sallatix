@@ -84,19 +84,6 @@ export default async function OrderLinkPage({
           </p>
         </div>
       ) : null}
-            {confirmation ? (
-        <div className="mb-6 rounded-md border border-brand-200 bg-brand-50 p-5 text-center">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-surface text-brand-700">
-            <IconCheck className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-display text-lead font-semibold text-ink">
-            {t.order.successTitle}
-          </p>
-          <p className="mx-auto mt-1 max-w-[52ch] text-body text-sand-700">
-            {t.order.successBody}
-          </p>
-        </div>
-      ) : null}
               <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">{t.order.title}</h1>
         <p className="mt-2 text-body text-sand-700">
           {t.order.placed(formatDateTime(group.createdAt))} {t.order.keepLink}
