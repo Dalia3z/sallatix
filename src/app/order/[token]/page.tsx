@@ -59,7 +59,9 @@ export default async function OrderLinkPage({
         orders: {
           include: {
             merchant: { select: { name: true } },
-            items: true,
+            // Which supplier ships this order: one checkout can produce one
+            // order per supplier, and this is the page a guest buyer lands on.
+            items: { include: { product: { select: { herodropSku: true } } } },
           },
           orderBy: { createdAt: "asc" },
         },
@@ -112,6 +114,11 @@ export default async function OrderLinkPage({
                 </h2>
                 <OrderStateBadge state={order.status} />
               </div>
+              <p className="mt-1 text-meta text-sand-600">
+                {order.items.some((item) => item.product?.herodropSku)
+                  ? t.order.shippedByHerodrop
+                  : t.order.shippedByWarehouse}
+              </p>
               <ul className="mt-3 space-y-1.5 text-body text-sand-700">
                 {order.items.map((item) => (
                   <li key={item.id} className="flex justify-between">
