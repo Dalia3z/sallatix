@@ -20,6 +20,8 @@ export interface ProductInput {
   categoryId?: string | null;
   condition?: string;
   sku?: string;
+  /** The supplier SKU at HeroDrop; the push cannot send a product without it. */
+  herodropSku?: string;
   stock?: string;
   weightGrams?: string;
   deliveryFee?: string;
@@ -39,6 +41,7 @@ export interface ValidatedProduct {
   categoryId: string | null;
   condition: "NEW" | "USED" | "REFURBISHED";
   sku: string | null;
+  herodropSku: string | null;
   stock: number;
   weightGrams: number | null;
   deliveryFeeMinor: number | null;
@@ -106,6 +109,7 @@ export function validateProductInput(input: ProductInput): ValidationResult {
   }
 
   const sku = input.sku?.trim() || null;
+  const herodropSku = input.herodropSku?.trim() || null;
 
   let stock = 0;
   const stockRaw = input.stock?.trim() ?? "";
@@ -165,6 +169,7 @@ export function validateProductInput(input: ProductInput): ValidationResult {
       categoryId,
       condition,
       sku,
+      herodropSku,
       stock,
       weightGrams,
       deliveryFeeMinor,

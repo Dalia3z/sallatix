@@ -385,6 +385,10 @@ model Product {
   // The supplier's catalogue SKU (COD Solutions), which is what their order API
   // takes. Null until a product is matched to their catalogue with confidence.
   codSku           String?          @unique
+  // The other supplier this store orders from (HeroDrop). Same contract as
+  // codSku: the push cannot send a product whose HeroDrop SKU is unknown, so a
+  // product sourced from HeroDrop carries it here and nothing guesses it.
+  herodropSku      String?          @unique
   priceMinor       Int
   currency         String           @default("MAD")
   salePriceMinor   Int?
@@ -622,6 +626,7 @@ model Order {
 
   items      OrderItem[]
   codOrder   CodOrder?
+  herodropOrder HerodropOrder?
   events     OrderEvent[]
   shipment   Shipment?
   dispute    Dispute?
@@ -667,6 +672,42 @@ model CodOrder {
 
   @@index([state])
   @@map("cod_orders")
+}
+
+// ---------------------------------------------------------------------------
+// HeroDrop push
+// ---------------------------------------------------------------------------
+
+enum HerodropPushState {
+  PENDING
+  PUSHED
+  FAILED
+}
+
+/// One row per store order that should exist at HeroDrop.
+///
+/// The unique orderId is the local idempotency guard, exactly like cod_orders:
+/// a second push of the same order is impossible at the database level. HeroDrop
+/// also dedupes on external_order_id (our order reference), so a retry after a
+/// timeout adopts the order that is already there instead of duplicating it.
+///
+/// There is no lastStatus column on purpose: HeroDrop has no status API. An
+/// order's state is in their dashboard and in their Telegram alerts, so a poll
+/// would have nothing to read and a stored status would be a guess.
+model HerodropOrder {
+  id                  String             @id @default(cuid())
+  orderId             String             @unique
+  order               Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  state               HerodropPushState  @default(PENDING)
+  /// HeroDrop's own order number (HD-xxxxxxxx), returned by a 201.
+  herodropOrderNumber String?
+  lastError           String?
+  attempts            Int                @default(0)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([state])
+  @@map("herodrop_orders")
 }
 
 model OrderItem {

@@ -326,6 +326,7 @@ export function getSellerProduct(merchantId: string, productId: string) {
         description: true,
         brand: true,
         sku: true,
+        herodropSku: true,
         priceMinor: true,
         salePriceMinor: true,
         deliveryFeeMinor: true,
