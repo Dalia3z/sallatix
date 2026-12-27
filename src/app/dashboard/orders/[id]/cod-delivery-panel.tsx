@@ -47,12 +47,28 @@ export function CodDeliveryPanel({
   } | null;
 }) {
   const pendingConfirmation = status === "PENDING_CONFIRMATION";
+  // A cancellation in the store never reaches COD: they have no cancel call, so
+  // the lead stays in their queue and their call centre can still dispatch a
+  // courier for an order the seller already killed. A green "Sent" panel after a
+  // cancellation is how that happens, so it stops being green.
+  const cancelledHere = status === "CANCELLED";
+  const cancellationPending = status === "CANCELLATION_REQUESTED";
 
   let tone = "border-brand-100 bg-surface text-brand-900/80";
   let title = "COD Solutions";
   let body: string;
 
-  if (!cod) {
+  if (cod?.state === "PUSHED" && (cancelledHere || cancellationPending)) {
+    tone = "border-amber-200 bg-amber-50 text-amber-900";
+    const reference = cod.codRef ? `COD reference ${cod.codRef}` : "the order created there";
+    if (cancelledHere) {
+      title = "Cancelled here, still live at COD";
+      body = `You cancelled this order in the store, but COD Solutions was not told: they have no cancel call. ${reference} is still in their dashboard and can still be dispatched to the buyer. Cancel it there.`;
+    } else {
+      title = "The buyer asked to cancel";
+      body = `If you approve the cancellation here, cancel the order at COD Solutions too: ${reference} stays live in their dashboard, because they are not told about it.`;
+    }
+  } else if (!cod) {
     body = pendingConfirmation
       ? "Not sent yet. COD receives the order when you confirm it, not when the buyer submits it."
       : "This order was confirmed before COD was connected, so it was never sent. Send it from the COD dashboard if it is still live.";
@@ -77,7 +93,11 @@ export function CodDeliveryPanel({
     body = "A send is in progress. If this stays here, send it again below.";
   }
 
-  const canRetry = !pendingConfirmation && (!cod || cod.state !== "PUSHED");
+  const canRetry =
+    !pendingConfirmation &&
+    !cancelledHere &&
+    !cancellationPending &&
+    (!cod || cod.state !== "PUSHED");
 
   return (
     <div className={`mt-6 rounded-xl border p-6 shadow-sm ${tone}`}>
