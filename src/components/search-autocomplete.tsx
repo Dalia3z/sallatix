@@ -34,10 +34,9 @@ type Item =
 const DEBOUNCE_MS = 250;
 
 export function SearchAutocomplete({
-  const locale = useLocale();
   className = "",
   inputClassName = "",
-  placeholder = t.header.searchPlaceholder,
+  placeholder,
   onNavigate,
 }: {
   className?: string;
@@ -46,6 +45,10 @@ export function SearchAutocomplete({
   onNavigate?: () => void;
 }) {
   const t = useT();
+  const locale = useLocale();
+  // The default is read here, not in the parameter list: `t` does not exist
+  // until the hook has run.
+  const placeholderText = placeholder ?? t.header.searchPlaceholder;
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -157,7 +160,7 @@ export function SearchAutocomplete({
             if (query.trim().length >= 2 && items.length > 0) setOpen(true);
           }}
           onKeyDown={onKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholderText}
           autoComplete="off"
           aria-label={t.header.searchAria}
           className={inputClassName}
