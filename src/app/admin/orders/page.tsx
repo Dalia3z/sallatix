@@ -74,6 +74,13 @@ export default async function AdminOrdersPage() {
               method: o.paymentMethod,
               total: formatMinorUnits(o.totalMinor, o.currency),
               created: formatDateTime(o.createdAt),
+              ...(canDelete
+                ? {
+                    delete: (
+                      <DeleteOrderForm orderId={o.id} reference={o.reference} />
+                    ),
+                  }
+                : {}),
             }))}
           />
         )}
