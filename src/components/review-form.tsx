@@ -2,9 +2,10 @@
 
 import { useActionState, useState } from "react";
 import { createReviewAction } from "@/lib/commerce/reviews-actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 
 export function ReviewForm({ productId, slug }: { productId: string; slug: string }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(createReviewAction, {});
   const [rating, setRating] = useState(5);
 

@@ -1,10 +1,11 @@
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
 
 /**
  * The buyer's view of an order state. The database speaks in enums
  * (PENDING_CONFIRMATION, AWAITING_SHIPMENT_PREPARATION); a buyer reads French.
  */
 export function orderStateLabel(state: string | null | undefined): string {
+  const t = getT();
   // Written out one state at a time rather than indexed off the dictionary:
   // the i18n check can only see keys that are named, and a bracket access made
   // it report the whole block as missing.
@@ -56,6 +57,7 @@ function dotClass(state: string | null | undefined): string {
 }
 
 export function OrderStateBadge({ state }: { state: string | null | undefined }) {
+  const t = getT();
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border border-sand-200 px-2 py-1 text-meta font-medium text-ink">
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${dotClass(state)}`} />

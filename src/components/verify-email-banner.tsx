@@ -3,10 +3,11 @@
 import { useActionState } from "react";
 import { Spinner } from "@/components/spinner";
 import { resendVerificationAction } from "@/lib/auth/auth-actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 
 /** Banner shown to signed-in users whose email is not yet verified. */
 export function VerifyEmailBanner() {
+  const t = useT();
   const [state, action, pending] = useActionState(resendVerificationAction, {});
 
   return (

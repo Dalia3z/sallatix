@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { IconCash, IconPhone } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getSellerIdentity } from "@/components/seller-identity";
-import { t } from "@/lib/i18n";
+import { getT, type Locale } from "@/lib/i18n";
 
 /**
  * Storefront footer.
@@ -23,7 +23,8 @@ import { t } from "@/lib/i18n";
  * On a phone: brand and service first, then Acheter and Aide side by side, then
  * Informations across the full width, then the legal line.
  */
-export function SiteFooter() {
+export function SiteFooter({ locale = "fr" }: { locale?: Locale } = {}) {
+  const t = getT(locale);
   const seller = getSellerIdentity();
   const year = new Date().getFullYear();
 

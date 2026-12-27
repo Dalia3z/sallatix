@@ -9,7 +9,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
+import { requestLocale } from "@/lib/i18n/request";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { authenticate } from "./login";
@@ -41,6 +42,7 @@ export async function loginAction(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  const t = getT(await requestLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
@@ -74,6 +76,7 @@ export async function registerAction(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  const t = getT(await requestLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
@@ -122,6 +125,7 @@ export async function logoutAction(): Promise<void> {
 export async function resendVerificationAction(
   _prev: AuthFormState,
 ): Promise<AuthFormState> {
+  const t = getT(await requestLocale());
   void _prev;
   const ctx = await getAuthContext();
   if (!ctx) return { error: t.errors.mustSignIn };

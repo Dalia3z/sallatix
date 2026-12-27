@@ -1,21 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { StarRating } from "@/components/star-rating";
 import type { PublicProduct } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { t } from "@/lib/i18n";
+import { getT, type Locale } from "@/lib/i18n";
+import { categoryNameAr, localizedProductName } from "@/lib/i18n/catalog-ar";
 
 function discountPercent(priceMinor: number, salePriceMinor: number | null): number | null {
   if (!salePriceMinor || salePriceMinor >= priceMinor) return null;
   return Math.round(((priceMinor - salePriceMinor) / priceMinor) * 100);
 }
-
-const CONDITION_LABEL: Record<string, string> = {
-  NEW: t.card.conditionNew,
-  USED: t.card.conditionUsed,
-  REFURBISHED: t.card.conditionRefurbished,
-};
 
 /**
  * Product card, built to the pattern the large stores use on a catalogue grid:
@@ -34,7 +29,20 @@ const CONDITION_LABEL: Record<string, string> = {
  *  - no rating is shown when there are no reviews, and no "X sold" claim is
  *    made at all: the store has no such data to show.
  */
-export function ProductCard({ product }: { product: PublicProduct }) {
+export function ProductCard({
+  product,
+  locale = "fr",
+}: {
+  product: PublicProduct;
+  locale?: Locale;
+}) {
+  const t = getT(locale);
+  const name = localizedProductName(locale, product);
+  const CONDITION_LABEL: Record<string, string> = {
+    NEW: t.card.conditionNew,
+    USED: t.card.conditionUsed,
+    REFURBISHED: t.card.conditionRefurbished,
+  };
   const discount = discountPercent(product.priceMinor, product.salePriceMinor);
   const effectivePrice =
     product.salePriceMinor && product.salePriceMinor < product.priceMinor
@@ -58,7 +66,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         {product.images[0]?.objectKey ? (
           <Image
             src={product.images[0].objectKey}
-            alt={product.images[0].altText ?? product.name}
+            alt={product.images[0].altText ?? name}
             fill
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 22vw"
             className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
@@ -66,7 +74,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         ) : (
           <div className="flex h-full items-center justify-center bg-brand-50">
             <span className="select-none text-2xl font-bold text-brand-300">
-              {product.name.trim().charAt(0).toUpperCase()}
+              {name.trim().charAt(0).toUpperCase()}
             </span>
           </div>
         )}
@@ -85,12 +93,12 @@ export function ProductCard({ product }: { product: PublicProduct }) {
 
       <div className="@container flex flex-1 flex-col p-3">
         <h2 className="line-clamp-2 @max-[8em]:line-clamp-4 max-[360px]:line-clamp-4 min-h-[2.5rem] text-[13px] font-medium leading-snug text-brand-950 group-hover:text-brand-700 sm:text-sm">
-          {product.name}
+          {name}
         </h2>
 
         {averageRating != null ? (
           <div className="mt-1 flex items-center gap-1">
-            <StarRating value={averageRating} className="text-[11px]" />
+            <StarRating value={averageRating} className="text-[11px]" locale={locale} />
             <span className="text-[11px] text-brand-900/75">
               ({reviewCount})
             </span>
@@ -109,7 +117,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
             ) : null}
           </div>
           <p className="mt-0.5 line-clamp-2 text-[11px] text-brand-900/75">
-            {product.category?.name ?? t.card.viewProduct}
+            {product.category ? categoryNameAr(product.category) : t.card.viewProduct}
           </p>
           <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700">
             <svg
@@ -126,7 +134,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
               <circle cx="5.5" cy="18.5" r="2.5" />
               <circle cx="18.5" cy="18.5" r="2.5" />
             </svg>
-            {deliveryCopy().badge}
+            {deliveryCopy(locale).badge}
           </p>
         </div>
       </div>

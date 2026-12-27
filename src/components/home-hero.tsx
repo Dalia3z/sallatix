@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { useEffect, useState } from "react";
 import { IconArrowRight, IconCash, IconReturn, IconTruck } from "@/components/icons";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 
 /**
  * The homepage hero.
@@ -32,20 +32,20 @@ const HERO_QUALITY = 60;
 const ROTATE_MS = 6500;
 const WARM_DELAY_MS = 2500;
 
-const SLIDES = [
-  { slug: "moroccan-marketplace", ...t.home.heroSlides[0]! },
-  { slug: "new-drops", ...t.home.heroSlides[1]! },
-  { slug: "deals", ...t.home.heroSlides[2]! },
-] as const;
-
-/** The three facts a cash-on-delivery buyer wants before scrolling. */
-const TRUST = [
-  { Icon: IconCash, label: t.home.promises[1]!.title },
-  { Icon: IconTruck, label: t.home.promises[0]!.title },
-  { Icon: IconReturn, label: t.home.promises[2]!.title },
-];
-
 export function HomeHero() {
+  const t = useT();
+  // Built from the dictionary of the page's language, so the hero speaks the
+  // same language as the rest of the page.
+  const SLIDES = [
+    { slug: "moroccan-marketplace", ...t.home.heroSlides[0]! },
+    { slug: "new-drops", ...t.home.heroSlides[1]! },
+    { slug: "deals", ...t.home.heroSlides[2]! },
+  ] as const;
+  const TRUST = [
+    { Icon: IconCash, label: t.home.promises[1]!.title },
+    { Icon: IconTruck, label: t.home.promises[0]!.title },
+    { Icon: IconReturn, label: t.home.promises[2]!.title },
+  ];
   const [index, setIndex] = useState(0);
   const [warm, setWarm] = useState(false);
   const [hovered, setHovered] = useState(false);

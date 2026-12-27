@@ -79,6 +79,8 @@ function r2RemotePatterns(): Array<{ protocol: "https"; hostname: string }> {
 /** Buyer pages, where the policy is enforced because it was proven on them. */
 const STOREFRONT_ROUTES = [
   "/",
+  "/ar",
+  "/ar/:path*",
   "/products",
   "/products/:path*",
   "/categories",

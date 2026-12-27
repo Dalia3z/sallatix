@@ -1,8 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import type { PublicProduct } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { getT, type Locale } from "@/lib/i18n";
+import { localizedProductName } from "@/lib/i18n/catalog-ar";
 
 function discountPercent(priceMinor: number, salePriceMinor: number | null): number | null {
   if (!salePriceMinor || salePriceMinor >= priceMinor) return null;
@@ -27,12 +29,16 @@ function discountPercent(priceMinor: number, salePriceMinor: number | null): num
  *    from the same rule that charges the money, never a promise written twice.
  */
 export function ProductTile({
+  locale = "fr",
   product,
   sizes = "(max-width: 767px) 46vw, (max-width: 1279px) 22vw, 16vw",
 }: {
+  locale?: Locale;
   product: PublicProduct;
   sizes?: string;
 }) {
+  const t = getT(locale);
+  const name = localizedProductName(locale, product);
   const discount = discountPercent(product.priceMinor, product.salePriceMinor);
   const effectivePrice =
     product.salePriceMinor && product.salePriceMinor < product.priceMinor
@@ -49,7 +55,7 @@ export function ProductTile({
         {image?.objectKey ? (
           <Image
             src={image.objectKey}
-            alt={image.altText ?? product.name}
+            alt={image.altText ?? name}
             fill
             sizes={sizes}
             className="object-contain p-3 transition-transform duration-[450ms] ease-out-quad group-hover:scale-[1.035]"
@@ -57,7 +63,7 @@ export function ProductTile({
         ) : (
           <div className="flex h-full items-center justify-center">
             <span className="select-none font-display text-title font-semibold text-sand-300">
-              {product.name.trim().charAt(0).toUpperCase()}
+              {name.trim().charAt(0).toUpperCase()}
             </span>
           </div>
         )}
@@ -76,7 +82,7 @@ export function ProductTile({
 
       <div className="flex flex-1 flex-col pt-3">
         <h3 className="line-clamp-2 text-body font-medium leading-snug text-ink">
-          {product.name}
+          {name}
         </h3>
         <div className="mt-auto pt-2">
           <p className="flex flex-wrap items-baseline gap-x-2">
@@ -89,7 +95,7 @@ export function ProductTile({
               </span>
             ) : null}
           </p>
-          <p className="mt-0.5 text-meta text-sand-600">{deliveryCopy().badge}</p>
+          <p className="mt-0.5 text-meta text-sand-600">{deliveryCopy(locale).badge}</p>
         </div>
       </div>
     </Link>

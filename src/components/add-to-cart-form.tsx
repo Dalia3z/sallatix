@@ -5,7 +5,7 @@ import { formatMinorUnits } from "@/lib/domain/money";
 import { IconCheck } from "@/components/icons";
 import { Spinner } from "@/components/spinner";
 import { addToCartAction } from "@/lib/cart/cart-actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 
 export interface CartVariantOption {
   id: string;
@@ -15,6 +15,7 @@ export interface CartVariantOption {
 }
 
 export function AddToCartForm({
+  const t = useT();
   productId,
   variants,
   available,

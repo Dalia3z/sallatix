@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { ProductCard } from "@/components/product-card";
+import type { Locale } from "@/lib/i18n";
 import type { PublicProduct } from "@/lib/catalog/queries";
 
 /**
@@ -11,12 +12,14 @@ import type { PublicProduct } from "@/lib/catalog/queries";
  * the row shows what exists, the link is the way into the full list.
  */
 export function ProductRail({
+  locale = "fr",
   title,
   subtitle,
   href,
   linkLabel,
   products,
 }: {
+  locale?: Locale;
   title: string;
   subtitle?: string;
   href: string;
@@ -50,7 +53,7 @@ export function ProductRail({
             key={p.id}
             className="w-[46%] min-w-[9.5rem] shrink-0 snap-start sm:w-56 lg:w-60"
           >
-            <ProductCard product={p} />
+            <ProductCard product={p} locale={locale} />
           </div>
         ))}
       </div>

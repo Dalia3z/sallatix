@@ -1,12 +1,15 @@
-import { t } from "@/lib/i18n";
+import { getT, type Locale } from "@/lib/i18n";
 
 export function StarRating({
   value,
   className = "text-sm",
+  locale = "fr",
 }: {
   value: number;
   className?: string;
+  locale?: Locale;
 }) {
+  const t = getT(locale);
   return (
     <span
       className={`inline-flex items-center gap-0.5 ${className}`}

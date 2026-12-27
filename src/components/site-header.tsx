@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { IconBag, IconClose, IconMenu } from "@/components/icons";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { logoutAction } from "@/lib/auth/auth-actions";
 import { isAdminRole } from "@/lib/auth/permissions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 
 export interface HeaderUser {
   role: string;
@@ -34,6 +35,7 @@ export interface HeaderCategory {
  * shells.
  */
 export function SiteHeader({
+  const t = useT();
   cartCount = 0,
   user = null,
   categories = [],
@@ -91,7 +93,8 @@ export function SiteHeader({
           inputClassName="h-10 w-full min-w-0 rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 placeholder:text-sand-500 focus:border-brand-600 sm:max-w-md"
         />
 
-        <nav aria-label={t.nav.accountActions} className="ml-auto flex shrink-0 items-center gap-1.5">
+        <nav aria-label={t.nav.accountActions} className="ms-auto flex shrink-0 items-center gap-1.5">
+          <LanguageSwitcher />
           <Link
             href="/cart"
             aria-label={t.header.cartAria(cartCount)}

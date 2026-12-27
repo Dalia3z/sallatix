@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { isAdminRole } from "@/lib/auth/permissions";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
+import { requestLocale } from "@/lib/i18n/request";
 import {
   addCartItem,
   clearCart,
@@ -42,6 +43,7 @@ const removeSchema = z.object({
 async function resolveCartId(): Promise<
   { ok: true; cartId: string } | { ok: false; error: string }
 > {
+  const t = getT(await requestLocale());
   const ctx = await getAuthContext();
   if (ctx) {
     if (isAdminRole(ctx.role)) {
@@ -59,6 +61,7 @@ export async function addToCartAction(
   _prev: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
+  const t = getT(await requestLocale());
   const parsed = addSchema.safeParse({
     productId: formData.get("productId"),
     variantId: formData.get("variantId") || undefined,
@@ -86,6 +89,7 @@ export async function updateCartItemAction(
   _prev: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
+  const t = getT(await requestLocale());
   const parsed = updateSchema.safeParse({
     itemId: formData.get("itemId"),
     quantity: formData.get("quantity"),
@@ -111,6 +115,7 @@ export async function removeCartItemAction(
   _prev: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
+  const t = getT(await requestLocale());
   const parsed = removeSchema.safeParse({ itemId: formData.get("itemId") });
   if (!parsed.success) return { error: t.errors.invalidInput };
 

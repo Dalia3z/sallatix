@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
+import { requestLocale } from "@/lib/i18n/request";
 
 interface ReviewState {
   ok?: boolean;
@@ -15,6 +16,7 @@ export async function createReviewAction(
   _prev: ReviewState,
   formData: FormData,
 ): Promise<ReviewState> {
+  const t = getT(await requestLocale());
   const ctx = await getAuthContext();
   if (!ctx) return { error: t.errors.reviewSignIn };
 

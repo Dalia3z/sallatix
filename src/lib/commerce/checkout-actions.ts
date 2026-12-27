@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
+import { requestLocale } from "@/lib/i18n/request";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
 import { sendOrderConfirmationForGroup } from "@/lib/email/order-confirmation";
 import { notifySellerOfNewOrder } from "@/lib/notifications/new-order";
@@ -25,6 +26,8 @@ export async function createCheckoutAction(
   _prev: CheckoutState,
   formData: FormData,
 ): Promise<CheckoutState> {
+  const locale = await requestLocale();
+  const t = getT(locale);
   const ctx = await getAuthContext();
 
   const cartId = await resolveCartIdReadOnly();
@@ -75,5 +78,12 @@ export async function createCheckoutAction(
   // not. A guest has no session to read their order back from, so sending them
   // to an account page would lose them the order they just placed.
   const link = orderLinkPath({ kind: "group", id: result.groupId });
-  redirect(link ? `${link}?confirmation=1` : `/checkout/success/${result.groupId}`);
+  const successPath = `/checkout/success/${result.groupId}`;
+  redirect(
+    link
+      ? `${link}?confirmation=1`
+      : locale === "ar"
+        ? `/ar${successPath}`
+        : successPath,
+  );
 }

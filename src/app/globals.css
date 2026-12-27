@@ -110,3 +110,65 @@
     }
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Arabic
+ *
+ * The Arabic tree renders under dir="rtl", which flips the logical utilities
+ * (start/end, ms/me, ps/pe, text-start/end) on its own. What it does not flip
+ * are the physical ones used in the French layout: a few `ml-auto` pushes, the
+ * cart badge pinned with `right-1`, the discount chip on `left-2`. These are the
+ * overrides that put them on the correct side, kept to the handful of utilities
+ * the storefront actually uses rather than a blanket mirror that would break
+ * what is already correct.
+ *
+ * Arabic is set in the reader's system face: the two Latin files carry no Arabic
+ * glyphs, and the alternative is a third web font on every page for a script
+ * whose system faces are already good on iOS, Android and Windows.
+ * ------------------------------------------------------------------------- */
+[dir="rtl"] body {
+  font-family:
+    "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic",
+    var(--font-instrument), Arial, sans-serif;
+}
+
+[dir="rtl"] .ml-auto {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+[dir="rtl"] .mr-auto {
+  margin-right: 0;
+  margin-left: auto;
+}
+
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+/* The cart count and the discount chip are pinned to a physical corner. */
+[dir="rtl"] .right-1 {
+  right: auto;
+  left: 0.25rem;
+}
+
+[dir="rtl"] .left-2 {
+  left: auto;
+  right: 0.5rem;
+}
+
+[dir="rtl"] .right-2 {
+  right: auto;
+  left: 0.5rem;
+}
+
+/* Prices stay left-to-right even in an RTL sentence: "305 MAD" reads wrong
+   mirrored, and a number is not translated. */
+[dir="rtl"] .tnum {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

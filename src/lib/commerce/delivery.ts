@@ -29,6 +29,7 @@ import {
   formatMinorUnits,
   parseDecimalToMinorUnits,
 } from "@/lib/domain/money";
+import { numberLocale, type Locale } from "@/lib/i18n";
 
 export type DeliveryMode = "included" | "charged";
 
@@ -142,11 +143,13 @@ export function amountUntilFreeDeliveryMinor(
  * does not charge.
  */
 export function deliveryDisplayLabel(
+  locale: Locale = "fr",
   config: DeliveryConfig = getDeliveryConfig(),
 ): string {
-  return deliveryIsCharged(config)
-    ? formatMinorUnits(config.feeMinor, config.currency)
-    : "Incluse";
+  if (deliveryIsCharged(config)) {
+    return formatMinorUnits(config.feeMinor, config.currency, numberLocale(locale));
+  }
+  return locale === "ar" ? "مشمول" : "Incluse";
 }
 
 /**
@@ -173,8 +176,10 @@ export interface DeliveryCopy {
 }
 
 export function deliveryCopy(
+  locale: Locale = "fr",
   config: DeliveryConfig = getDeliveryConfig(),
 ): DeliveryCopy {
+  if (locale === "ar") return deliveryCopyArabic(config);
   const paymentParagraph =
     "Vous payez la totalité du montant en espèces au moment de la remise du colis. " +
     "Aucun paiement n'est demandé à la commande et aucune carte bancaire n'est " +
@@ -217,5 +222,54 @@ export function deliveryCopy(
       "La livraison est comprise dans le prix de l'article : elle ne fait pas " +
       "l'objet d'un montant séparé au moment du paiement, et le remboursement d'un " +
       "article retourné porte sur le prix payé.",
+  };
+}
+
+/**
+ * The same four sentences, in Arabic.
+ *
+ * Kept beside the French ones rather than in the dictionary because they are
+ * derived from the delivery rule, not labels: the amount in them is read from
+ * the same configuration the checkout charges.
+ */
+function deliveryCopyArabic(config: DeliveryConfig): DeliveryCopy {
+  const paymentParagraph =
+    "تدفع المبلغ كاملاً نقداً عند تسليم الطلب. لا يُطلب أي دفع عند الطلب ولا حاجة " +
+    "إلى بطاقة بنكية. جهّز المبلغ بالضبط: عامل التوصيل لا يتوفر دائماً على فكّة.";
+
+  if (deliveryIsCharged(config)) {
+    const fee = formatMinorUnits(config.feeMinor, config.currency, "ar-MA");
+    const threshold = config.freeAboveMinor;
+    const thresholdLabel =
+      threshold != null ? formatMinorUnits(threshold, config.currency, "ar-MA") : null;
+    const amount =
+      thresholdLabel != null
+        ? `التوصيل بـ ${fee} ويصبح مجانياً ابتداءً من ${thresholdLabel} من المشتريات.`
+        : `التوصيل بـ ${fee}.`;
+
+    return {
+      mode: "charged",
+      badge: `التوصيل ${fee}`,
+      feeParagraph:
+        `${amount} يُضاف المبلغ إلى ملخّص طلبك قبل تأكيده، والمجموع المعروض هو ` +
+        "ما تدفعه لعامل التوصيل.",
+      paymentParagraph,
+      returnParagraph:
+        `مصاريف التوصيل المدفوعة (${fee}` +
+        (thresholdLabel != null ? `، أو لا شيء فوق ${thresholdLabel}` : "") +
+        ") لا تُسترد إلا إذا كان المنتج معيباً أو ناقصاً أو لا يطابق الطلب.",
+    };
+  }
+
+  return {
+    mode: "included",
+    badge: "التوصيل مشمول",
+    feeParagraph:
+      "التوصيل مشمول في السعر المعروض: لا تُضاف أي مصاريف توصيل عند الدفع. " +
+      "المجموع المعروض قبل تأكيد الطلب هو بالضبط ما تدفعه لعامل التوصيل.",
+    paymentParagraph,
+    returnParagraph:
+      "التوصيل مشمول في سعر المنتج: لا يُحتسب مبلغ منفصل عند الدفع، ويشمل " +
+      "استرداد المنتج المُرجَع السعر المدفوع.",
   };
 }

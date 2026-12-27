@@ -1,0 +1,407 @@
+import { cache } from "react";
+import type { Metadata } from "next";
+import { Link } from "@/components/locale-link";
+import { notFound } from "next/navigation";
+import { AddToCartForm } from "@/components/add-to-cart-form";
+import { ProductTile } from "@/components/product-tile";
+import { ProductGallery } from "@/components/product-gallery";
+import { StarRating } from "@/components/star-rating";
+import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
+import { prisma } from "@/lib/db";
+import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
+import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
+import { formatMinorUnits } from "@/lib/domain/money";
+import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
+import {
+  breadcrumbJsonLd,
+  productJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo/structured-data";
+import { absoluteUrl } from "@/lib/site-url";
+import { getT, type Locale } from "@/lib/i18n";
+import { localizedProductName } from "@/lib/i18n/catalog-ar";
+
+const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
+
+// Catalogue pages are cached at the edge and rebuilt in the background. The
+// layout no longer reads the session, so this is safe: nothing on the page
+// differs per visitor. Cart, checkout, account, order and admin stay dynamic.
+//
+// The export sits after the imports on purpose: the two pages that cached on the
+// first try both declare it that way, and this file did not cache while it was
+// interleaved with them.
+export const revalidate = 300;
+
+// Prerender the catalogue at build time so a product page is served from the edge
+// on its first visit instead of being rendered for that visitor. A product added
+// after the build still works: dynamicParams is on by default, so it is generated
+// on demand and cached the same way.
+//
+// Capped at 60 on purpose. Every prerendered page probes its cover image, so the
+// cap is build minutes, not correctness: a product past the first 60 is rendered
+// by its first visitor and then cached exactly like the rest.
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  try {
+    return await prisma.product.findMany({
+      where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+      select: { slug: true },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    });
+  } catch {
+    // A database that is not reachable during the build is not a build failure:
+    // every product page is then generated on demand.
+    return [];
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await getProduct(slug);
+  if (!result.ok) {
+    return { title: "Produit indisponible", robots: { index: false, follow: true } };
+  }
+  // A slug that does not exist is a real 404, not an error page served with a
+  // 200. The status has to be decided here: once the page body starts streaming
+  // the response has already gone out as 200 and a crawler would index a soft
+  // 404. A database that is briefly unreachable is a different thing — that page
+  // stays reachable but asks crawlers not to trust it yet.
+  if (!result.data) notFound();
+
+  const product = result.data;
+  const cover = product.images[0] ?? null;
+  const coverUrl = cover ? productImageUrl(cover.objectKey) : null;
+  const coverSize = coverUrl ? await probeImageSize(coverUrl) : null;
+  const priceLabel = `${(resolveUnitPriceMinor(product) / 100).toLocaleString("fr-MA", {
+    maximumFractionDigits: 2,
+  })} MAD`;
+  // What a Moroccan buyer types into Google: the product, its price in dirhams,
+  // delivery, and cash on delivery. French, because that is the language of the
+  // storefront and of the catalogue.
+  const description = productMetaDescription(
+    [
+      `${product.name} à ${priceLabel}.`,
+      product.description ?? "",
+      "Livraison partout au Maroc, paiement à la livraison.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    `${product.name} chez Sallatix. Livraison partout au Maroc, paiement à la livraison.`,
+    200,
+  );
+  const url = absoluteUrl(`/products/${product.slug}`);
+
+  // The product's own first photo, at its real pixel size, so WhatsApp and the
+  // other unfurlers lay the card out before downloading it.
+  const images = coverUrl
+    ? [
+        {
+          url: coverUrl,
+          alt: cover?.altText ?? product.name,
+          ...(coverSize ? { width: coverSize.width, height: coverSize.height } : {}),
+        },
+      ]
+    : undefined;
+
+  return {
+    title: `${product.name} – ${priceLabel}`,
+    description,
+    alternates: {
+      canonical: url,
+      languages: {
+        "fr-MA": url,
+        "ar-MA": absoluteUrl(`/ar/products/${product.slug}`),
+        "x-default": url,
+      },
+    },
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      siteName: "Sallatix",
+      title: product.name,
+      description,
+      url,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: coverUrl ? [coverUrl] : undefined,
+    },
+  };
+}
+
+export default async function ProductDetailPage({
+  locale = "fr",
+  params,
+}: {
+  locale?: Locale;
+  params: Promise<{ slug: string }>;
+}) {
+  const t = getT(locale);
+  const displayName = localizedProductName(locale, product);
+  const CONDITION_LABEL: Record<string, string> = {
+    NEW: t.card.conditionNew,
+    USED: t.card.conditionUsed,
+    REFURBISHED: t.card.conditionRefurbished,
+  };
+  const { slug } = await params;
+  const result = await getProduct(slug);
+
+  if (!result.ok) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <h1 className="text-xl font-bold text-brand-950">{t.product.unavailableTitle}</h1>
+        <p className="mt-2 text-body text-sand-700">
+          {t.product.unavailableBody}
+        </p>
+        <Link href="/products" className="mt-4 inline-block text-body font-medium text-brand-700">
+          {t.product.backToProducts}
+        </Link>
+      </main>
+    );
+  }
+
+  const product = result.data;
+  if (!product) notFound();
+
+  const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
+
+  // What can actually be bought right now. Reservations count against stock, so
+  // a unit held by an unpaid order is not offered to the next buyer.
+  const available = product.inventory.reduce(
+    (total, row) => total + Math.max(0, row.onHand - row.reserved),
+    0,
+  );
+  const soldOut = available === 0;
+
+  const imageUrls = product.images.map((img) => productImageUrl(img.objectKey));
+  const structuredData = [
+    productJsonLd({
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      brand: product.brand,
+      priceMinor: resolveUnitPriceMinor(product),
+      currency: product.currency,
+      condition: product.condition,
+      available,
+      images: imageUrls,
+      sku: product.id,
+      categoryName: product.category?.name ?? null,
+      categorySlug: product.category?.slug ?? null,
+      reviews: product.reviews.map((r) => ({ rating: r.rating })),
+    }),
+    breadcrumbJsonLd([
+      { name: "Accueil", path: "/" },
+      { name: "Produits", path: "/products" },
+      ...(product.category
+        ? [{ name: product.category.name, path: `/categories/${product.category.slug}` }]
+        : []),
+      { name: product.name, path: `/products/${product.slug}` },
+    ]),
+  ];
+
+  return (
+    <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-10 lg:px-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
+      <nav className="text-meta text-sand-600" aria-label="Fil d'Ariane">
+        <Link href="/products" className="transition-colors duration-150 hover:text-ink">
+          {t.nav.products}
+        </Link>
+        {product.category ? (
+          <>
+            {" / "}
+            <Link
+              href={`/categories/${product.category.slug}`}
+              className="transition-colors duration-150 hover:text-ink"
+            >
+              {product.category.name}
+            </Link>
+          </>
+        ) : null}
+        {" / "}
+        <span className="text-ink">{product.name}</span>
+      </nav>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
+        {/* Gallery */}
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <div className="overflow-hidden rounded-lg bg-surface p-2 md:p-3">
+            <ProductGallery images={product.images} name={displayName} />
+          </div>
+        </div>
+
+        {/* Info */}
+        {/* min-w-0: a grid item will not shrink below its content, which at 200% text
+            pushed the whole column wider than the phone. */}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-xs bg-brand-50 px-2 py-1 text-meta font-semibold uppercase tracking-[0.1em] text-brand-700">
+              {CONDITION_LABEL[product.condition] ?? product.condition}
+            </span>
+            {product.brand ? (
+              <span className="text-meta text-sand-600">
+                {t.product.brand} : {product.brand}
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-3 text-balance font-display text-title font-semibold tracking-tight text-ink">
+            {displayName}
+          </h1>
+
+          {product.reviews.length > 0 ? (
+            <div className="mt-3 flex items-center gap-2 text-meta text-sand-600">
+              <StarRating
+                value={
+                  product.reviews.reduce((s, r) => s + r.rating, 0) /
+                  product.reviews.length
+                }
+                locale={locale}
+              />
+              <span>
+                {(
+                  product.reviews.reduce((s, r) => s + r.rating, 0) /
+                  product.reviews.length
+                ).toFixed(1)}{" "}
+                · {t.product.reviewCount(product.reviews.length)}
+              </span>
+            </div>
+          ) : null}
+
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-3 font-display text-title font-semibold tracking-tight text-clay-600">
+            {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
+            {hasActiveSale(product) ? (
+              <span className="tnum text-body font-normal text-sand-500 line-through">
+                {formatMinorUnits(product.priceMinor, product.currency)}
+              </span>
+            ) : null}
+          </p>
+
+          <p className="mt-3 text-meta">
+            {soldOut ? (
+              <span className="font-medium text-red-600">{t.product.soldOut}</span>
+            ) : available <= 5 ? (
+              <span className="font-medium text-clay-600">
+                {t.product.onlyLeft(available)}
+              </span>
+            ) : (
+              <span className="font-medium text-brand-700">{t.product.inStock}</span>
+            )}
+          </p>
+
+          <div className="mt-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {soldOut ? (
+                <span className="inline-flex h-12 items-center justify-center rounded-sm bg-sand-100 px-6 text-body font-semibold text-sand-600">
+                  {t.product.soldOut}
+                </span>
+              ) : (
+                <Link
+                  href={`/checkout/${product.slug}`}
+                  className="inline-flex h-12 items-center justify-center rounded-sm bg-clay-600 px-6 text-body font-semibold text-white shadow-card transition-[background-color,transform] duration-150 ease-out-quad hover:bg-clay-700 active:translate-y-px"
+                >
+                  {t.product.buyNow}
+                </Link>
+              )}
+            </div>
+            <AddToCartForm
+              productId={product.id}
+              variants={product.variants}
+              currency={product.currency}
+              available={available}
+            />
+            <p className="text-meta text-sand-600">
+              {t.product.codNote}
+            </p>
+          </div>
+
+          <dl className="mt-6 space-y-2.5 border-t border-sand-200 pt-4 text-body">
+            <div className="flex gap-2">
+              <dt className="w-32 shrink-0 text-sand-600">{t.product.category}</dt>
+              <dd className="text-ink">{product.category?.name ?? "—"}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-32 shrink-0 text-sand-600">{t.product.delivery}</dt>
+              <dd className="text-ink">
+                {deliveryDisplayLabel(locale)}
+                {" · "}
+                <Link
+                  href="/delivery"
+                  className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600"
+                >
+                  {t.product.deliveryAndReturns}
+                </Link>
+              </dd>
+            </div>
+            {product.weightGrams != null ? (
+              <div className="flex gap-2">
+                <dt className="w-32 shrink-0 text-sand-600">{t.product.weight}</dt>
+                <dd className="text-ink">{product.weightGrams} g</dd>
+              </div>
+            ) : null}
+            {product.lengthCm != null ||
+            product.widthCm != null ||
+            product.heightCm != null ? (
+              <div className="flex gap-2">
+                <dt className="w-32 shrink-0 text-sand-600">{t.product.dimensions}</dt>
+                <dd className="text-ink">
+                  {[product.lengthCm, product.widthCm, product.heightCm]
+                    .filter((v) => v != null)
+                    .join(" × ")}{" "}
+                  cm
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+      </div>
+
+      {/* Description */}
+      {product.description ? (
+        <section className="mt-12 max-w-[68ch] md:mt-16">
+          <h2 className="font-display text-title font-semibold tracking-tight text-ink">
+            {t.product.description}
+          </h2>
+          <p className="mt-3 whitespace-pre-line text-body text-sand-700">
+            {product.description}
+          </p>
+        </section>
+      ) : null}
+
+      {/* No reviews block. The catalogue has no reviews yet, and an empty
+          "Avis" panel with a star form on every product page reads as a shop
+          nobody has ever bought from. ReviewForm and the review data path stay
+          in the codebase; the section comes back the day there is something to
+          show. */}
+
+      {/* Related products */}
+      {related.ok && related.data.length > 0 ? (
+        <section className="mt-12 border-t border-sand-200 pt-8">
+          <h2 className="font-display text-title font-semibold tracking-tight text-ink">
+            {t.product.related}
+          </h2>
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
+            {related.data.map((p) => (
+              <ProductTile
+                key={p.id}
+                product={p}
+                locale={locale}
+                sizes="(max-width: 767px) 46vw, 23vw"
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </main>
+  );
+}

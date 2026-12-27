@@ -1,4 +1,5 @@
 import { ProductTile } from "@/components/product-tile";
+import type { Locale } from "@/lib/i18n";
 import { SectionHead } from "@/components/section-head";
 import type { PublicProduct } from "@/lib/catalog/queries";
 
@@ -19,6 +20,7 @@ const COLUMNS: Record<4 | 6, string> = {
 };
 
 export function ProductShelf({
+  locale = "fr",
   title,
   meta,
   href,
@@ -26,6 +28,7 @@ export function ProductShelf({
   products,
   columns = 6,
 }: {
+  locale?: Locale;
   title: string;
   meta?: string;
   href: string;
@@ -48,6 +51,7 @@ export function ProductShelf({
           >
             <ProductTile
               product={product}
+              locale={locale}
               sizes={
                 columns === 4
                   ? "(max-width: 767px) 46vw, (max-width: 1279px) 24vw, 21vw"

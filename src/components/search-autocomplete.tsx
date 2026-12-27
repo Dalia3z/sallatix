@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconArrowRight, IconBag, IconTag } from "@/components/icons";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { t } from "@/lib/i18n";
+import { useLocale, useT } from "@/components/locale-provider";
+import { localePath } from "@/lib/i18n";
 
 interface ProductSuggestion {
   name: string;
@@ -33,6 +34,8 @@ type Item =
 const DEBOUNCE_MS = 250;
 
 export function SearchAutocomplete({
+  const t = useT();
+  const locale = useLocale();
   className = "",
   inputClassName = "",
   placeholder = t.header.searchPlaceholder,
@@ -112,7 +115,7 @@ export function SearchAutocomplete({
     setOpen(false);
     setQuery("");
     onNavigate?.();
-    router.push(href);
+    router.push(localePath(locale, href));
   }
 
   function onKeyDown(e: React.KeyboardEvent): void {

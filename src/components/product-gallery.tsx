@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 
 /** Product image gallery: main image + thumbnail strip. */
 export function ProductGallery({
+  const t = useT();
   images,
   name,
 }: {
