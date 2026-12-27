@@ -26,12 +26,28 @@ export function HerodropDeliveryPanel({
   } | null;
 }) {
   const pendingConfirmation = status === "PENDING_CONFIRMATION";
+  // A cancellation in the store is not a cancellation at HeroDrop: nothing is
+  // sent back to them, so the order stays live in their dashboard until the
+  // seller cancels it there. A panel that still says "Sent" in green would let
+  // them believe a cancelled order is dead, and a courier could be dispatched.
+  const cancelledHere = status === "CANCELLED";
+  const cancellationPending = status === "CANCELLATION_REQUESTED";
 
   let tone = "border-brand-100 bg-surface text-brand-900/80";
   let title = "HeroDrop";
   let body: string;
 
-  if (!herodrop) {
+  if (herodrop?.state === "PUSHED" && (cancelledHere || cancellationPending)) {
+    tone = "border-amber-200 bg-amber-50 text-amber-900";
+    const number = herodrop.orderNumber ?? "the one created there";
+    if (cancelledHere) {
+      title = "Cancelled here, still live at HeroDrop";
+      body = `You cancelled this order in the store, but HeroDrop was not told: nothing is sent back to them. HeroDrop order ${number} is still in their dashboard until you cancel it there. Cancel it there so no courier is dispatched to the buyer.`;
+    } else {
+      title = "The buyer asked to cancel";
+      body = `If you approve the cancellation here, cancel the order at HeroDrop too: HeroDrop order ${number} stays live in their dashboard, because nothing is sent back to them.`;
+    }
+  } else if (!herodrop) {
     body = pendingConfirmation
       ? "Not sent yet. HeroDrop receives the order when you confirm it, not when the buyer submits it."
       : "This order was confirmed before HeroDrop was connected, so it was never sent. Enter it in the HeroDrop dashboard if it is still live.";
@@ -54,7 +70,11 @@ export function HerodropDeliveryPanel({
       : "A send is in progress. If this stays here, send it again below.";
   }
 
-  const canRetry = !pendingConfirmation && (!herodrop || herodrop.state !== "PUSHED");
+  const canRetry =
+    !pendingConfirmation &&
+    !cancelledHere &&
+    !cancellationPending &&
+    (!herodrop || herodrop.state !== "PUSHED");
 
   return (
     <div className={`mt-6 rounded-xl border p-6 shadow-sm ${tone}`}>
