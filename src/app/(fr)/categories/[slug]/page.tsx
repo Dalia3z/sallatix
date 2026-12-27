@@ -8,6 +8,7 @@ import {
   listPublicProducts,
 } from "@/lib/catalog/queries";
 import { getT, type Locale } from "@/lib/i18n";
+import { categoryName } from "@/lib/i18n/catalog-ar";
 import {
   breadcrumbJsonLd,
   itemListJsonLd,
@@ -107,6 +108,7 @@ export default async function CategoryPage({
   if (!categoryResult.data) notFound();
 
   const category = categoryResult.data;
+  const displayName = categoryName(locale, category);
 
   const [products, allCategories] = await Promise.all([
     listPublicProducts(page, PAGE_SIZE, { categorySlug: category.slug }),
@@ -146,17 +148,21 @@ export default async function CategoryPage({
           {t.nav.categories}
         </Link>
         {" / "}
-        <span className="text-ink">{category.name}</span>
+        <span className="text-ink">{displayName}</span>
       </nav>
 
       <header className="mt-5 max-w-[62ch]">
         <h1 className="font-display text-title font-semibold tracking-tight text-ink">
-          {category.name}
+          {displayName}
         </h1>
         <p className="mt-2 text-body text-sand-700">
-          {category.productCount > 0
-            ? `${category.productCount} produit${category.productCount === 1 ? "" : "s"} ${category.name} sélectionné${category.productCount === 1 ? "" : "s"} chez Sallatix, à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.`
-            : `Cette catégorie est en cours de réapprovisionnement.`}
+          {locale === "ar"
+            ? category.productCount > 0
+              ? `${category.productCount} منتج ${displayName} مختار في Sallatix بأسعار بالدرهم. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.`
+              : "هذا القسم قيد إعادة التزويد."
+            : category.productCount > 0
+              ? `${category.productCount} produit${category.productCount === 1 ? "" : "s"} ${category.name} sélectionné${category.productCount === 1 ? "" : "s"} chez Sallatix, à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.`
+              : `Cette catégorie est en cours de réapprovisionnement.`}
         </p>
       </header>
 
@@ -219,7 +225,7 @@ export default async function CategoryPage({
                   href={`/categories/${sibling.slug}`}
                   className="inline-block rounded-sm border border-sand-300 px-3 py-2 text-body text-ink transition-colors duration-150 hover:bg-sand-100"
                 >
-                  {sibling.name}
+                  {categoryName(locale, sibling)}
                 </Link>
               </li>
             ))}

@@ -17,6 +17,7 @@ import {
   listSaleProducts,
 } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
+import { categoryName } from "@/lib/i18n/catalog-ar";
 import { getT, type Locale } from "@/lib/i18n";
 
 // Catalogue pages are cached at the edge and rebuilt in the background. The
@@ -110,6 +111,7 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
           />
           <ul className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-8">
             {topCategories.map((category) => {
+              const label = categoryName(locale, category);
               const Glyph = categoryGlyph(category.name);
               return (
                 <li key={category.id}>
@@ -119,7 +121,7 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
                   >
                     <Glyph className="h-6 w-6 shrink-0 text-brand-700 transition-transform duration-200 ease-out-quad group-hover:scale-110" />
                     <span className="line-clamp-2 text-meta font-medium leading-tight text-ink">
-                      {category.name}
+                      {label}
                     </span>
                   </Link>
                 </li>

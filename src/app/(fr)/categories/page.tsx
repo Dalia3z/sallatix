@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/components/locale-link";
 import { IconArrowRight, categoryGlyph } from "@/components/icons";
 import { listActiveCategoriesWithCounts } from "@/lib/catalog/queries";
+import { categoryName } from "@/lib/i18n/catalog-ar";
 import { getT, type Locale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -80,7 +81,7 @@ export default async function CategoriesPage({ locale = "fr" }: { locale?: Local
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-body font-medium leading-snug text-ink">
-                      {category.name}
+                      {categoryName(locale, category)}
                     </span>
                     <span className="mt-0.5 block text-meta text-sand-600">
                       {t.categories.productsCount(category.productCount)}
