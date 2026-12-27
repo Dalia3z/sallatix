@@ -65,6 +65,7 @@ export default async function EditProductPage({
           description: product.description,
           brand: product.brand,
           sku: product.sku,
+          herodropSku: product.herodropSku,
           priceMinor: product.priceMinor,
           salePriceMinor: product.salePriceMinor,
           deliveryFeeMinor: product.deliveryFeeMinor,

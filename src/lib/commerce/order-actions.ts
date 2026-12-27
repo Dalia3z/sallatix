@@ -26,6 +26,8 @@ import { notifySellerOfOrder } from "@/lib/notifications/new-order";
 import { orderLinkPath } from "@/lib/order-link";
 import { releaseInventory, reserveInventory } from "./inventory-db";
 import { pushOrderToCod } from "@/lib/cod/push-order";
+import { pushOrderToHerodrop } from "@/lib/herodrop/push-order";
+import { pushOrderToSupplier } from "./supplier-push";
 
 class OrderError extends Error {
   readonly code: string;
@@ -326,13 +328,15 @@ export async function confirmOrderAction(
   if (result.error) return result;
   await writeAuditLog({ actorId: ctx!.userId, action: "ORDER_CONFIRMED", entityType: "Order", entityId: orderId });
 
-  // Confirmation is the trigger for COD, and only confirmation: a submitted
-  // order the seller has not confirmed costs 2 MAD for nothing. A failure here
-  // is recorded on the order and shown to the seller; it never undoes the
+  // Confirmation is the trigger for the supplier, and only confirmation: a
+  // submitted order the seller has not confirmed costs money for nothing. The
+  // order's own products decide which supplier it goes to - COD Solutions for
+  // the general catalogue, HeroDrop for the electronics. A failure here is
+  // recorded on the order and shown to the seller; it never undoes the
   // confirmation.
-  const push = await pushOrderToCod(orderId);
+  const push = await pushOrderToSupplier(orderId);
   if (!push.ok) {
-    console.error(`[cod] order ${orderId} confirmed but not sent: ${push.reason}`);
+    console.error(`[${push.supplier.toLowerCase()}] order ${orderId} confirmed but not sent: ${push.reason}`);
   }
 
   revalidatePath(`/dashboard/orders/${orderId}`);
@@ -364,6 +368,33 @@ export async function retryCodPushAction(
 /** The same retry, as a plain form action so the order page can use it directly. */
 export async function retryCodPushFormAction(formData: FormData): Promise<void> {
   await retryCodPushAction({}, formData);
+}
+
+/**
+ * Send a confirmed order to HeroDrop again, after a failure the seller has seen.
+ * Safe to press more than once: an order already at HeroDrop is not resent, and
+ * their dedupe key is our own order reference.
+ */
+export async function retryHerodropPushAction(
+  _prev: OrderFormState,
+  formData: FormData,
+): Promise<OrderFormState> {
+  const orderId = String(formData.get("orderId") ?? "");
+  const ctx = await getAuthContext();
+  const seller = ctx ? await requireSellerOrder(orderId) : { error: "You must be signed in." };
+  if ("error" in seller) return { error: seller.error };
+  if (seller.status === "PENDING_CONFIRMATION") {
+    return { error: "Confirm the order first: HeroDrop only receives confirmed orders." };
+  }
+  const push = await pushOrderToHerodrop(orderId);
+  revalidatePath(`/dashboard/orders/${orderId}`);
+  if (!push.ok) return { error: push.reason };
+  return {};
+}
+
+/** The same retry, as a plain form action so the order page can use it directly. */
+export async function retryHerodropPushFormAction(formData: FormData): Promise<void> {
+  await retryHerodropPushAction({}, formData);
 }
 
 export async function startFulfillmentAction(

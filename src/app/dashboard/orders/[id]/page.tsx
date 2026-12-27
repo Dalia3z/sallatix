@@ -12,6 +12,7 @@ import {
 import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
 import { OrderActionButtons } from "./order-actions";
 import { CodDeliveryPanel } from "./cod-delivery-panel";
+import { HerodropDeliveryPanel } from "./herodrop-delivery-panel";
 
 export default async function SellerOrderDetailPage({
   params,
@@ -35,6 +36,10 @@ export default async function SellerOrderDetailPage({
   }
   const order = result.data;
   if (!order) notFound();
+
+  // Which supplier this order belongs to, from the products themselves.
+  const hasHerodropItems = order.items.some((item) => item.product?.herodropSku);
+  const hasCodItems = order.items.some((item) => item.product && !item.product.herodropSku && item.product.codSku);
 
   const buyerPhone = order.shippingAddress?.phone ?? null;
   const internationalPhone = buyerPhone
@@ -61,23 +66,43 @@ export default async function SellerOrderDetailPage({
         <span>· Placed {formatDateTime(order.createdAt)}</span>
       </div>
 
-      <CodDeliveryPanel
-        orderId={order.id}
-        status={order.status}
-        cod={
-          order.codOrder
-            ? {
-                state: order.codOrder.state,
-                codRef: order.codOrder.codRef,
-                lastStatus: order.codOrder.lastStatus,
-                lastError: order.codOrder.lastError,
-                // A stored history, even an empty one, is the record that COD
-                // was read for this order.
-                checked: order.codOrder.history !== null,
-              }
-            : null
-        }
-      />
+      {/* One panel per supplier the order actually belongs to. A HeroDrop
+          order has nothing to send to COD, and a mixed order shows both
+          failures, which is the only way the seller can see what went wrong. */}
+      {hasHerodropItems ? (
+        <HerodropDeliveryPanel
+          orderId={order.id}
+          status={order.status}
+          herodrop={
+            order.herodropOrder
+              ? {
+                  state: order.herodropOrder.state,
+                  orderNumber: order.herodropOrder.herodropOrderNumber,
+                  lastError: order.herodropOrder.lastError,
+                }
+              : null
+          }
+        />
+      ) : null}
+      {hasHerodropItems && !hasCodItems ? null : (
+        <CodDeliveryPanel
+          orderId={order.id}
+          status={order.status}
+          cod={
+            order.codOrder
+              ? {
+                  state: order.codOrder.state,
+                  codRef: order.codOrder.codRef,
+                  lastStatus: order.codOrder.lastStatus,
+                  lastError: order.codOrder.lastError,
+                  // A stored history, even an empty one, is the record that COD
+                  // was read for this order.
+                  checked: order.codOrder.history !== null,
+                }
+              : null
+          }
+        />
+      )}
 
       <div className="mt-6 rounded-xl border border-brand-100 bg-surface p-6 shadow-sm">
         <h2 className="text-base font-semibold text-brand-950">Items</h2>

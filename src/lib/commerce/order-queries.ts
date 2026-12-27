@@ -66,10 +66,13 @@ export function getSellerOrder(merchantId: string, orderId: string) {
     prisma.order.findFirst({
       where: { id: orderId, merchantId },
       include: {
-        items: true,
+        // The product is needed for one thing only: which supplier's SKU it
+        // carries, because that decides which delivery panel the seller sees.
+        items: { include: { product: { select: { codSku: true, herodropSku: true } } } },
         shippingAddress: true,
         events: { orderBy: { createdAt: "asc" } },
         codOrder: true,
+        herodropOrder: true,
       },
     }),
   );

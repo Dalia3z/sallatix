@@ -97,6 +97,17 @@ export function ProductForm({ categories }: { categories: Category[] }) {
         </div>
       </div>
 
+      <div>
+        <label htmlFor="herodropSku" className="block text-sm font-medium text-brand-900">
+          HeroDrop SKU (optional)
+        </label>
+        <input id="herodropSku" name="herodropSku" type="text" className={inputClass} />
+        <p className="mt-1 text-xs text-brand-900/60">
+          The supplier&apos;s product code. A confirmed order is only sent to HeroDrop when every
+          product in it carries this code.
+        </p>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="price" className="block text-sm font-medium text-brand-900">
