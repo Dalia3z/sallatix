@@ -62,7 +62,9 @@ const arabic = localFont({
   // bytes on a font those pages never reference.
   preload: false,
   adjustFontFallback: false,
-  fallback: ["Segoe UI", "Noto Naskh Arabic", "Arial", "sans-serif"],
+  // No fallback list here: next/font would fold it into the CSS variable, and
+  // the Arabic family has to stay the first name in the chain.
+  fallback: [],
 });
 
 const arabicLatin = localFont({
@@ -76,7 +78,7 @@ const arabicLatin = localFont({
   display: "swap",
   preload: false,
   adjustFontFallback: false,
-  fallback: ["Arial", "sans-serif"],
+  fallback: [],
 });
 
 const instrument = localFont({
