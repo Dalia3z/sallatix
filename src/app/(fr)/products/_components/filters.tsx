@@ -1,5 +1,6 @@
 import { Link } from "@/components/locale-link";
 import { getT, type Locale } from "@/lib/i18n";
+import { categoryName } from "@/lib/i18n/catalog-ar";
 
 export interface FilterParams {
   q?: string;
@@ -95,7 +96,7 @@ export function ProductFilters({
                     : "text-sand-700 hover:bg-sand-100"
                 }`}
               >
-                {c.name}
+                {categoryName(locale, c)}
               </Link>
             </li>
           ))}

@@ -39,8 +39,10 @@ interface SellerGroup {
  * its own copy: the sentence and the condition can never drift apart. It does
  * not name the suppliers, because a buyer deals with Sallatix, not with them.
  */
-const TWO_PARCELS_NOTICE =
-  "Votre commande arrivera en deux colis séparés, chacun payé à sa livraison.";
+const TWO_PARCELS_NOTICE: Record<Locale, string> = {
+  fr: "Votre commande arrivera en deux colis séparés, chacun payé à sa livraison.",
+  ar: "سيصل طلبك في طردين منفصلين، ويُدفع ثمن كل واحد عند تسليمه.",
+};
 
 export default async function CartPage({ locale = "fr" }: { locale?: Locale } = {}) {
   const t = getT(locale);
@@ -207,7 +209,7 @@ export default async function CartPage({ locale = "fr" }: { locale?: Locale } = 
       <div className="rounded-md border border-sand-200 bg-surface p-5 lg:sticky lg:top-24">
         {shipsInTwoParcels ? (
           <p className="mb-3 rounded-sm bg-brand-50 px-3 py-2 text-center text-meta font-medium text-brand-700">
-            {TWO_PARCELS_NOTICE}
+            {TWO_PARCELS_NOTICE[locale]}
           </p>
         ) : null}
         <div className="flex items-baseline justify-between gap-4">
