@@ -15,7 +15,6 @@ export interface CartVariantOption {
 }
 
 export function AddToCartForm({
-  const t = useT();
   productId,
   variants,
   available,
@@ -27,6 +26,7 @@ export function AddToCartForm({
   available?: number;
   currency?: string;
 }) {
+  const t = useT();
   const soldOut = available === 0;
   const [state, formAction, pending] = useActionState(addToCartAction, {});
 

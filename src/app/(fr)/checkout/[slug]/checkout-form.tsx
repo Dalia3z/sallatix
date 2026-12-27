@@ -15,7 +15,6 @@ export interface CheckoutVariant {
 }
 
 export function CheckoutForm({
-  const t = useT();
   productId,
   currency,
   checkoutPath,
@@ -28,6 +27,7 @@ export function CheckoutForm({
   basePriceMinor: number;
   variants?: CheckoutVariant[];
 }) {
+  const t = useT();
   // A stable idempotency key for this form instance prevents duplicate orders
   // if the request is retried or the submit button is pressed twice.
   const [idempotencyKey] = useState(() =>

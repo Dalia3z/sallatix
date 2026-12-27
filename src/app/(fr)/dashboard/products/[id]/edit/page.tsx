@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { getSellerProduct, listActiveCategories } from "@/lib/catalog/queries";
-import { autoTone, StatusBadge } from "@/app/admin/_components/ui";
+import { autoTone, StatusBadge } from "@/app/(fr)/admin/_components/ui";
 import { EditProductForm } from "./edit-product-form";
 
 export default async function EditProductPage({

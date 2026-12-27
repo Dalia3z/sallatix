@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetailPage from "@/app/(fr)/products/[slug]/page";
-import { getProduct } from "@/lib/catalog/queries";
+import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { productNameAr } from "@/lib/i18n/catalog-ar";
@@ -14,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const result = await getProduct(slug);
+  const result = await getPublicProductBySlug(slug);
   if (!result.ok) {
     return { title: "منتج غير متوفر", robots: { index: false, follow: true } };
   }

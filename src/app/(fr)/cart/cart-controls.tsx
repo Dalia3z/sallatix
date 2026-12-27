@@ -9,13 +9,13 @@ import {
 import { useT } from "@/components/locale-provider";
 
 export function CartItemControls({
-  const t = useT();
   itemId,
   quantity,
 }: {
   itemId: string;
   quantity: number;
 }) {
+  const t = useT();
   const [updateState, updateAction, updatePending] = useActionState(
     updateCartItemAction,
     {},

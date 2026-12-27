@@ -9,7 +9,7 @@ import {
   EmptyState,
   formatDateTime,
   StatusBadge,
-} from "@/app/admin/_components/ui";
+} from "@/app/(fr)/admin/_components/ui";
 import { ArchiveProductButton } from "./archive-form";
 import { StockForm } from "./stock-form";
 

@@ -35,7 +35,6 @@ export interface HeaderCategory {
  * shells.
  */
 export function SiteHeader({
-  const t = useT();
   cartCount = 0,
   user = null,
   categories = [],
@@ -44,6 +43,7 @@ export function SiteHeader({
   user?: HeaderUser | null;
   categories?: HeaderCategory[];
 }) {
+  const t = useT();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   if (

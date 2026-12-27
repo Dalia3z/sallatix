@@ -6,13 +6,13 @@ import { useT } from "@/components/locale-provider";
 
 /** Product image gallery: main image + thumbnail strip. */
 export function ProductGallery({
-  const t = useT();
   images,
   name,
 }: {
   images: { objectKey: string; altText: string | null }[];
   name: string;
 }) {
+  const t = useT();
   const [active, setActive] = useState(0);
   if (images.length === 0) return null;
   const current = images[active] ?? images[0]!;

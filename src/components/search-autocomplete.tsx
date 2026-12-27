@@ -34,7 +34,6 @@ type Item =
 const DEBOUNCE_MS = 250;
 
 export function SearchAutocomplete({
-  const t = useT();
   const locale = useLocale();
   className = "",
   inputClassName = "",
@@ -46,6 +45,7 @@ export function SearchAutocomplete({
   placeholder?: string;
   onNavigate?: () => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getBuyerOrder } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { formatDateTime } from "@/app/admin/_components/ui";
+import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge, orderStateLabel } from "@/components/order-status";
 import { CancelOrderButton } from "./cancel-button";
 import { getT } from "@/lib/i18n";
@@ -11,11 +11,11 @@ import { getT } from "@/lib/i18n";
 const CANCELLABLE = ["PENDING_CONFIRMATION", "CONFIRMED", "AWAITING_SHIPMENT_PREPARATION"];
 
 export default async function BuyerOrderDetailPage({
-  const t = getT();
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = getT();
   const { id } = await params;
   const ctx = await getAuthContext();
   if (!ctx) redirect("/login");

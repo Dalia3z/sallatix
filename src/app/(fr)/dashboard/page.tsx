@@ -10,7 +10,7 @@ import { findClaimableStore } from "@/lib/store/claimable-store";
 import { ClaimStorePanel } from "./_components/claim-store-panel";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { StatCard } from "@/components/stat-card";
-import { autoTone, StatusBadge } from "@/app/admin/_components/ui";
+import { autoTone, StatusBadge } from "@/app/(fr)/admin/_components/ui";
 
 export default async function DashboardPage() {
   const ctx = await getAuthContext();

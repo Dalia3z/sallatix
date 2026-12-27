@@ -6,13 +6,13 @@ import { useT } from "@/components/locale-provider";
 
 /** Mobile filters drawer (slide-in panel + overlay). Desktop uses the sidebar. */
 export function FiltersDrawer({
-  const t = useT();
   children,
   activeCount,
 }: {
   children: React.ReactNode;
   activeCount: number;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   return (

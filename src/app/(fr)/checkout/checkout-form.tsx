@@ -9,7 +9,6 @@ const inputClass =
   "mt-1.5 block h-11 w-full rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 focus:border-brand-600";
 
 export function CheckoutForm({
-  const t = useT();
   signedIn = true,
   summary,
 }: {
@@ -17,6 +16,7 @@ export function CheckoutForm({
   /** Order summary, rendered above the place-order button on small screens. */
   summary?: ReactNode;
 }) {
+  const t = useT();
   const [idempotencyKey] = useState(() =>
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()

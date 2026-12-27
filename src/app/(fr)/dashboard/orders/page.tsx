@@ -4,7 +4,7 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
 import { listSellerOrders } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { autoTone, formatDateTime, StatusBadge } from "@/app/(fr)/admin/_components/ui";
 
 export default async function SellerOrdersPage() {
   const ctx = await getAuthContext();

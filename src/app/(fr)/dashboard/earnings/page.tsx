@@ -5,7 +5,7 @@ import { getSellerMerchant } from "@/lib/auth/seller";
 import { getSellerEarnings } from "@/lib/commerce/earnings";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { StatCard } from "@/components/stat-card";
-import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { autoTone, formatDateTime, StatusBadge } from "@/app/(fr)/admin/_components/ui";
 
 /** Payout wording for a COD settlement state. */
 function payoutLabel(state: string | undefined): string {

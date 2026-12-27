@@ -7,11 +7,11 @@ import { getT } from "@/lib/i18n";
 export const metadata: Metadata = { title: getT("fr").auth.createAccount };
 
 export default async function RegisterPage({
-  const t = getT();
   searchParams,
 }: {
   searchParams: Promise<{ role?: string; next?: string }>;
 }) {
+  const t = getT();
   const sp = await searchParams;
   const next = String(sp.next ?? "").trim();
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : undefined;

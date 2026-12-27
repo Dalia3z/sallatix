@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listDeliveryOrders } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { StatCard } from "@/components/stat-card";
-import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { autoTone, formatDateTime, StatusBadge } from "@/app/(fr)/admin/_components/ui";
 
 export const dynamic = "force-dynamic";
 

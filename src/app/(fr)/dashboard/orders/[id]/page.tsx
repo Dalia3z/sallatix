@@ -9,7 +9,7 @@ import {
   formatMoroccanDirhams,
   normalizeMoroccanPhoneToInternationalDigits,
 } from "@/lib/commerce/order-contact-links";
-import { autoTone, formatDateTime, StatusBadge } from "@/app/admin/_components/ui";
+import { autoTone, formatDateTime, StatusBadge } from "@/app/(fr)/admin/_components/ui";
 import { OrderActionButtons } from "./order-actions";
 import { CodDeliveryPanel } from "./cod-delivery-panel";
 import { HerodropDeliveryPanel } from "./herodrop-delivery-panel";

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { listBuyerOrders } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { formatDateTime } from "@/app/admin/_components/ui";
+import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
 import { getT } from "@/lib/i18n";
 

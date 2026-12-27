@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { verifyOrderLinkToken } from "@/lib/order-link";
-import { formatDateTime } from "@/app/admin/_components/ui";
+import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
 import { IconCheck } from "@/components/icons";
 import { getT } from "@/lib/i18n";
@@ -38,13 +38,13 @@ function Unavailable() {
  * account area, which needs no link.
  */
 export default async function OrderLinkPage({
-  const t = getT();
   params,
   searchParams,
 }: {
   params: Promise<{ token: string }>;
   searchParams: Promise<{ confirmation?: string }>;
 }) {
+  const t = getT();
   const { token } = await params;
   const sp = await searchParams;
   // Reached straight after checkout, so it opens with the confirmation. The

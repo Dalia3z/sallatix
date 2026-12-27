@@ -7,11 +7,11 @@ import { getT } from "@/lib/i18n";
 export const metadata: Metadata = { title: getT("fr").auth.signIn };
 
 export default async function LoginPage({
-  const t = getT();
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
+  const t = getT();
   const sp = await searchParams;
   const requested = String(sp.next ?? "").trim();
   const safeNext =
