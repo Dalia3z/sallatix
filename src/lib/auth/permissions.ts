@@ -26,6 +26,7 @@ export const ALL_PERMISSIONS = [
   "admin.catalog.moderate",
   "admin.categories.manage",
   "admin.orders.view",
+  "admin.orders.delete",
   "admin.logistics.view",
   "admin.carriers.manage",
   "admin.returns.view",
@@ -56,6 +57,7 @@ export type Permission = (typeof ALL_PERMISSIONS)[number];
 /** Permissions reserved for the platform owner (SUPER_ADMIN). */
 const SUPER_ADMIN_ONLY: readonly Permission[] = [
   "admin.users.manage", // grant/revoke roles (privilege escalation surface)
+  "admin.orders.delete", // deleting a sale is irreversible; the owner only
   "admin.payments.configure", // payment-provider secrets
   "admin.security.manage", // session revocation, security policy
 ];

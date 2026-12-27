@@ -1,6 +1,8 @@
 import { guardAdminPage } from "@/lib/auth/page-guard";
+import { hasPermission, isAdminRole } from "@/lib/auth/permissions";
 import { listRecentOrders } from "@/lib/admin/queries";
 import { formatMinorUnits } from "@/lib/domain/money";
+import { DeleteOrderForm } from "../_components/forms";
 import {
   autoTone,
   Card,
@@ -13,7 +15,7 @@ import {
   type TableColumn,
 } from "../_components/ui";
 
-const columns: TableColumn[] = [
+const baseColumns: TableColumn[] = [
   { key: "reference", header: "Reference" },
   { key: "status", header: "Status" },
   { key: "paymentState", header: "Payment" },
@@ -33,6 +35,15 @@ export default async function AdminOrdersPage() {
     );
   }
 
+  // Deleting an order is reserved to the owner (admin.orders.delete), so the
+  // column exists only for a SUPER_ADMIN. The action checks the same thing on
+  // the server for every call; this only keeps the button off other screens.
+  const canDelete =
+    isAdminRole(guard.role) && hasPermission(guard.role, "admin.orders.delete");
+  const columns: TableColumn[] = canDelete
+    ? [...baseColumns, { key: "delete", header: "Delete" }]
+    : baseColumns;
+
   const orders = await listRecentOrders();
 
   return (
@@ -41,6 +52,13 @@ export default async function AdminOrdersPage() {
         title="Orders"
         description="Order and order-event inspection. Payment, fulfillment and settlement states are tracked separately."
       />
+      {canDelete ? (
+        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+          Deleting an order removes it with its items, history, payment and
+          supplier rows. It cannot be undone. Type the order reference to
+          confirm.
+        </p>
+      ) : null}
       <Card>
         {!orders.ok ? (
           <UnavailableState />

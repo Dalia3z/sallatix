@@ -19,6 +19,7 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { slugify } from "@/lib/slug";
 import { parseDecimalToMinorUnits } from "@/lib/domain/money";
 import { evaluateCodSettlement } from "@/lib/domain/cod-reconciliation";
+import { releaseInventory } from "@/lib/commerce/inventory-db";
 
 interface AdminActionState {
   ok?: boolean;
@@ -453,3 +454,126 @@ export async function updateSettlementAction(
   return { ok: true };
 }
 
+
+// --- Orders (admin.orders.delete = SUPER_ADMIN only) ---
+
+/**
+ * Delete one order, with everything that belongs to it.
+ *
+ * The state machine has no DELETED state: a cancelled order still sits in the
+ * seller's history and still counts in some reports, and a test or junk order
+ * had no way out of the store at all. This is that way, and it is deliberately
+ * narrow:
+ *
+ * - SUPER_ADMIN only. Checked here, on the server, for every call: the role is
+ *   reloaded from the database, and the permission is reserved to SUPER_ADMIN
+ *   in permissions.ts. Hiding the button is not the control.
+ * - One order at a time, addressed by its id, and the caller has to type the
+ *   order's own reference back. A stray click cannot delete a real sale.
+ * - The order's rows go with it through the schema's cascades (items, events,
+ *   COD and HeroDrop push rows, payment, settlement, shipment, dispute,
+ *   reviews), plus its stock release and its "new order" notifications.
+ * - The order group is removed once its last order is gone, so no empty group
+ *   is left behind, and the checkout address goes when nothing else uses it.
+ *
+ * Nothing here touches a product, a customer account, a merchant or a setting.
+ */
+export async function deleteOrderAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminPermission("admin.orders.delete");
+  // requireAdminPermission already fails closed; this is the second, explicit
+  // check, so the role itself is named here and not only through a permission.
+  if (!ctx || ctx.role !== "SUPER_ADMIN") return { error: "Not authorized." };
+
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const typed = String(formData.get("reference") ?? "").trim().toUpperCase();
+  if (!orderId) return { error: "Choose the order to delete." };
+  if (!typed) return { error: "Type the order reference to confirm." };
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, reference: true, groupId: true, shippingAddressId: true },
+  });
+  if (!order) return { error: "That order no longer exists." };
+  if (typed !== order.reference.toUpperCase()) {
+    return { error: `The reference does not match. Type ${order.reference} exactly.` };
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Stock held by an order that is being removed goes back to the shelf,
+      // or the product keeps selling one unit short forever. Idempotent: it
+      // releases only what is still reserved.
+      const items = await tx.orderItem.findMany({
+        where: { orderId: order.id },
+        select: { productId: true, quantity: true },
+      });
+      for (const item of items) {
+        const inv = await tx.inventoryItem.findFirst({
+          where: { productId: item.productId },
+          select: { id: true },
+        });
+        if (inv) await releaseInventory(tx, inv.id, item.quantity, order.reference);
+      }
+
+      // The seller's "new order ORD-…" notices point at an order that is about
+      // to stop existing; they go with it.
+      await tx.notification.deleteMany({
+        where: { idempotencyKey: { startsWith: `order-created:${order.id}:` } },
+      });
+
+      await tx.order.delete({ where: { id: order.id } });
+
+      if (order.groupId) {
+        const groupId = order.groupId;
+        const remaining = await tx.order.count({ where: { groupId } });
+        if (remaining === 0) {
+          const group = await tx.orderGroup.findUnique({
+            where: { id: groupId },
+            select: { shippingAddressId: true },
+          });
+          await tx.orderGroup.delete({ where: { id: groupId } });
+
+          const addressId = group?.shippingAddressId ?? order.shippingAddressId;
+          if (addressId) {
+            const [ordersUsing, groupsUsing] = await Promise.all([
+              tx.order.count({
+                where: {
+                  OR: [
+                    { shippingAddressId: addressId },
+                    { billingAddressId: addressId },
+                  ],
+                },
+              }),
+              tx.orderGroup.count({ where: { shippingAddressId: addressId } }),
+            ]);
+            if (ordersUsing === 0 && groupsUsing === 0) {
+              await tx.address.delete({ where: { id: addressId } });
+            }
+          }
+        }
+      }
+    });
+  } catch (err) {
+    console.error(
+      "[admin] order delete failed:",
+      err instanceof Error ? err.message : err,
+    );
+    return { error: "Could not delete the order. Nothing was changed." };
+  }
+
+  await writeAuditLog({
+    actorId: ctx.userId,
+    action: "ORDER_DELETED",
+    entityType: "Order",
+    entityId: order.id,
+    metadata: { reference: order.reference, groupId: order.groupId },
+  });
+  revalidatePath("/admin/orders");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/orders");
+  revalidatePath("/dashboard/earnings");
+  return { ok: true };
+}

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   createCarrierAction,
+  deleteOrderAction,
   createCategoryAction,
   deleteCategoryAction,
   deleteUserAction,
@@ -288,3 +289,42 @@ export function SettlementControls({
   );
 }
 
+/**
+ * Delete one order. The reference has to be typed back before the button does
+ * anything: the server action checks it against the order it is asked to
+ * remove, so a click alone can never delete a sale.
+ */
+export function DeleteOrderForm({
+  orderId,
+  reference,
+}: {
+  orderId: string;
+  reference: string;
+}) {
+  const [state, action, pending] = useActionState(deleteOrderAction, {});
+  return (
+    <form action={action} className="flex items-center gap-1">
+      <input type="hidden" name="orderId" value={orderId} />
+      <input
+        name="reference"
+        placeholder={reference}
+        aria-label={`Type ${reference} to confirm deletion`}
+        autoComplete="off"
+        className={`${selectClass} w-36`}
+      />
+      <button
+        type="submit"
+        disabled={pending}
+        className={buttonClass}
+        aria-label={`Delete order ${reference}`}
+      >
+        Delete
+      </button>
+      {state.ok ? (
+        <span className="text-xs text-brand-700">Deleted</span>
+      ) : (
+        <ErrorMsg state={state} />
+      )}
+    </form>
+  );
+}
