@@ -143,6 +143,7 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
             meta={t.home.categoriesMeta(topCategories.length, totalProducts)}
             href="/categories"
             linkLabel={t.home.categoriesAll}
+            locale={locale}
           />
           <ul className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-8">
             {topCategories.map((category) => {

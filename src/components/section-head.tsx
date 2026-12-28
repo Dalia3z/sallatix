@@ -1,5 +1,6 @@
-import { Link } from "@/components/locale-link";
+import Link from "next/link";
 import { IconArrowRight } from "@/components/icons";
+import { localePath, type Locale } from "@/lib/i18n";
 
 /**
  * The head of a homepage block: a title, an optional count, and the way into
@@ -14,11 +15,15 @@ export function SectionHead({
   meta,
   href,
   linkLabel,
+  locale = "fr",
 }: {
   title: string;
   meta?: string;
   href: string;
   linkLabel: string;
+  /** Which language the link stays in. The head is a server component, so the
+   *  locale arrives as a prop instead of through a client context. */
+  locale?: Locale;
 }) {
   return (
     <header className="mb-4 flex items-end justify-between gap-4 border-b border-sand-200 pb-3 md:mb-6">
@@ -29,7 +34,7 @@ export function SectionHead({
         {meta ? <p className="mt-1 text-meta text-sand-600">{meta}</p> : null}
       </div>
       <Link
-        href={href}
+        href={localePath(locale, href)}
         className="group inline-flex min-h-8 shrink-0 items-center gap-1 py-1.5 text-body font-medium text-brand-700 transition-colors duration-150 hover:text-brand-800"
       >
         {linkLabel}

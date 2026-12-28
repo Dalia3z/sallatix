@@ -43,7 +43,7 @@ export function ProductShelf({
 
   const body = (
     <>
-      <SectionHead title={title} meta={meta} href={href} linkLabel={linkLabel} />
+      <SectionHead title={title} meta={meta} href={href} linkLabel={linkLabel} locale={locale} />
       <div
         className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:gap-x-5 md:gap-y-8 md:overflow-visible md:px-0 ${COLUMNS[columns]}`}
       >

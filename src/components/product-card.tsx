@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { Link } from "@/components/locale-link";
+import Link from "next/link";
 import { StarRating } from "@/components/star-rating";
 import type { PublicProduct } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { getT, type Locale } from "@/lib/i18n";
+import { getT, localePath, type Locale } from "@/lib/i18n";
 import { categoryNameAr, localizedProductName } from "@/lib/i18n/catalog-ar";
 
 function discountPercent(priceMinor: number, salePriceMinor: number | null): number | null {
@@ -59,7 +59,7 @@ export function ProductCard({
 
   return (
     <Link
-      href={`/products/${product.slug}`}
+      href={localePath(locale, `/products/${product.slug}`)}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-brand-100 bg-surface transition-shadow duration-200 hover:border-brand-200 hover:shadow-lift"
     >
       <div className="relative aspect-square overflow-hidden bg-white">
