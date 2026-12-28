@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconArrowRight, IconBag, IconTag } from "@/components/icons";
 import { formatMoney } from "@/lib/domain/money";
 import { useLocale, useT } from "@/components/locale-provider";
+import { categoryName, localizedProductName } from "@/lib/i18n/catalog-ar";
 import { localePath } from "@/lib/i18n";
 
 interface ProductSuggestion {
@@ -102,12 +103,12 @@ export function SearchAutocomplete({
   const items: Item[] = [
     ...categories.map((c) => ({
       kind: "category" as const,
-      name: c.name,
+      name: categoryName(locale, c),
       href: `/products?category=${c.slug}`,
     })),
     ...products.map((p) => ({
       kind: "product" as const,
-      name: p.name,
+      name: localizedProductName(locale, p),
       href: `/products/${p.slug}`,
       image: p.image,
       meta: formatMoney(p.priceMinor, p.currency, locale),

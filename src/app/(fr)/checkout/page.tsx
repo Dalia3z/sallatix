@@ -77,7 +77,7 @@ export default async function CheckoutPage({ locale = "fr" }: { locale?: Locale 
     group.itemCount += item.quantity;
     group.subtotal += lineTotal;
     group.lines.push({
-      name: item.product.name,
+      name: localizedProductName(locale, item.product),
       variantName: item.variant?.name ?? null,
       quantity: item.quantity,
       lineTotal,

@@ -2,11 +2,22 @@ import { Link } from "@/components/locale-link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
+import { localizedProductName } from "@/lib/i18n/catalog-ar";
 import { formatMoney } from "@/lib/domain/money";
 import { IconCheck } from "@/components/icons";
 import { getT, type Locale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
+
+/** The name a buyer reads for a line item: Arabic on an Arabic page. */
+function lineName(
+  locale: Locale,
+  item: { nameSnapshot: string; product: { slug: string; name: string } | null },
+): string {
+  if (locale !== "ar") return item.nameSnapshot;
+  if (!item.product) return item.nameSnapshot;
+  return localizedProductName(locale, item.product);
+}
 
 export default async function CheckoutSuccessPage({
   locale = "fr",
@@ -28,7 +39,11 @@ export default async function CheckoutSuccessPage({
           merchant: { select: { name: true } },
           // The product is read for one thing: which supplier ships this order,
           // because a checkout can now produce one order per supplier.
-          items: { include: { product: { select: { herodropSku: true } } } },
+          items: {
+            include: {
+              product: { select: { herodropSku: true, slug: true, name: true } },
+            },
+          },
         },
         orderBy: { createdAt: "asc" },
       },
@@ -71,7 +86,7 @@ export default async function CheckoutSuccessPage({
               {order.items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4">
                   <span>
-                    {item.nameSnapshot} × {item.quantity}
+                    {lineName(locale, item)} × {item.quantity}
                   </span>
                   <span className="shrink-0 tabular-nums">
                     {formatMoney(item.lineTotalMinor, item.currency, locale)}

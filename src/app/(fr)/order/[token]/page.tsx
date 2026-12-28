@@ -7,6 +7,7 @@ import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
 import { IconCheck } from "@/components/icons";
 import { getT, type Locale } from "@/lib/i18n";
+import { localizedProductName } from "@/lib/i18n/catalog-ar";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,23 @@ export const metadata: Metadata = {
   title: "Votre commande",
   robots: { index: false, follow: false },
 };
+
+/**
+ * The name a buyer reads for a line item.
+ *
+ * The order stores the name as it was at checkout, which is the French one: the
+ * catalogue's names live in French in the database. On an Arabic page the
+ * translation table is asked first, by slug, and the stored name is the fallback
+ * for a product that has since left the catalogue.
+ */
+function lineName(
+  locale: Locale,
+  item: { nameSnapshot: string; product: { slug: string; name: string } | null },
+): string {
+  if (locale !== "ar") return item.nameSnapshot;
+  if (!item.product) return item.nameSnapshot;
+  return localizedProductName(locale, item.product);
+}
 
 function Unavailable({ locale = "fr" }: { locale?: Locale }) {
   const t = getT(locale);
@@ -66,7 +84,11 @@ export default async function OrderLinkPage({
             merchant: { select: { name: true } },
             // Which supplier ships this order: one checkout can produce one
             // order per supplier, and this is the page a guest buyer lands on.
-            items: { include: { product: { select: { herodropSku: true } } } },
+            items: {
+              include: {
+                product: { select: { herodropSku: true, slug: true, name: true } },
+              },
+            },
           },
           orderBy: { createdAt: "asc" },
         },
@@ -115,7 +137,7 @@ export default async function OrderLinkPage({
                 {order.items.map((item) => (
                   <li key={item.id} className="flex justify-between">
                     <span>
-                      {item.nameSnapshot} × {item.quantity}
+                      {lineName(locale, item)} × {item.quantity}
                     </span>
                     <span>{formatMoney(item.lineTotalMinor, item.currency, locale)}</span>
                   </li>
@@ -180,7 +202,7 @@ export default async function OrderLinkPage({
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between">
               <span>
-                {item.nameSnapshot} × {item.quantity}
+                {lineName(locale, item)} × {item.quantity}
               </span>
               <span>{formatMoney(item.lineTotalMinor, item.currency, locale)}</span>
             </li>

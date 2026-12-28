@@ -98,7 +98,7 @@ export default async function CartPage({ locale = "fr" }: { locale?: Locale } = 
     }
     group.lines.push({
       itemId: item.id,
-      name: item.product.name,
+      name: localizedProductName(locale, item.product),
       variantName: item.variant?.name ?? null,
       unitPrice,
       currency: item.product.currency,

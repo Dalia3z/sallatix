@@ -327,7 +327,7 @@ export default async function ProductDetailPage({
   const imageUrls = product.images.map((img) => productImageUrl(img.objectKey));
   const structuredData = [
     productJsonLd({
-      name: product.name,
+      name: displayName,
       slug: product.slug,
       description: product.description,
       brand: product.brand,
@@ -345,9 +345,9 @@ export default async function ProductDetailPage({
       { name: "Accueil", path: "/" },
       { name: "Produits", path: "/products" },
       ...(product.category
-        ? [{ name: product.category.name, path: `/categories/${product.category.slug}` }]
+        ? [{ name: categoryName(locale, product.category), path: `/categories/${product.category.slug}` }]
         : []),
-      { name: product.name, path: `/products/${product.slug}` },
+      { name: displayName, path: `/products/${product.slug}` },
     ]),
   ];
 
@@ -369,12 +369,12 @@ export default async function ProductDetailPage({
               href={`/categories/${product.category.slug}`}
               className="transition-colors duration-150 hover:text-ink"
             >
-              {product.category.name}
+              {product.category ? categoryName(locale, product.category) : "—"}
             </Link>
           </>
         ) : null}
         {" / "}
-        <span className="text-ink">{product.name}</span>
+        <span className="text-ink">{displayName}</span>
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
