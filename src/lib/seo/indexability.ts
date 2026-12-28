@@ -1,4 +1,4 @@
-import { productDescriptionsFr } from "@/lib/i18n/product-names-ar";
+import { productDescriptionsAr, productDescriptionsFr } from "@/lib/i18n/product-names-ar";
 
 /**
  * What makes a product page worth indexing.
@@ -23,4 +23,18 @@ export function shownDescription(slug: string, stored: string | null | undefined
 /** Whether that description is substantial enough to earn an index entry. */
 export function hasRealDescription(slug: string, stored: string | null | undefined): boolean {
   return shownDescription(slug, stored).length >= MIN_DESCRIPTION_CHARS;
+}
+
+/**
+ * Whether the Arabic page has copy of its own to index.
+ *
+ * The Arabic page falls back to the French description when no Arabic one has
+ * been written, which is right for the reader and wrong for a search engine: the
+ * page would be a second copy of the French one under a different URL. So the
+ * Arabic URL is indexable, and listed in the sitemap, only once its own
+ * description exists. The moment it is written the page becomes indexable with
+ * no other change.
+ */
+export function hasArabicDescription(slug: string): boolean {
+  return (productDescriptionsAr[slug]?.trim().length ?? 0) >= MIN_DESCRIPTION_CHARS;
 }

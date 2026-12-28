@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 import { appBaseUrl } from "@/lib/site-url";
-import { hasRealDescription } from "@/lib/seo/indexability";
+import { hasArabicDescription, hasRealDescription } from "@/lib/seo/indexability";
 
 /**
  * Everything a buyer is meant to find, and nothing else — in both languages.
@@ -106,8 +106,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const product of products) {
+    // A thin page is not listed, and the Arabic URL waits for Arabic copy: the
+    // sitemap must never list a page that says noindex.
     if (!hasRealDescription(product.slug, product.description)) continue;
-    addBoth(`/products/${product.slug}`, product.createdAt ?? now, "weekly", 0.6);
+    const path = `/products/${product.slug}`;
+    const lastModified = product.createdAt ?? now;
+    const languages = {
+      "fr-MA": `${base}${path}`,
+      "ar-MA": `${base}${arabicPath(path)}`,
+      "x-default": `${base}${path}`,
+    };
+    entries.push({
+      url: `${base}${path}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.6,
+      alternates: { languages },
+    });
+    if (!hasArabicDescription(product.slug)) continue;
+    entries.push({
+      url: `${base}${arabicPath(path)}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.5,
+      alternates: { languages },
+    });
   }
 
   return entries;
