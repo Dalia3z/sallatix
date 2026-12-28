@@ -4,7 +4,12 @@ import { Logo } from "@/components/logo";
 import { LoginForm } from "./login-form";
 import { getT, type Locale } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: getT("fr").auth.signIn };
+// Not a content page: a sign-in form has nothing for a search engine and no
+// reason to sit in an index. Same directive as its Arabic twin.
+export const metadata: Metadata = {
+  title: getT("fr").auth.signIn,
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage({
   searchParams,

@@ -4,7 +4,11 @@ import type { Locale } from "@/lib/i18n";
 import { verifyEmailVerificationToken } from "@/lib/email/token";
 import { IconCheck } from "@/components/icons";
 
-export const metadata = { title: "Confirmation de l'adresse e-mail" };
+// The confirmation link is a one-time action, not a page to index.
+export const metadata = {
+  title: "Confirmation de l'adresse e-mail",
+  robots: { index: false, follow: true },
+};
 
 const COPY = {
   fr: {

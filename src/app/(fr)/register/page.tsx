@@ -4,7 +4,11 @@ import { Logo } from "@/components/logo";
 import { RegisterForm } from "./register-form";
 import { getT, type Locale } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: getT("fr").auth.createAccount };
+// Not a content page, in either language: noindex, follow.
+export const metadata: Metadata = {
+  title: getT("fr").auth.createAccount,
+  robots: { index: false, follow: true },
+};
 
 export default async function RegisterPage({
   searchParams,
