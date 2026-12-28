@@ -29,9 +29,9 @@ export function productMetaDescription(
   // Cut at a word boundary and end the sentence there. Google truncates around
   // 155 characters and does its own ellipsis, so a "…" written here only spends
   // one of the characters on something the search engine will draw itself.
-  const cut = clean.slice(0, maxLength + 1);
+  const cut = clean.slice(0, maxLength);
   const lastSpace = cut.lastIndexOf(" ");
-  const trimmed = (lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : clean.slice(0, maxLength))
+  const trimmed = (lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut)
     .trim()
     .replace(/[,;:.\u060C-]$/, "");
   return trimmed;
