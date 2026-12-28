@@ -19,7 +19,7 @@ export const revalidate = 300;
 const PATH = `/${GIFT_COLLECTION.slug}`;
 
 export const metadata: Metadata = {
-  title: `${GIFT_COLLECTION.fr.name} au Maroc – Sallatix`,
+  title: `${GIFT_COLLECTION.fr.name} au Maroc`,
   description: GIFT_COLLECTION.fr.description,
   alternates: {
     canonical: PATH,
@@ -32,10 +32,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Sallatix",
-    title: `${GIFT_COLLECTION.fr.name} au Maroc – Sallatix`,
+    title: `${GIFT_COLLECTION.fr.name} au Maroc`,
     description: GIFT_COLLECTION.fr.description,
     url: PATH,
   },
+  // Same treatment as an indexable product page: said out loud, not left to the
+  // crawler's default.
+  robots: { index: true, follow: true },
 };
 
 export async function GiftCollectionView({ locale = "fr" }: { locale?: Locale }) {

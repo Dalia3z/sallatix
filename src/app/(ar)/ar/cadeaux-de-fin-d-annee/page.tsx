@@ -10,7 +10,7 @@ export const revalidate = 300;
 const PATH = `/${GIFT_COLLECTION.slug}`;
 
 export const metadata: Metadata = {
-  title: `${GIFT_COLLECTION.ar.name} – Sallatix`,
+  title: GIFT_COLLECTION.ar.name,
   description: GIFT_COLLECTION.ar.description,
   alternates: {
     canonical: `/ar${PATH}`,
@@ -24,10 +24,11 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Sallatix",
     locale: "ar_MA",
-    title: `${GIFT_COLLECTION.ar.name} – Sallatix`,
+    title: GIFT_COLLECTION.ar.name,
     description: GIFT_COLLECTION.ar.description,
     url: `/ar${PATH}`,
   },
+  robots: { index: true, follow: true },
 };
 
 export default function ArabicGiftCollectionPage() {
