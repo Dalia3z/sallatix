@@ -4,7 +4,8 @@ import { deliveryCopy } from "@/lib/commerce/delivery";
 
 export const metadata: Metadata = {
   title: "التوصيل",
-  description: "مناطق التوصيل ومدده، والدفع عند التسليم، وتتبّع الطلب.",
+  description:
+    "مناطق التوصيل ومدده داخل المغرب، والدفع عند التسليم، وكيف تتبّع طلبك بعد تأكيده.",
   alternates: {
     canonical: "/ar/delivery",
     languages: { "fr-MA": "/delivery", "ar-MA": "/ar/delivery", "x-default": "/delivery" },

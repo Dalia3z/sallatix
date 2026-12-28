@@ -5,7 +5,8 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "كل الأقسام",
-  description: "كل أقسام متجر Sallatix.",
+  description:
+    "كل أقسام Sallatix: منزل، صحة، هواتف، رياضة وأطفال، بأسعار بالدرهم. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
   alternates: {
     canonical: "/ar/categories",
     languages: {

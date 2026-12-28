@@ -3,7 +3,8 @@ import { Link } from "@/components/locale-link";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية",
-  description: "البيانات التي نجمعها، ولماذا، وكم من الوقت نحتفظ بها، وحقوقك.",
+  description:
+    "البيانات التي نجمعها، ولماذا، وكم من الوقت نحتفظ بها، وكيف تمارس حقوقك في الوصول والحذف.",
   alternates: {
     canonical: "/ar/privacy",
     languages: { "fr-MA": "/privacy", "ar-MA": "/ar/privacy", "x-default": "/privacy" },
