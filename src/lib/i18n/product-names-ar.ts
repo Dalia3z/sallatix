@@ -656,6 +656,9 @@ export const productDescriptionsAr: Record<string, string> = {
   "harnais-de-securite-pour-enfant": "حزام أمان للأطفال مخصّص للدراجة النارية أو الهوائية: يحفظ الطفل قريباً من الوالد ويمنعه من الانزلاق أثناء الرحلة. الأحزمة قابلة للتعديل، والتصميم الملوّن يحبه الأطفال. يُثبّت قبل الانطلاق.",
   "rouleau-a-motif-peau-de-crocodile": "أسطوانة نقش بعرض 7 بوصات تطبع تأثير جلد التمساح على الحائط أثناء الطلاء. تُحدث بروزاً ثلاثي الأبعاد مع كل مرور، بدون ورق جدران ولا استنسل. تُستعمل على حائط أو قطعة أثاث أو مساحة صغيرة.",
   "brosse-de-nettoyage-pliable": "فرشاة تنظيف بعصا قابلة للطي من الفولاذ المقاوم للصدأ، للوصول إلى الألواح السفلية وإطارات الأبواب وزوايا السقف دون الصعود على كرسي. العصا تُطوى والفرشاة تمرّ في الزوايا الضيقة.",
+  "coussinets-antiderapants-pour-talons": "حشوات لاصقة تُلصق داخل كعب الحذاء العالي. تضيف تبطينًا في مؤخرة القدم وتقلل الاحتكاك والضغط أثناء المشي. شكلها يناسب معظم أحذية الكعب العالي وتُثبَّت في ثوانٍ.",
+  "ventouses-faciales-en-silicone": "كؤوس سيليكون تُستخدم على الوجه للتدليك بالشفط. تساعد على تنشيط الدورة الدموية وشد البشرة، ويمكن استعمالها في البيت في دقائق. السيليكون المرن يُغسل بالماء.",
+  "lampe-de-poche-cob-a-porte-cles": "مصباح يدوي صغير بتقنية COB LED يُعلَّق على حلقة المفاتيح، ويعطي إضاءة واسعة وواضحة للدرج أو القفل أو الطريق غير المضاء. يُشحن عبر USB بدون بطاريات، والحلقة تُبقيه معلقًا مع المفاتيح.",
 };
 
 /**
@@ -712,4 +715,7 @@ export const productDescriptionsFr: Record<string, string> = {
     "Rouleau à motif de 7 pouces qui imprime un effet peau de crocodile sur un mur pendant la peinture. Il crée un relief en trois dimensions au passage, sans papier peint ni pochoir. Il sert pour un mur, un meuble ou une petite surface à habiller.",
   "brosse-de-nettoyage-pliable":
     "Brosse de nettoyage à manche pliable en acier inoxydable, pour atteindre les plinthes, les encadrements de portes et les coins du plafond sans monter sur un escabeau. Le manche se replie et la brosse passe dans les angles étroits.",
+  "coussinets-antiderapants-pour-talons": "Coussinets adhésifs à coller à l'intérieur du talon d'une chaussure à talon haut. Ils ajoutent un rembourrage à l'arrière du pied et réduisent le frottement et la pression pendant la marche. Leur forme passe sur la plupart des talons hauts et se pose en quelques secondes.",
+  "ventouses-faciales-en-silicone": "Ventouses en silicone à utiliser sur le visage pour un massage par succion. Elles servent à stimuler la circulation et à travailler la fermeté de la peau, et s'utilisent à la maison en quelques minutes. Le silicone souple se nettoie à l'eau.",
+  "lampe-de-poche-cob-a-porte-cles": "Lampe de poche à LED COB qui tient sur un porte-clés : elle donne une lumière large et nette pour un tiroir, une serrure ou un chemin mal éclairé. Elle se recharge en USB, sans pile, et son anneau la garde accrochée au trousseau.",
 };

@@ -124,5 +124,19 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     slug: "brosse-de-nettoyage-pliable",
     before: null,
     after: "Brosse de nettoyage à manche pliable en acier inoxydable, pour atteindre les plinthes, les encadrements de portes et les coins du plafond sans monter sur un escabeau. Le manche se replie et la brosse passe dans les angles étroits.",
+  },  {
+    slug: "coussinets-antiderapants-pour-talons",
+    before: null,
+    after: "Coussinets adhésifs à coller à l'intérieur du talon d'une chaussure à talon haut. Ils ajoutent un rembourrage à l'arrière du pied et réduisent le frottement et la pression pendant la marche. Leur forme passe sur la plupart des talons hauts et se pose en quelques secondes.",
+  },
+  {
+    slug: "ventouses-faciales-en-silicone",
+    before: null,
+    after: "Ventouses en silicone à utiliser sur le visage pour un massage par succion. Elles servent à stimuler la circulation et à travailler la fermeté de la peau, et s'utilisent à la maison en quelques minutes. Le silicone souple se nettoie à l'eau.",
+  },
+  {
+    slug: "lampe-de-poche-cob-a-porte-cles",
+    before: null,
+    after: "Lampe de poche à LED COB qui tient sur un porte-clés : elle donne une lumière large et nette pour un tiroir, une serrure ou un chemin mal éclairé. Elle se recharge en USB, sans pile, et son anneau la garde accrochée au trousseau.",
   },
 ];
