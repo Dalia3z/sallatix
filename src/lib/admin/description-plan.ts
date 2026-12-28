@@ -211,4 +211,184 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: "Support qui transforme le téléphone en petit projecteur pour regarder un film sur un mur. Se pose sur une table.",
     after: "Support réglable pour téléphone qui permet de regarder des vidéos et d'afficher du contenu. Il est léger et facile à transporter et à utiliser.",
   },
+  {
+    slug: "montre-connectee",
+    before: null,
+    after: "Montre connectée qui permet de suivre les pas, le rythme cardiaque et l'état de santé tout au long de la journée. Elle transmet des notifications intelligentes et assure une connexion instantanée. Son design élégant s'accompagne de fonctions sportives et sanitaires, avec une batterie de longue durée.",
+  },
+  {
+    slug: "aspirateur-filaire-2-en-1",
+    before: null,
+    after: "L'aspirateur filaire 2 en 1 est doté d'une aspiration puissante pour éliminer la poussière et les saletés. Son design en bâton léger atteint les endroits étroits et passe sous les meubles, et sa filtration efficace capte la poussière et les particules fines. Il s'utilise sur les sols, les tapis et pour le nettoyage de la voiture.",
+  },
+  {
+    slug: "chauffe-eau-electrique-instantane",
+    before: null,
+    after: "Le chauffe-eau électrique instantané Mini Tankless Electric Water Heater fonctionne sans réservoir et chauffe l'eau rapidement, dès qu'on en a besoin. Son format compact lui permet de s'installer dans les salles de bain, les cuisines et les lavabos, avec une consommation d'énergie réduite.",
+  },
+  {
+    slug: "adaptateur-carplay-sans-fil",
+    before: null,
+    after: "L'adaptateur CarPlay sans fil Wecamtix transforme le CarPlay filaire de votre voiture en système sans fil. Il se branche sur un port USB et fonctionne sans application supplémentaire, avec la prise en charge de Siri, de la navigation, des appels et de la musique. Il est compatible avec la plupart des voitures qui prennent en charge le CarPlay d'origine.",
+  },
+  {
+    slug: "machine-a-joint-portative-avec-4-buses",
+    before: null,
+    after: "La machine à joint portative avec 4 buses amovibles sert à remplir et lisser les joints et les garnitures dans les travaux de construction et de rénovation. Elle est destinée aux sols, aux murs, au carrelage et aux garnitures intérieures et extérieures. Les buses amovibles, plates et arrondies, permettent d'adapter la forme au type de matériau et à la distance entre les joints.",
+  },
+  {
+    slug: "secateur-electrique-sans-fil",
+    before: null,
+    after: "Le Sécateur électrique sans fil est un outil de taille muni d'un moteur puissant et de lames en acier qui coupe des branches jusqu'à 25 mm. Il est sans fil et léger, et il est fourni avec deux batteries rechargeables, un écran LED pour le niveau de batterie, un chargeur, un sac de rangement, des gants de protection et des outils d'entretien. Il sert à tailler les arbres et les plantes, notamment dans les jardins, les fermes et pour les arbres fruitiers.",
+  },
+  {
+    slug: "accessoire-de-lavage-pour-bas-de-caisse",
+    before: null,
+    after: "Accessoire de lavage pour bas de caisse en acier inoxydable, de 16 pouces, destiné au nettoyage du dessous des voitures et des camions. Il fonctionne avec les nettoyeurs haute pression jusqu'à 4000 PSI et se raccorde par un connecteur rapide 1/4 de pouce. Il élimine les saletés, les huiles et les résidus de route accumulés sous le véhicule.",
+  },
+  {
+    slug: "mini-tronconneuse-sans-fil",
+    before: null,
+    after: "La Mini tronçonneuse sans fil est un outil portatif alimenté par batterie, utilisé pour couper le bois, tailler les branches et nettoyer le jardin sans aucun câble. Elle est légère et se tient confortablement en main, ce qui convient aux endroits difficiles d'accès et aux travaux de coupe quotidiens dans le jardin ou le champ.",
+  },
+  {
+    slug: "tire-lait-electrique-portable",
+    before: null,
+    after: "Le tire-lait électrique portable est une pompe à lait électrique qui se porte sur soi et permet de tirer le lait les mains libres. Son design compact et son moteur silencieux rendent l'utilisation facile à tout moment et en tout lieu.",
+  },
+  {
+    slug: "camera-de-voiture-avec-vision-nocturne",
+    before: null,
+    after: "La Caméra de voiture avec vision nocturne enregistre des vidéos à haute résolution, y compris lorsque la luminosité est faible. Sa vision nocturne permet de conserver un film clair pendant la conduite de nuit. Son design compact s'installe facilement dans n'importe quelle voiture.",
+  },
+  {
+    slug: "meuleuse-d-angle-sans-fil",
+    before: null,
+    after: "La meuleuse d'angle sans fil permet de travailler sans la contrainte des câbles. Son design léger et confortable facilite le travail dans les endroits étroits et difficiles. Elle sert au tronçonnage, au ponçage et au polissage, avec une batterie puissante et une autonomie prolongée.",
+  },
+  {
+    slug: "mini-projecteur-portable",
+    before: null,
+    after: "Le Mini projecteur portable est un petit projecteur LED léger et facile à transporter. Il permet de regarder des films et des matchs n'importe où, avec une qualité d'affichage en haute définition. Il est destiné aux voyages, aux réunions et aux soirées cinéma en famille.",
+  },
+  {
+    slug: "projecteur-d-ecran-pour-selfie",
+    before: null,
+    after: "Le Projecteur d'écran pour selfie est un projecteur pour téléphone à fixation magnétique avec Bluetooth. Il se fixe sur la caméra du téléphone et renvoie l'image ou la vidéo sur un écran ou sur un mur pour suivre la prise de vue ou le direct. Il est léger et compatible avec iPhone et Android, sans application compliquée ni câble supplémentaire.",
+  },
+  {
+    slug: "machine-de-boxe-electronique",
+    before: null,
+    after: "La Machine de boxe électronique est un jeu de boxe électronique. Elle sert à tester sa vitesse et sa puissance en boxe.",
+  },
+  {
+    slug: "dossier-de-lit-reglable",
+    before: null,
+    after: "Le dossier de lit réglable sert de support de dos sur le lit, en position assise ou allongée. Sa base à plusieurs niveaux permet de modifier l'angle d'inclinaison sans outils, et le dossier se replie pour prendre moins de place au rangement ou au transport. Il comporte une coussinière supérieure pour la tête et la nuque, et s'utilise pour la lecture, regarder la télévision, utiliser le téléphone ou faire une sieste.",
+  },
+  {
+    slug: "chariot-de-courses-pliable-en-inox",
+    before: null,
+    after: "Le Chariot de courses pliable en inox est un chariot de transport pliable en acier inoxydable, avec une charge maximale de 25 kg. Il est équipé d'un porte-téléphone. Il mesure 24 x 11 x 5 cm plié et 96 x 29 x 22 cm déplié.",
+  },
+  {
+    slug: "humidificateur-meduse-avec-eclairage",
+    before: null,
+    after: "L'humidificateur d'air Jellyfish Humidifier Titanic présente un design inspiré de la méduse et du Titanic. Il humidifie l'air et ajoute une touche artistique, pour les chambres et les bureaux.",
+  },
+  {
+    slug: "lit-de-voiture-gonflable",
+    before: null,
+    after: "Le lit de voiture gonflable Leedsooy est un lit à gonfler qui permet de dormir dans la voiture pendant les voyages et le camping. Il convient à la plupart des voitures et se distingue par une conception facile à installer et une résistance à l'usure.",
+  },
+  {
+    slug: "banc-pliant-portable",
+    before: null,
+    after: "Le Banc pliant portable est un siège léger et pliable qui se transporte et s'utilise facilement. Il convient à une utilisation en intérieur comme en extérieur, dans les jardins, en camping ou sur la plage. Il est résistant et confortable et dispose d'un espace de rangement.",
+  },
+  {
+    slug: "humidificateur-en-forme-de-meduse",
+    before: null,
+    after: "L'humidificateur d'air Jellyfish Humidifier présente un design inspiré de la méduse. Il humidifie l'air et convient aux chambres à coucher et aux bureaux. Son design ajoute une touche esthétique à la pièce.",
+  },
+  {
+    slug: "montre-homme-en-cuir-avec-briquet-integre",
+    before: null,
+    after: "Montre homme à boîtier rond en métal, cadran noir avec boîtier argenté, bracelet en cuir et trois yeux décoratifs sur le cadran. Elle intègre un briquet à l'épreuve du vent avec batterie rechargeable par USB, et fonctionne avec un mouvement à quartz dont l'heure se règle par la couronne. Le couvercle arrière se retire pour changer la batterie.",
+  },
+  {
+    slug: "abattant-de-toilettes-avec-bidet-manuel",
+    before: null,
+    after: "Cet abattant de toilettes avec bidet manuel est un modèle non électrique destiné à l'hygiène personnelle. Il s'installe et s'utilise facilement, avec des options de contrôle confortables.",
+  },
+  {
+    slug: "canape-gonflable-portable",
+    before: null,
+    after: "Le Canapé gonflable portable est un canapé gonflable léger et facile à gonfler. Il convient au camping, à la plage ou à la détente au jardin, et se transporte et se range facilement. Il peut aussi être utilisé à l'intérieur.",
+  },
+  {
+    slug: "montre-homme-chronographe-bracelet-cuir",
+    before: null,
+    after: "La montre homme chronographe à mouvement quartz dispose d'un cadran avec affichage de la date et trois compteurs utilisés comme chronographe. Elle associe de l'acier inoxydable 316L à un bracelet en cuir brun et résiste à l'eau jusqu'à 3 ATM.",
+  },
+  {
+    slug: "montre-homme-poedagar-habillee",
+    before: null,
+    after: "La montre homme Poedagar est une montre habillée résistante à l'eau jusqu'à 30 mètres, dotée d'aiguilles lumineuses pour lire l'heure dans l'obscurité. Elle est livrée avec sa boîte d'origine, un chiffon de nettoyage, un outil en acier inoxydable et une carte de garantie d'un an. Pour toute question, le service après-vente répond par e-mail dans les 24 heures.",
+  },
+  {
+    slug: "tente-de-jeu-chateau-pour-enfants",
+    before: null,
+    after: "La tente de jeu château pour enfants est une tente en forme de château, de couleur bleu clair (Baby Blue), qui se monte à l'intérieur ou dans le jardin. Elle mesure 140 × 140 × 140 cm, avec une entrée de 70 cm de large sur 89 cm de haut, et elle se replie pour le rangement. Elle est en polyester et s'adresse aux enfants de 3 ans et plus.",
+  },
+  {
+    slug: "montre-femme-carree-style-vintage",
+    before: null,
+    after: "Montre pour femme de forme carrée, de style vintage. Elle associe une forme carrée à un style ancien.",
+  },
+  {
+    slug: "diffuseur-d-arome-cannon-blast",
+    before: null,
+    after: "Le diffuseur d'arôme Cannon Blast diffuse un brouillard fin et calme dans la pièce par technologie ultrasonique. Son réservoir de 300 ml permet un fonctionnement continu jusqu'à 10 heures, avec deux niveaux de brumisation et un arrêt automatique lorsque l'eau est épuisée. Il comporte une lumière LED multicolore et un design moderne adapté au salon, au bureau ou à la chambre.",
+  },
+  {
+    slug: "montre-femme-rose-dore-en-acier",
+    before: null,
+    after: "Montre femme POEDAGAR à bracelet en acier inoxydable de couleur or rose, à mouvement quartz. Elle affiche la date et le jour et comporte une lumière nocturne pour lire l'heure dans l'obscurité. Elle résiste à l'eau et supporte les éclaboussures ou une pluie légère.",
+  },
+  {
+    slug: "berceau-portable-pour-bebe",
+    before: null,
+    after: "Le Berceau portable pour bébé est léger et se plie facilement pour être transporté pendant les déplacements. Il offre un soutien au corps du nourrisson pendant son sommeil. Sa conception pratique permet de l'utiliser à la maison, en voiture ou en voyage.",
+  },
+  {
+    slug: "pompe-de-lavage-pour-voiture",
+    before: null,
+    after: "La pompe de lavage pour voiture sert à nettoyer la voiture à la maison. Elle fournit une pression élevée pour retirer les saletés et se présente dans un design compact et léger. Son utilisation est simple.",
+  },
+  {
+    slug: "systeme-de-surveillance-de-pression-des-pneus",
+    before: null,
+    after: "Le système de surveillance de pression des pneus (TPMS) à capteurs externes surveille en temps réel le pression de l'air et la température de chaque pneu. Quatre capteurs externes se fixent directement sur les valves sans démonter les pneus, et les lectures s'affichent sur un écran numérique ou une unité de réception. Le système émet des alertes sonores et visuelles en cas de pression trop basse ou trop élevée, de température élevée ou de batterie faible des capteurs.",
+  },
+  {
+    slug: "toilettes-pliantes-portables",
+    before: null,
+    after: "Cette toilette portable se replie pour être rangée et transportée facilement, et elle est légère. Elle sert au camping, aux voyages, aux situations d'urgence et aux sorties en plein air. Elle est fabriquée dans des matériaux résistants prévus pour un usage quotidien.",
+  },
+  {
+    slug: "hydropropulseur-buccal-rechargeable",
+    before: null,
+    after: "L'hydropropulseur buccal rechargeable se charge via USB-C et est fourni avec quatre embouts interchangeables. Il dispose de plusieurs modes de nettoyage et d'un réservoir d'eau, et ses embouts servent au nettoyage général, entre les dents et pour les zones difficiles. Son format est compact, léger et portable.",
+  },
+  {
+    slug: "pompe-de-lavage-haute-pression",
+    before: null,
+    after: "Cette pompe de lavage haute pression sert à nettoyer les voitures, les allées et les jardins. Elle fournit un jet d'eau sous pression pour éliminer les salissures et se présente dans un design compact, facile à utiliser. Elle convient à tous les types de voitures.",
+  },
+  {
+    slug: "montre-sport-poedagar-pour-homme",
+    before: null,
+    after: "La montre sport Poedagar pour homme possède une boîte à cadran carré muni d'un éclairage qui facilite la lecture de l'heure dans les endroits peu éclairés. Elle fonctionne avec un mouvement à quartz et résiste à l'eau, ce qui la destine à la vie quotidienne et aux activités sportives.",
+  },
 ];
