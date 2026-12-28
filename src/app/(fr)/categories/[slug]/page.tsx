@@ -139,6 +139,9 @@ export async function CategoryView({
 
   const items = products.ok ? products.data.items : [];
   const totalPages = products.ok ? products.data.totalPages : 1;
+  // A page past the end is a 404, not an empty shelf served with a 200: Google
+  // treats an empty page at a real URL as a thin page and keeps asking for it.
+  if (products.ok && page > totalPages) notFound();
   const siblings = (allCategories.ok ? allCategories.data : [])
     .filter((c) => c.slug !== category.slug)
     .slice(0, 12);
