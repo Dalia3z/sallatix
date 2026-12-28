@@ -199,6 +199,11 @@ export const fr = {
     buyer: "Acheteur",
     unavailableTitle: "Produit indisponible",
     unavailableBody: "Ce produit n'a pas pu être chargé. Réessayez dans un instant.",
+    goneTitle: "Ce produit n'est plus disponible",
+    goneBody:
+      "Il ne fait plus partie de notre catalogue. Voici ce que nous avons dans le même rayon.",
+    goneAlternatives: "Dans le même rayon",
+    goneCategory: "Voir le rayon",
     backToProducts: "Retour aux produits",
     viewImage: (n: number) => `Voir l'image ${n}`,
   },

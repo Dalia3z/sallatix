@@ -541,3 +541,35 @@ export function getSellerLowStock(merchantId: string) {
     }),
   );
 }
+
+/**
+ * A product row that exists but is not public any more.
+ *
+ * Archived products are unpublished rather than deleted, so an old link to one
+ * of them still has a page to land on: its own name, its photo, the rayon it
+ * belonged to and the closest alternatives. The listing, the catalogue and the
+ * sitemap never see it - this lookup is only for the product page's own
+ * "no longer available" state.
+ */
+export function getArchivedProductBySlug(slug: string) {
+  return safeQuery(() =>
+    prisma.product.findFirst({
+      where: { slug, NOT: { status: "PUBLISHED", moderationStatus: "APPROVED" } },
+      select: {
+        slug: true,
+        name: true,
+        description: true,
+        brand: true,
+        priceMinor: true,
+        currency: true,
+        condition: true,
+        category: { select: { name: true, slug: true } },
+        images: {
+          select: { objectKey: true, altText: true },
+          orderBy: { position: "asc" },
+          take: 1,
+        },
+      },
+    }),
+  );
+}

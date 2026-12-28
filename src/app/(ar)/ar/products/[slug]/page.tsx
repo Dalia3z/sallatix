@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetailPage from "@/app/(fr)/products/[slug]/page";
-import { getPublicProductBySlug } from "@/lib/catalog/queries";
+import { getArchivedProductBySlug, getPublicProductBySlug } from "@/lib/catalog/queries";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { productDescriptionAr, productNameAr } from "@/lib/i18n/catalog-ar";
@@ -19,7 +19,26 @@ export async function generateMetadata({
   if (!result.ok) {
     return { title: "منتج غير متوفر", robots: { index: false, follow: true } };
   }
-  if (!result.data) notFound();
+  if (!result.data) {
+    // Same rule as the French page: an archived product keeps its URL, with a
+    // page that says so, and asks not to be indexed.
+    const archived = await getArchivedProductBySlug(slug);
+    if (!archived.ok || !archived.data) notFound();
+    return {
+      title: `${archived.data.name} – لم يبق متوفراً`,
+      description:
+        "هذا المنتج لم يبق ضمن كاتالوغ Sallatix. شاهد منتجات نفس القسم، مع التوصيل إلى جميع أنحاء المغرب والدفع عند التسليم.",
+      robots: { index: false, follow: true },
+      alternates: {
+        canonical: `/ar/products/${slug}`,
+        languages: {
+          "fr-MA": `/products/${slug}`,
+          "ar-MA": `/ar/products/${slug}`,
+          "x-default": `/products/${slug}`,
+        },
+      },
+    };
+  }
 
   const product = result.data;
   const name = productNameAr(product);

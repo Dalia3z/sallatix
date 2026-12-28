@@ -1,4 +1,5 @@
 import { cache } from "react";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { Link } from "@/components/locale-link";
 import { notFound } from "next/navigation";
@@ -10,7 +11,11 @@ import { TrackView } from "@/components/track-view";
 import { StarRating } from "@/components/star-rating";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
-import { getPublicProductBySlug, listRelatedProducts } from "@/lib/catalog/queries";
+import {
+  getArchivedProductBySlug,
+  getPublicProductBySlug,
+  listRelatedProducts,
+} from "@/lib/catalog/queries";
 import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
@@ -72,7 +77,25 @@ export async function generateMetadata({
   // the response has already gone out as 200 and a crawler would index a soft
   // 404. A database that is briefly unreachable is a different thing — that page
   // stays reachable but asks crawlers not to trust it yet.
-  if (!result.data) notFound();
+  if (!result.data) {
+    // Archived, not deleted: the URL stays alive, but it is not a page to index.
+    const archived = await getArchivedProductBySlug(slug);
+    if (!archived.ok || !archived.data) notFound();
+    return {
+      title: `${archived.data.name} – n'est plus disponible`,
+      description:
+        "Ce produit ne fait plus partie du catalogue Sallatix. Découvrez les articles du même rayon, livrés partout au Maroc avec paiement à la livraison.",
+      robots: { index: false, follow: true },
+      alternates: {
+        canonical: absoluteUrl(`/products/${slug}`),
+        languages: {
+          "fr-MA": absoluteUrl(`/products/${slug}`),
+          "ar-MA": absoluteUrl(`/ar/products/${slug}`),
+          "x-default": absoluteUrl(`/products/${slug}`),
+        },
+      },
+    };
+  }
 
   const product = result.data;
   const cover = product.images[0] ?? null;
@@ -168,8 +191,99 @@ export default async function ProductDetailPage({
     );
   }
 
+  if (!result.data) {
+    const archived = await getArchivedProductBySlug(slug);
+    if (!archived.ok || !archived.data) notFound();
+    const gone = archived.data;
+    const alternatives = await listRelatedProducts(
+      gone.category?.slug ?? null,
+      gone.slug,
+      4,
+    );
+    const photo = gone.images[0];
+    const goneStructuredData = [
+      // The Product node stays, with the offer marked OutOfStock: Google reads
+      // that as "exists, not buyable", which is exactly what this is.
+      productJsonLd({
+        name: gone.name,
+        slug: gone.slug,
+        description: gone.description,
+        brand: gone.brand,
+        priceMinor: gone.priceMinor,
+        currency: gone.currency,
+        condition: gone.condition,
+        available: 0,
+        images: photo ? [productImageUrl(photo.objectKey)] : [],
+        categoryName: gone.category?.name ?? null,
+        categorySlug: gone.category?.slug ?? null,
+        reviews: [],
+      }),
+    ];
+
+    return (
+      <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-12 lg:px-10">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(goneStructuredData) }}
+        />
+        <div className="grid gap-8 md:grid-cols-12">
+          {photo ? (
+            <div className="md:col-span-5">
+              <div className="relative aspect-square overflow-hidden rounded-lg bg-white">
+                <Image
+                  src={productImageUrl(photo.objectKey)}
+                  alt={photo.altText ?? gone.name}
+                  fill
+                  sizes="(max-width: 767px) 100vw, 40vw"
+                  className="object-cover opacity-80 grayscale"
+                />
+              </div>
+            </div>
+          ) : null}
+          <div className={photo ? "md:col-span-7" : "md:col-span-12"}>
+            <p className="text-meta font-semibold uppercase tracking-[0.14em] text-clay-600">
+              {t.product.goneTitle}
+            </p>
+            <h1 className="mt-2 font-display text-title font-semibold tracking-tight text-ink">
+              {gone.name}
+            </h1>
+            <p className="mt-3 max-w-[60ch] text-body text-sand-700">{t.product.goneBody}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {gone.category ? (
+                <Link
+                  href={`/categories/${gone.category.slug}`}
+                  className="inline-flex h-11 items-center rounded-sm bg-ink px-5 text-body font-semibold text-white transition-colors duration-150 hover:bg-brand-800"
+                >
+                  {t.product.goneCategory}
+                </Link>
+              ) : null}
+              <Link
+                href="/products"
+                className="inline-flex h-11 items-center rounded-sm border border-sand-300 px-5 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
+              >
+                {t.nav.products}
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {alternatives.ok && alternatives.data.length > 0 ? (
+          <section className="mt-12">
+            <h2 className="font-display text-title font-semibold tracking-tight text-ink">
+              {t.product.goneAlternatives}
+            </h2>
+            <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+              {alternatives.data.map((item) => (
+                <ProductTile key={item.id} product={item} locale={locale} sizes="(max-width: 639px) 46vw, 23vw" />
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </main>
+    );
+  }
+
   const product = result.data;
-  if (!product) notFound();
 
   const displayName = localizedProductName(locale, product);
   // The Arabic description when the product has one, the French one otherwise:
