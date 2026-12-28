@@ -575,6 +575,13 @@ export const productNamesAr: Record<string, string> = {
   "lampe-frontale-rechargeable-pour-le-sport": "مصباح رأس قابل للشحن للرياضة",
   "lumieres-decoratives-effet-feu-d-artifice": "أضواء ديكور بتأثير الألعاب النارية",
   "lampe-cristal-led-decorative": "مصباح كريستال LED للديكور",
+  "pack-cuisine-12-ustensiles-en-silicone-hachoir-3d7b9b": "باقة المطبخ: 12 أداة سيليكون + مفرمة",
+  "pack-cadeau-collier-100-langues-bracelets-duo-07606b": "باقة الهدية: قلادة 100 لغة + أساور",
+  "pack-visage-epilateur-kemei-tondeuse-a-sourcils-fb8c66": "باقة الوجه: مزيل شعر كيمي + ماكينة حواجب",
+  "pack-hiver-voiture-couvre-pare-brise-anti-buee-be3c85": "باقة الشتاء للسيارة: غطاء زجاج + مانع ضباب",
+  "pack-jardin-arroseur-oscillant-4-jets-repartiteur-de-tuyau-718c43": "باقة الحديقة: رشاش 4 اتجاهات + موزع أنبوب",
+  "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدار: حزام يوغا + أحزمة مقاومة",
+  "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام + سروال التعلم",
 };
 
 /**
@@ -666,6 +673,13 @@ export const productDescriptionsAr: Record<string, string> = {
   "creme-de-renovation-pour-voiture": "كريم ترميم لهيكل السيارة يخفف الخدوش والشقوق الدقيقة في الطلاء ويعيد إليه اللمعان. يحمي السطح أيضًا من العوامل الجوية والتلوث والأشعة فوق البنفسجية، ويُطبَّق باليد.",
   "lunettes-de-lecture-allongee": "نظارات تتيح القراءة وأنت مستلقٍ دون رفع رأسك: يبقى الكتاب على الصدر ويصل النص إلى العينين. تصلح أيضًا لمشاهدة التلفاز في الوضع نفسه، وتريح الرقبة والعينين.",
   "enceinte-bluetooth-compacte": "مكبر صوت بلوتوث محمول بحجم صغير يدخل في اليد أو الحقيبة. يعطي صوتًا واضحًا رغم حجمه، ويعمل من 6 إلى 10 ساعات، ويقاوم رذاذ الماء. أزرار التحكم على الجهاز نفسه.",
+  "pack-cuisine-12-ustensiles-en-silicone-hachoir-3d7b9b": "دوزان أداة سيليكون بمقابض خشبية، ومفرمة يدوية للبصل والخضرة.",
+  "pack-cadeau-collier-100-langues-bracelets-duo-07606b": "قلادة كتعرض «أحبك» بـ100 لغة، وزوج أساور متناسقين، هدية واجدة.",
+  "pack-visage-epilateur-kemei-tondeuse-a-sourcils-fb8c66": "باقة الوجه: آلة إزالة الشعر من الوجه، وماكينة الحواجب 2 في 1، باش تنظفي وجهك فالدار.",
+  "pack-hiver-voiture-couvre-pare-brise-anti-buee-be3c85": "باقة الشتاء للسيارة: غطاء الزجاج ضد الجليد، ومانع الضباب، جوج حوايج ضروريين فالصباح.",
+  "pack-jardin-arroseur-oscillant-4-jets-repartiteur-de-tuyau-718c43": "باقة الحديقة: رشاش 4 اتجاهات وموزع الأنبوب، باش تسقي الجنينة والخضرة بلا تعب.",
+  "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدّار: حزام اليوغا اللي كيتعلق فالباب للتمدد، وأحزمة المقاومة لتمارين العقلة وتقوية الجسم.",
+  "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام على الحيط بشكل ضفدع، وسروال التعلم، باش يتعلمو ولادك الحمام بسهولة.",
 };
 
 /**
