@@ -337,7 +337,7 @@ export default async function ProductDetailPage({
       available,
       images: imageUrls,
       sku: product.id,
-      categoryName: product.category?.name ?? null,
+      categoryName: product.category ? categoryName(locale, product.category) : null,
       categorySlug: product.category?.slug ?? null,
       reviews: product.reviews.map((r) => ({ rating: r.rating })),
     }),
@@ -489,7 +489,7 @@ export default async function ProductDetailPage({
           <dl className="mt-6 space-y-2.5 border-t border-sand-200 pt-4 text-body">
             <div className="flex gap-2">
               <dt className="w-32 shrink-0 text-sand-600">{t.product.category}</dt>
-              <dd className="text-ink">{product.category?.name ?? "—"}</dd>
+              <dd className="text-ink">{product.category ? categoryName(locale, product.category) : "—"}</dd>
             </div>
             <div className="flex gap-2">
               <dt className="w-32 shrink-0 text-sand-600">{t.product.delivery}</dt>
