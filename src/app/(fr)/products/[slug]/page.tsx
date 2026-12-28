@@ -10,7 +10,7 @@ import { RecentlyViewed } from "@/components/recently-viewed";
 import { TrackView } from "@/components/track-view";
 import { StarRating } from "@/components/star-rating";
 import { ProductSpecs } from "@/components/product-specs";
-import { hasRealDescription } from "@/lib/seo/indexability";
+import { isIndexable } from "@/lib/seo/indexability";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
 import {
@@ -151,8 +151,8 @@ export async function generateMetadata({
         "x-default": url,
       },
     },
-    // Thin until a real description exists: indexable the moment it does.
-    robots: { index: hasRealDescription(product.slug, product.description), follow: true },
+    // Thin until it has a description or a real spec table: indexable the moment it does.
+    robots: { index: isIndexable(product.slug, product.description), follow: true },
     openGraph: {
       type: "website",
       siteName: "Sallatix",

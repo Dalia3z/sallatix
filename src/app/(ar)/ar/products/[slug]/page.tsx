@@ -6,7 +6,7 @@ import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { productDescriptionAr, productNameAr } from "@/lib/i18n/catalog-ar";
 import { productMetaDescription } from "@/lib/seo/product-seo";
-import { hasArabicDescription, hasRealDescription } from "@/lib/seo/indexability";
+import { isArabicIndexable } from "@/lib/seo/indexability";
 
 export const revalidate = 300;
 
@@ -77,10 +77,7 @@ export async function generateMetadata({
     // Same rule as the French page, plus one for this language: a thin page waits
     // for its description, and an Arabic page waits for its own Arabic copy
     // rather than being indexed as a second copy of the French text.
-    robots: {
-      index: hasRealDescription(product.slug, product.description) && hasArabicDescription(product.slug),
-      follow: true,
-    },
+    robots: { index: isArabicIndexable(product.slug, product.description), follow: true },
     openGraph: {
       type: "website",
       siteName: "Sallatix",
