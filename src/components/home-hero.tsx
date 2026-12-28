@@ -101,7 +101,10 @@ export function HomeHero() {
       />
 
       {/* ---- the photo ---- */}
-      <div className="relative md:absolute md:inset-y-0 md:right-0 md:w-[52vw] lg:w-[54vw]">
+      {/* Pinned to the inline end, so in Arabic the photo sits on the left and
+          the words get the same clearance on the right that French gets on the
+          left. `right-0` here put the photo under the Arabic headline. */}
+      <div className="relative md:absolute md:inset-y-0 md:end-0 md:w-[52vw] lg:w-[54vw]">
         {/* Phone: one 4:5 frame, the rest cross-fade inside it. */}
         <div className="relative md:hidden">
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
@@ -137,7 +140,7 @@ export function HomeHero() {
         </div>
 
         {/* Desktop: the wide crop, bled to the right edge of the window. */}
-        <div className="relative hidden h-full overflow-hidden bg-surface md:block md:rounded-l-lg">
+        <div className="relative hidden h-full overflow-hidden bg-surface md:block md:rounded-s-lg">
           <Image
             src={`${IMG_BASE}/${SLIDES[0].slug}-desktop.png`}
             alt=""
@@ -167,7 +170,7 @@ export function HomeHero() {
       </div>
 
       {/* ---- the words ---- */}
-      <div className="relative mx-auto max-w-[1320px] px-4 md:px-6 lg:px-10" dir="ltr">
+      <div className="relative mx-auto max-w-[1320px] px-4 md:px-6 lg:px-10">
         <div className="py-8 md:max-w-[46%] md:py-16 lg:py-20" dir={locale === "ar" ? "rtl" : "ltr"}>
           <div className="flex items-center justify-between gap-4">
             <p className="text-meta font-semibold uppercase tracking-[0.14em] text-brand-700">
