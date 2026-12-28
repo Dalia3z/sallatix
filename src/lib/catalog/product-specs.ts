@@ -29,9 +29,55 @@ export const SPEC_KEYS: SpecKey[] = [
   "use",
 ];
 
-export const productSpecs: Record<string, ProductSpecs> = {};
+export const productSpecs: Record<string, ProductSpecs> = {
+  "coque-porte-monnaie-pour-telephone": {
+    contents: "Coque avec compartiment porte-cartes et porte-monnaie",
+    use: "Garder cartes et billets derrière le téléphone",
+  },
+  "collier-en-titane": {
+    material: "Acier titane, résistant aux rayures",
+    use: "Se porte seul ou en superposition",
+  },
+  "collier-je-t-aime-en-100-langues": {
+    material: "Acier résistant au ternissement",
+    contents: "Pendentif avec pierre gravée en 100 langues",
+    use: "Port quotidien, cadeau",
+  },
+  "porte-cartes-en-aluminium": {
+    material: "Aluminium",
+    capacity: "Plusieurs cartes",
+    use: "Poche ou sac",
+  },
+  "bracelets-duo-c-ur": {
+    contents: "Paire de bracelets assortis",
+    use: "Cadeau, à porter à deux",
+  },
+};
 
-export const productSpecsAr: Record<string, ProductSpecs> = {};
+export const productSpecsAr: Record<string, ProductSpecs> = {
+  "coque-porte-monnaie-pour-telephone": {
+    contents: "حافظة مع جيب للبطائق والنقود",
+    use: "لحفظ البطائق والنقود خلف الهاتف",
+  },
+  "collier-en-titane": {
+    material: "فولاذ التيتانيوم، مقاوم للخدوش",
+    use: "تُلبس وحدها أو مع قلادة أخرى",
+  },
+  "collier-je-t-aime-en-100-langues": {
+    material: "فولاذ مقاوم للصدأ",
+    contents: "قلادة بحجر منقوش بمئة لغة",
+    use: "للاستعمال اليومي أو كهدية",
+  },
+  "porte-cartes-en-aluminium": {
+    material: "ألومنيوم",
+    capacity: "عدة بطائق",
+    use: "الجيب أو الحقيبة",
+  },
+  "bracelets-duo-c-ur": {
+    contents: "زوج أساور متطابقة",
+    use: "هدية، تُلبس بين شخصين",
+  },
+};
 
 /** The specs for one product in the page's language, or null when none are recorded. */
 export function specsFor(slug: string, locale: "fr" | "ar"): ProductSpecs | null {

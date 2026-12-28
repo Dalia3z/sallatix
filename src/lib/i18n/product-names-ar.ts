@@ -640,3 +640,25 @@ export const productDescriptionsAr: Record<string, string> = {
   "lumieres-decoratives-effet-feu-d-artifice": "سلسلة LED تعرض تأثير الألعاب النارية على السقف أو الحائط. جهاز تحكم عن بعد، عدة ألوان وأنماط، وتركيب في دقائق. لغرفة النوم أو الصالون أو حفلة. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
   "lampe-cristal-led-decorative": "مصباح كريستال للديكور بإضاءة LED ناعمة، لطاولة السرير أو الطاولة الجانبية أو الصالون. ضوء دافئ، حجم صغير وكابل USB. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
 };
+
+/**
+ * The French description of a product, where the catalogue's own field is empty
+ * or too thin to be useful.
+ *
+ * Kept beside the Arabic one and applied the same way: a product whose stored
+ * description is empty renders this instead, and a product with a real
+ * description in the database is left alone. Nothing here overwrites the shop's
+ * data - it fills the page.
+ */
+export const productDescriptionsFr: Record<string, string> = {
+  "coque-porte-monnaie-pour-telephone":
+    "Coque de téléphone avec un compartiment porte-cartes et porte-monnaie intégré : les cartes et les billets se rangent derrière le téléphone au lieu de rester dans une poche séparée. Le compartiment les garde en place et la coque reste fine dans la main. Pratique pour sortir avec le téléphone seul.",
+  "collier-en-titane":
+    "Collier en acier titane, léger et résistant aux rayures, avec une finition dorée qui ne se ternit pas. Il se porte seul ou en superposition, et son poids léger le rend confortable toute la journée.",
+  "collier-je-t-aime-en-100-langues":
+    "Collier dont le pendentif porte une pierre centrale gravée de « I love you » en 100 langues : l'inscription apparaît quand on éclaire la pierre avec la lumière du téléphone. Léger et résistant au ternissement, il se porte tous les jours et se donne en cadeau.",
+  "porte-cartes-en-aluminium":
+    "Porte-cartes en aluminium qui protège les cartes de l'usure et des rayures, et les garde à l'abri des aimants. Plusieurs cartes tiennent à l'intérieur, alignées et accessibles d'un geste. Compact, il entre dans une poche ou un sac.",
+  "bracelets-duo-c-ur":
+    "Paire de bracelets assortis en forme de cœur, à porter à deux. La matière résiste à l'usure et garde son aspect avec le temps. Un cadeau pour une occasion particulière.",
+};

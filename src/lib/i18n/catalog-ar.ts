@@ -12,7 +12,11 @@
  * the categories.
  */
 import type { Locale } from "@/lib/i18n";
-import { productDescriptionsAr, productNamesAr } from "./product-names-ar";
+import {
+  productDescriptionsAr,
+  productDescriptionsFr,
+  productNamesAr,
+} from "./product-names-ar";
 
 export interface Translatable {
   slug: string;
@@ -60,6 +64,18 @@ export function productNameAr(product: Translatable): string {
 /** The product's name in the page's language. */
 export function localizedProductName(locale: Locale, product: Translatable): string {
   return locale === "ar" ? productNameAr(product) : product.name;
+}
+
+/**
+ * The French description of a product: the catalogue's own when it has one, the
+ * written one otherwise. Never the other way round - the database stays the
+ * source of truth wherever it has something to say.
+ */
+export function productDescriptionFr(slug: string, stored: string | null): string | null {
+  const written = productDescriptionsFr[slug];
+  const own = stored?.trim();
+  if (own && own.length >= 120) return own;
+  return written ?? (own ? own : null);
 }
 
 /** The Arabic description of a product, or null when there is none. */

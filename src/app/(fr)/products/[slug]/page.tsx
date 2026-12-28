@@ -28,7 +28,12 @@ import {
 } from "@/lib/seo/structured-data";
 import { absoluteUrl } from "@/lib/site-url";
 import { getT, type Locale } from "@/lib/i18n";
-import { categoryName, localizedProductName, productDescriptionAr } from "@/lib/i18n/catalog-ar";
+import {
+  categoryName,
+  localizedProductName,
+  productDescriptionAr,
+  productDescriptionFr,
+} from "@/lib/i18n/catalog-ar";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 
@@ -112,7 +117,7 @@ export async function generateMetadata({
   const description = productMetaDescription(
     [
       `${product.name} à ${priceLabel}.`,
-      product.description ?? "",
+      productDescriptionFr(product.slug, product.description) ?? "",
       "Livraison partout au Maroc, paiement à la livraison.",
     ]
       .filter(Boolean)
@@ -292,7 +297,9 @@ export default async function ProductDetailPage({
   // The Arabic description when the product has one, the French one otherwise:
   // an Arabic page with a French paragraph is worse than a short Arabic text.
   const description =
-    locale === "ar" ? (productDescriptionAr(product.slug) ?? product.description) : product.description;
+    locale === "ar"
+      ? (productDescriptionAr(product.slug) ?? productDescriptionFr(product.slug, product.description))
+      : productDescriptionFr(product.slug, product.description);
 
   const [related, categories] = await Promise.all([
     listRelatedProducts(product.category?.slug ?? null, product.slug, 4),
