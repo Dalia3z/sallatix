@@ -639,6 +639,10 @@ export const productDescriptionsAr: Record<string, string> = {
   "lampe-frontale-rechargeable-pour-le-sport": "مصباح رأس LED قابل للشحن، خفيف ومقاوم للماء، للجري والتخييم والأشغال اليدوية. عدة أنماط للإضاءة، حزام قابل للتعديل وشحن USB. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
   "lumieres-decoratives-effet-feu-d-artifice": "سلسلة LED تعرض تأثير الألعاب النارية على السقف أو الحائط. جهاز تحكم عن بعد، عدة ألوان وأنماط، وتركيب في دقائق. لغرفة النوم أو الصالون أو حفلة. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
   "lampe-cristal-led-decorative": "مصباح كريستال للديكور بإضاءة LED ناعمة، لطاولة السرير أو الطاولة الجانبية أو الصالون. ضوء دافئ، حجم صغير وكابل USB. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
+  "projecteur-led": "جهاز عرض LED صغير الحجم يعطي صورة واضحة لمشاهدة فيلم أو اللعب أو عرض تقديمي. حجمه المحمول يسمح بوضعه في غرفة أو صالون أو أخذه معك في السفر. يحوّل أي جدار فارغ إلى شاشة.",
+  "machine-professionnelle-d-etirement-des-jambes": "جهاز لتمديد الساقين والعمل على المرونة والسبليت تدريجياً. الهيكل يتحمل الأثقال والمقابض المطاطية تحفظ القبضة أثناء التمرين. يُستعمل في البيت أو في القاعة، والصعوبة تتغيّر بحسب وضعية الجسم.",
+  "booster-de-batterie-avec-compresseur": "جهاز متعدد الوظائف يجمع مشغّل بطارية السيارة ومنفاخ الهواء والبطارية الخارجية ومصباح الطوارئ. الشاشة تعرض ضغط الهواء بالبار أو PSI، وكابلات التشغيل مرفقة. يُحفظ في صندوق السيارة لحالات التعطل والصباحات الباردة.",
+  "demarreur-de-batterie-avec-lampe-led": "جهاز 12 فولت بمنافذ USB: ينفخ العجلة مع متابعة الضغط على الشاشة، ويشحن الهاتف أثناء التنقل. مصباح LED يساعد حين تعمل خارجاً في المساء. صغير الحجم يدخل في صندوق السيارة.",
 };
 
 /**
@@ -661,4 +665,12 @@ export const productDescriptionsFr: Record<string, string> = {
     "Porte-cartes en aluminium qui protège les cartes de l'usure et des rayures, et les garde à l'abri des aimants. Plusieurs cartes tiennent à l'intérieur, alignées et accessibles d'un geste. Compact, il entre dans une poche ou un sac.",
   "bracelets-duo-c-ur":
     "Paire de bracelets assortis en forme de cœur, à porter à deux. La matière résiste à l'usure et garde son aspect avec le temps. Un cadeau pour une occasion particulière.",
+  "projecteur-led":
+    "Projecteur LED compact qui projette une image nette pour regarder un film, jouer ou présenter un document. Son format portable permet de le poser dans une chambre ou un salon, ou de l'emporter en déplacement. Il transforme un mur libre en écran.",
+  "machine-professionnelle-d-etirement-des-jambes":
+    "Machine d'étirement des jambes pour travailler progressivement la souplesse et le grand écart. Le cadre supporte une charge élevée et les poignées antidérapantes gardent la prise pendant l'effort. Elle s'utilise à la maison ou en salle, et la difficulté se règle par la position du corps.",
+  "booster-de-batterie-avec-compresseur":
+    "Booster de batterie qui sert aussi de gonfleur, de batterie externe et de lampe d'urgence. L'écran affiche la pression en bar ou en psi pour gonfler un pneu au bon niveau, et les câbles de démarrage sont fournis. Il se range dans le coffre pour les pannes et les départs à froid.",
+  "demarreur-de-batterie-avec-lampe-led":
+    "Appareil 12 V avec ports USB : il gonfle un pneu en suivant la pression à l'écran et recharge un téléphone en déplacement. La lampe LED sert quand on travaille dehors le soir. Compact, il tient dans la boîte à gants.",
 };

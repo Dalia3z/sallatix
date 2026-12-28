@@ -52,6 +52,22 @@ export const productSpecs: Record<string, ProductSpecs> = {
     contents: "Paire de bracelets assortis",
     use: "Cadeau, à porter à deux",
   },
+  "projecteur-led": {
+    contents: "Projecteur LED, format portable",
+    use: "Films, jeux, présentations",
+  },
+  "machine-professionnelle-d-etirement-des-jambes": {
+    material: "Cadre renforcé, poignées antidérapantes",
+    use: "Souplesse et grand écart, à la maison ou en salle",
+  },
+  "booster-de-batterie-avec-compresseur": {
+    capacity: "Batterie lithium",
+    contents: "Câbles de démarrage, gonfleur, batterie externe, lampe d'urgence",
+  },
+  "demarreur-de-batterie-avec-lampe-led": {
+    power: "12 V, ports USB",
+    use: "Gonflage des pneus et recharge en déplacement",
+  },
 };
 
 export const productSpecsAr: Record<string, ProductSpecs> = {
@@ -76,6 +92,22 @@ export const productSpecsAr: Record<string, ProductSpecs> = {
   "bracelets-duo-c-ur": {
     contents: "زوج أساور متطابقة",
     use: "هدية، تُلبس بين شخصين",
+  },
+  "projecteur-led": {
+    contents: "جهاز عرض LED بحجم محمول",
+    use: "أفلام وألعاب وعروض تقديمية",
+  },
+  "machine-professionnelle-d-etirement-des-jambes": {
+    material: "هيكل مقوّى ومقابض مانعة للانزلاق",
+    use: "المرونة والسبليت، في البيت أو القاعة",
+  },
+  "booster-de-batterie-avec-compresseur": {
+    capacity: "بطارية ليثيوم",
+    contents: "كابلات التشغيل، منفاخ، بطارية خارجية، مصباح طوارئ",
+  },
+  "demarreur-de-batterie-avec-lampe-led": {
+    power: "12 فولت، منافذ USB",
+    use: "نفخ العجلات وشحن الأجهزة أثناء التنقل",
   },
 };
 
