@@ -196,4 +196,19 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: "Boîtier à porter la nuit pour réduire les ronflements. Se recharge en USB.",
     after: "Appareil à porter pendant la nuit : il détecte les ronflements et répond par de petites impulsions, sans douleur. Léger et discret, il fonctionne seul toute la nuit, sans réglage de votre part.",
   },
+  {
+    slug: "jeu-de-construction",
+    before: "Blocs de construction à assembler pour créer des formes et des véhicules. Pour les enfants.",
+    after: "Ce jeu de construction comprend des pièces colorées, une base de montage, des pentes, des canaux, des virages, un entonnoir et des balles, à assembler pour former des parcours de balles. L'enfant monte le parcours, place la balle au point de départ, la lance et suit sa trajectoire, puis défait la construction pour créer un nouveau tracé. Le jeu contient des balles et de petites pièces qui présentent un risque d'étouffement et s'utilise sous la surveillance d'un adulte.",
+  },
+  {
+    slug: "balle-de-lavage-anti-poils",
+    before: "Balle à mettre dans la machine avec le linge pour retenir les poils et les peluches. Se vide après lavage.",
+    after: "Balle de lavage anti-poils qui flotte dans le tambour et retient le poil, le duvet et les cheveux détachés pendant la lessive. Elle convient aux foyers qui ont des chiens et des chats au pelage dense et se réutilise d'une lessive à l'autre.",
+  },
+  {
+    slug: "support-projecteur-pour-telephone",
+    before: "Support qui transforme le téléphone en petit projecteur pour regarder un film sur un mur. Se pose sur une table.",
+    after: "Support réglable pour téléphone qui permet de regarder des vidéos et d'afficher du contenu. Il est léger et facile à transporter et à utiliser.",
+  },
 ];
