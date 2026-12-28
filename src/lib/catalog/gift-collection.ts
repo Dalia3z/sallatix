@@ -27,6 +27,19 @@ export const GIFT_COLLECTION = {
     intro:
       "ساعات ومجوهرات ومصابيح وهدايا إلكترونية: قطع مختارة للإهداء من أقسام المتجر. كل قطعة تحتفظ بسعرها بالدرهم، مع التوصيل إلى جميع أنحاء المغرب والدفع عند التسليم.",
   },
+  /**
+   * What the homepage row shows, in this order. The catalogue sets the running
+   * order: the pieces that sell the shelf best go first. A piece can sit in
+   * `products` without being here - it stays on the collection page.
+   */
+  homeRow: [
+    "lampe-projecteur-astronaute",
+    "montre-homme-en-cuir-avec-briquet-integre",
+    "bague-electronique-de-dhikr",
+    "coffret-secret-en-forme-de-livre",
+    "montre-femme-carree-style-vintage",
+    "collier-je-t-aime-en-100-langues",
+  ],
   /** In the order the page shows them. */
   products: [
     "montre-homme-olevs-2870",

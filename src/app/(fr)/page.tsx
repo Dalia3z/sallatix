@@ -79,11 +79,11 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
     listPublicProducts(1, ROW_SIZE),
     listSaleProducts(ROW_SIZE),
     listActiveCategoriesWithCounts(),
-    getProductsBySlugs(GIFT_COLLECTION.products),
+    getProductsBySlugs(GIFT_COLLECTION.homeRow),
   ]);
   // The seasonal shelf: a curated selection, not a rayon, so it is its own row
   // that links to the collection page instead of a category.
-  const gifts = giftProducts.ok ? giftProducts.data.slice(0, ROW_SIZE) : [];
+  const gifts = giftProducts.ok ? giftProducts.data : [];
   const giftCopy = locale === "ar" ? GIFT_COLLECTION.ar : GIFT_COLLECTION.fr;
 
   const newest = products.ok ? products.data.items : [];
