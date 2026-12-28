@@ -27,6 +27,7 @@ export interface PublicProduct {
   id: string;
   name: string;
   slug: string;
+  description?: string | null;
   priceMinor: number;
   salePriceMinor: number | null;
   deliveryFeeMinor: number | null;
@@ -139,6 +140,9 @@ export function listPublicProducts(
           id: true,
           name: true,
           slug: true,
+          // Needed by the sitemap, which applies the same indexability rule as
+          // the product page: a thin page is not listed and says noindex.
+          description: true,
           priceMinor: true,
           salePriceMinor: true,
           deliveryFeeMinor: true,

@@ -6,6 +6,7 @@ import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { productDescriptionAr, productNameAr } from "@/lib/i18n/catalog-ar";
 import { productMetaDescription } from "@/lib/seo/product-seo";
+import { hasRealDescription } from "@/lib/seo/indexability";
 
 export const revalidate = 300;
 
@@ -73,7 +74,8 @@ export async function generateMetadata({
         "x-default": `/products/${product.slug}`,
       },
     },
-    robots: { index: true, follow: true },
+    // Same rule as the French page: thin pages wait for their description.
+    robots: { index: hasRealDescription(product.slug, product.description), follow: true },
     openGraph: {
       type: "website",
       siteName: "Sallatix",

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 import { appBaseUrl } from "@/lib/site-url";
+import { hasRealDescription } from "@/lib/seo/indexability";
 
 /**
  * Everything a buyer is meant to find, and nothing else — in both languages.
@@ -37,7 +38,13 @@ function arabicPath(path: string): string {
   return path === "/" ? "/ar" : `/ar${path}`;
 }
 
-/** The public catalogue, paged through the same query the listing page uses. */
+/**
+ * The public catalogue, paged through the same query the listing page uses.
+ *
+ * Products come back with their stored description so the sitemap can apply the
+ * same indexability rule as the page itself: a product whose page says noindex
+ * must not be listed here, or the sitemap would contradict the page.
+ */
 async function allPublicProducts() {
   const pageSize = 48;
   const first = await listPublicProducts(1, pageSize);
@@ -99,6 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const product of products) {
+    if (!hasRealDescription(product.slug, product.description)) continue;
     addBoth(`/products/${product.slug}`, product.createdAt ?? now, "weekly", 0.6);
   }
 
