@@ -14,6 +14,7 @@ import { prisma } from "@/lib/db";
 import {
   getArchivedProductBySlug,
   getPublicProductBySlug,
+  listActiveCategories,
   listRelatedProducts,
 } from "@/lib/catalog/queries";
 import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
@@ -26,7 +27,7 @@ import {
 } from "@/lib/seo/structured-data";
 import { absoluteUrl } from "@/lib/site-url";
 import { getT, type Locale } from "@/lib/i18n";
-import { localizedProductName, productDescriptionAr } from "@/lib/i18n/catalog-ar";
+import { categoryName, localizedProductName, productDescriptionAr } from "@/lib/i18n/catalog-ar";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 
@@ -292,7 +293,16 @@ export default async function ProductDetailPage({
   const description =
     locale === "ar" ? (productDescriptionAr(product.slug) ?? product.description) : product.description;
 
-  const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
+  const [related, categories] = await Promise.all([
+    listRelatedProducts(product.category?.slug ?? null, product.slug, 4),
+    listActiveCategories(),
+  ]);
+  // The other rayons, as crawlable links: a product page is where a crawler
+  // decides what else this shop is about, and the breadcrumb alone only names
+  // one category.
+  const otherCategories = (categories.ok ? categories.data : [])
+    .filter((c) => c.slug !== product.category?.slug)
+    .slice(0, 10);
 
   // What can actually be bought right now. Reservations count against stock, so
   // a unit held by an unpaid order is not offered to the next buyer.
@@ -525,6 +535,26 @@ export default async function ProductDetailPage({
           </div>
         </section>
       ) : null}
+      {otherCategories.length > 0 ? (
+        <section className="mt-12 border-t border-sand-200 pt-8">
+          <h2 className="font-display text-title font-semibold tracking-tight text-ink">
+            {t.categories.others}
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {otherCategories.map((category) => (
+              <li key={category.id}>
+                <Link
+                  href={`/categories/${category.slug}`}
+                  className="inline-block rounded-sm border border-sand-300 px-3 py-2 text-body text-ink transition-colors duration-150 hover:bg-sand-100"
+                >
+                  {categoryName(locale, category)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <RecentlyViewed locale={locale} exclude={product.slug} />
     </main>
   );
