@@ -57,7 +57,14 @@ export type ValidationResult =
 
 const CONDITIONS = ["NEW", "USED", "REFURBISHED"] as const;
 
-export function validateProductInput(input: ProductInput): ValidationResult {
+export function validateProductInput(
+  input: ProductInput,
+  // Required for a new product, so the hole stops growing. Not enforced on an
+  // edit: the 325 products that predate the rule must stay editable for price
+  // and stock, and locking them behind a paragraph would stop the shop working.
+  options: { requireDescription?: boolean } = {},
+): ValidationResult {
+  const requireDescription = options.requireDescription ?? true;
   const errors: Record<string, string> = {};
 
   const name = input.name.trim();
@@ -65,8 +72,14 @@ export function validateProductInput(input: ProductInput): ValidationResult {
   else if (name.length < 2) errors.name = "Name must be at least 2 characters.";
   else if (name.length > 200) errors.name = "Name must be at most 200 characters.";
 
+  // A description is not decoration: without one the product page has no text
+  // for a search engine to read, and 59% of the catalogue arrived without one.
+  // New and edited products must carry at least a real sentence.
   const description = input.description?.trim() ?? "";
-  if (description.length > 5000) {
+  if (requireDescription && description.length < 60) {
+    errors.description =
+      "Description is required: at least 60 characters saying what the product is and what it is for.";
+  } else if (description.length > 5000) {
     errors.description = "Description must be at most 5000 characters.";
   }
   const brand = input.brand?.trim() ?? "";

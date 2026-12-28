@@ -9,6 +9,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { TrackView } from "@/components/track-view";
 import { StarRating } from "@/components/star-rating";
+import { ProductSpecs } from "@/components/product-specs";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
 import {
@@ -498,6 +499,8 @@ export default async function ProductDetailPage({
           </dl>
         </div>
       </div>
+
+      <ProductSpecs slug={product.slug} locale={locale} />
 
       {/* Description */}
       {description ? (

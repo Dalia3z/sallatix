@@ -301,7 +301,7 @@ export async function updateProductAction(
     widthCm: String(formData.get("widthCm") ?? ""),
     heightCm: String(formData.get("heightCm") ?? ""),
     publish: status === "PUBLISHED",
-  });
+  }, { requireDescription: false });
   if (!validation.ok) return { errors: validation.errors };
   const d = validation.data;
 

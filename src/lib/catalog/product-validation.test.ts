@@ -5,7 +5,8 @@ describe("validateProductInput", () => {
   it("accepts valid input and parses price to minor units", () => {
     const result = validateProductInput({
       name: "Nice Product",
-      description: "A great product",
+      description:
+        "A great product for the kitchen: it chops vegetables in seconds and cleans in the sink.",
       price: "1499.99",
       currency: "MAD",
       publish: false,
