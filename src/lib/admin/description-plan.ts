@@ -171,5 +171,29 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     slug: "enceinte-bluetooth-compacte",
     before: null,
     after: "Enceinte Bluetooth compacte qui tient dans une main et se glisse dans un sac. Elle donne un son net malgré sa taille, tient de 6 à 10 heures et résiste aux éclaboussures. Les commandes sont sur l'appareil.",
+  },  {
+    slug: "serum-hydratant-jinshane-pour-le-visage",
+    before: null,
+    after: "Essence hydratante pour le visage et le front, à texture légère qui pénètre vite sans laisser de film gras. Elle aide à garder la peau souple et à lisser les fines lignes, et convient à tous les types de peau, y compris sèche, mixte et sensible. Elle se met avant la crème et le maquillage.",
+  },
+  {
+    slug: "collier-fin-avec-pendentif-c-ur",
+    before: null,
+    after: "Collier à fin pendentif en forme de cœur, sur une chaîne fine. Le dessin reste discret, ce qui le laisse se porter tous les jours comme en soirée, seul ou en superposition. Il se donne aussi en cadeau.",
+  },
+  {
+    slug: "collier-dore",
+    before: null,
+    after: "Collier à finition dorée, au design simple et moderne. Il se porte au quotidien comme avec une tenue d'occasion, et se combine avec d'autres chaînes.",
+  },
+  {
+    slug: "collier-lune-et-etoile",
+    before: "Collier fin avec un pendentif lune et une étoile. Chaîne légère avec fermoir.",
+    after: "Collier dont le pendentif associe une lune et une étoile, monté sur une chaîne courte qui se place sur la clavicule. La surface est polie et accroche la lumière. Il se porte seul ou en superposition, et se donne en cadeau.",
+  },
+  {
+    slug: "appareil-anti-ronflement",
+    before: "Boîtier à porter la nuit pour réduire les ronflements. Se recharge en USB.",
+    after: "Appareil qui se porte au poignet pendant la nuit : il détecte les ronflements et répond par de petites impulsions pour faire changer de position. Léger, il fonctionne seul toute la nuit, sans réglage.",
   },
 ];

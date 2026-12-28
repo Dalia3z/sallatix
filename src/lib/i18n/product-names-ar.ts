@@ -680,6 +680,11 @@ export const productDescriptionsAr: Record<string, string> = {
   "pack-jardin-arroseur-oscillant-4-jets-repartiteur-de-tuyau-718c43": "رشاش 4 اتجاهات وموزع الأنبوب، باش تسقي الجنينة والخضرة بلا تعب. كيتركبو بسهولة فالأنبوب ديالك وكيوصلو الما لكل جهة.",
   "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدّار: حزام اليوغا اللي كيتعلق فالباب للتمدد، وأحزمة المقاومة لتمارين العقلة وتقوية الجسم.",
   "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام على الحيط بشكل ضفدع، وسروال التعلم، باش يتعلمو ولادك الحمام بسهولة.",
+  "serum-hydratant-jinshane-pour-le-visage": "إسنس مرطّب للوجه والجبهة بقوام خفيف يمتص بسرعة دون أثر دهني. يساعد على الحفاظ على مرونة البشرة وتنعيم الخطوط الدقيقة، ويناسب جميع أنواع البشرة بما فيها الجافة والمختلطة والحساسة. يُستعمل قبل المرطب والمكياج.",
+  "collier-fin-avec-pendentif-c-ur": "قلادة بتعليقة قلب رقيقة على سلسلة ناعمة. التصميم بسيط فيُلبس يوميًا وفي المناسبات، وحده أو فوق قلادة أخرى، ويصلح هدية.",
+  "collier-dore": "قلادة بتشطيب ذهبي وتصميم بسيط وعصري. تُلبس يوميًا ومع ملابس المناسبات، وتتجمع مع سلاسل أخرى.",
+  "collier-lune-et-etoile": "قلادة بتعليقة تجمع القمر والنجمة على سلسلة قصيرة توضع على الترقوة. السطح مصقول ويعكس الضوء. تُلبس وحدها أو مع قلادة أخرى، وتصلح هدية.",
+  "appareil-anti-ronflement": "جهاز يُلبس على المعصم أثناء النوم: يكتشف الشخير ويردّ بنبضات خفيفة لتغيير وضعية النوم. خفيف ويعمل تلقائيًا طوال الليل دون إعداد.",
 };
 
 /**
@@ -746,4 +751,9 @@ export const productDescriptionsFr: Record<string, string> = {
   "creme-de-renovation-pour-voiture": "Crème de rénovation pour la carrosserie : elle atténue les rayures et les micro-fissures du vernis et redonne du brillant à la peinture. Elle protège aussi la surface des intempéries, de la pollution et des UV, et s'applique à la main.",
   "lunettes-de-lecture-allongee": "Lunettes qui permettent de lire allongé sans lever la tête : le livre reste posé sur la poitrine et le texte arrive aux yeux. Elles servent aussi à regarder la télévision dans la même position, et soulagent la nuque et les yeux.",
   "enceinte-bluetooth-compacte": "Enceinte Bluetooth compacte qui tient dans une main et se glisse dans un sac. Elle donne un son net malgré sa taille, tient de 6 à 10 heures et résiste aux éclaboussures. Les commandes sont sur l'appareil.",
+  "serum-hydratant-jinshane-pour-le-visage": "Essence hydratante pour le visage et le front, à texture légère qui pénètre vite sans laisser de film gras. Elle aide à garder la peau souple et à lisser les fines lignes, et convient à tous les types de peau, y compris sèche, mixte et sensible. Elle se met avant la crème et le maquillage.",
+  "collier-fin-avec-pendentif-c-ur": "Collier à fin pendentif en forme de cœur, sur une chaîne fine. Le dessin reste discret, ce qui le laisse se porter tous les jours comme en soirée, seul ou en superposition. Il se donne aussi en cadeau.",
+  "collier-dore": "Collier à finition dorée, au design simple et moderne. Il se porte au quotidien comme avec une tenue d'occasion, et se combine avec d'autres chaînes.",
+  "collier-lune-et-etoile": "Collier dont le pendentif associe une lune et une étoile, monté sur une chaîne courte qui se place sur la clavicule. La surface est polie et accroche la lumière. Il se porte seul ou en superposition, et se donne en cadeau.",
+  "appareil-anti-ronflement": "Appareil qui se porte au poignet pendant la nuit : il détecte les ronflements et répond par de petites impulsions pour faire changer de position. Léger, il fonctionne seul toute la nuit, sans réglage.",
 };
