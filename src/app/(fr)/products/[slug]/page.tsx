@@ -93,7 +93,7 @@ export async function generateMetadata({
       .filter(Boolean)
       .join(" "),
     `${product.name} chez Sallatix. Livraison partout au Maroc, paiement à la livraison.`,
-    200,
+    150,
   );
   const url = absoluteUrl(`/products/${product.slug}`);
 

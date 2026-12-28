@@ -4,7 +4,8 @@ import ProductDetailPage from "@/app/(fr)/products/[slug]/page";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
-import { productNameAr } from "@/lib/i18n/catalog-ar";
+import { productDescriptionAr, productNameAr } from "@/lib/i18n/catalog-ar";
+import { productMetaDescription } from "@/lib/seo/product-seo";
 
 export const revalidate = 300;
 
@@ -27,7 +28,20 @@ export async function generateMetadata({
     product.currency,
     "ar-MA",
   );
-  const description = `${name} بـ ${price}. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.`;
+  // The same 150-character rule as the French page: the Arabic description when
+  // the product has one, then the promise a buyer is searching for, cut at a
+  // word boundary with no ellipsis of our own.
+  const description = productMetaDescription(
+    [
+      `${name} بـ ${price}.`,
+      productDescriptionAr(product) ?? "",
+      "التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    `${name} في Sallatix. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.`,
+    150,
+  );
 
   return {
     title: `${name} – ${price}`,
