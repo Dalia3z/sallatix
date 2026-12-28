@@ -80,6 +80,22 @@ export const productSpecs: Record<string, ProductSpecs> = {
     power: "Fonctionne au gaz, sans électricité",
     use: "Soudure sur chantier ou en endroit difficile d'accès",
   },
+  "brosse-de-douche-a-long-manche": {
+    material: "Picots souples, manche antidérapant",
+    use: "Dos et endroits difficiles à atteindre",
+  },
+  "support-telephone-magnetique-pour-voiture": {
+    contents: "Support magnétique",
+    use: "Conduite, fixation sur grille d'aération ou surface plane",
+  },
+  "genouillere-de-soutien": {
+    material: "Matière souple et respirante",
+    use: "Sport, marche, récupération",
+  },
+  "ceinture-de-sudation-ajustable": {
+    material: "Matière légère et respirante",
+    use: "Soutien du ventre, sudation, post-partum",
+  },
 };
 
 export const productSpecsAr: Record<string, ProductSpecs> = {
@@ -132,6 +148,22 @@ export const productSpecsAr: Record<string, ProductSpecs> = {
   "fer-a-souder-a-gaz": {
     power: "يعمل بالغاز، بدون كهرباء",
     use: "اللحام في الورشة أو في مكان صعب الوصول",
+  },
+  "brosse-de-douche-a-long-manche": {
+    material: "شعيرات ناعمة ومقبض مانع للانزلاق",
+    use: "الظهر والأماكن الصعبة",
+  },
+  "support-telephone-magnetique-pour-voiture": {
+    contents: "حامل مغناطيسي",
+    use: "أثناء السياقة، على فتحة التهوية أو سطح مستوٍ",
+  },
+  "genouillere-de-soutien": {
+    material: "خامة مرنة تسمح بالتهوية",
+    use: "الرياضة والمشي والتعافي",
+  },
+  "ceinture-de-sudation-ajustable": {
+    material: "خامة خفيفة تسمح بالتهوية",
+    use: "دعم البطن، التعرّق، بعد الولادة",
   },
 };
 

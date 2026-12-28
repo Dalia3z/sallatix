@@ -646,6 +646,10 @@ export const productDescriptionsAr: Record<string, string> = {
   "coupe-bordures-sans-fil": "ماكينة تشذيب عشب لاسلكية تتحرك بحرية بدون أسلاك: الشفرات تقص العشب بدقة والبطارية تكفي لإنهاء حواف الحديقة. تمرّ في الزوايا الضيقة وعلى طول الجدران حيث لا تصل الجزّازة.",
   "polisseuse-rotative": "آلة تلميع دوّارة لإعادة اللمعان إلى الأسطح المطليّة والمعدن والخشب. سرعة الدوران قابلة للتعديل بحسب السطح، والمقبض مريح أثناء العمل. تُستعمل على السيارة أو الأثاث أو القطع المعدنية.",
   "fer-a-souder-a-gaz": "مكواة لحام تعمل بالغاز، بدون كهرباء ولا أسلاك: تسخن بسرعة وتُستعمل حيث لا يوجد تيار كهربائي، في ورشة أو مكان صعب الوصول. حجمها المحمول يسمح بحفظها في صندوق العدة.",
+  "brosse-de-douche-a-long-manche": "فرشاة استحمام بمقبض طويل تصل إلى الظهر والأماكن الصعبة دون مشقة. الشعيرات الناعمة تزيل الجلد الميت، والمقبض مانع للانزلاق يبقى ثابتاً في اليد المبللة. تُستعمل أيضاً لوضع الصابون أو الكريم.",
+  "support-telephone-magnetique-pour-voiture": "حامل مغناطيسي يثبّت الهاتف أثناء السياقة دون مشابك ولا حجم كبير. تصميمه الصغير يناسب معظم السيارات، والهاتف يُوضع ويُنزع بيد واحدة. يُثبّت على فتحة التهوية أو على سطح مستوٍ.",
+  "genouillere-de-soutien": "دعامة للركبة تثبّت المفصل أثناء الحركة وتخفّف الحمل عليه. الخامة مرنة وتسمح بمرور الهواء، فتبقى مريحة في حصة رياضية أو مشي طويل. تُستعمل أيضاً أثناء التعافي من إصابة.",
+  "ceinture-de-sudation-ajustable": "حزام قابل للتعديل يُلبس حول الخصر: يدعم البطن ويحسّن الوضعية ويزيد التعرّق في المنطقة أثناء المجهود. خامته خفيفة وتسمح بالتهوية، ويُضبط بسهولة دون مساعدة. يُستعمل أيضاً بعد الولادة لدعم البطن.",
 };
 
 /**
@@ -682,4 +686,12 @@ export const productDescriptionsFr: Record<string, string> = {
     "Polisseuse rotative pour faire briller et raviver une surface peinte, du métal ou du bois. La vitesse de rotation se règle selon la surface, et la poignée reste confortable pendant le travail. Elle sert sur une voiture, un meuble ou une pièce métallique.",
   "fer-a-souder-a-gaz":
     "Fer à souder qui fonctionne au gaz, sans prise ni fil : il chauffe vite et sert là où il n'y a pas de courant, sur un chantier ou dans un endroit difficile d'accès. Son format portable le laisse dans une caisse à outils.",
+  "brosse-de-douche-a-long-manche":
+    "Brosse de douche à long manche pour atteindre le dos et les endroits difficiles sans se contorsionner. Les picots délogent les peaux mortes et le manche antidérapant garde la prise quand les mains sont mouillées. Elle sert aussi à étaler du savon ou une crème.",
+  "support-telephone-magnetique-pour-voiture":
+    "Support magnétique qui tient le téléphone en place pendant la conduite, sans pince ni support encombrant. Le format compact passe dans la plupart des voitures et le téléphone se pose et se retire d'une main. Il se fixe sur une grille d'aération ou une surface plane.",
+  "genouillere-de-soutien":
+    "Genouillère qui maintient l'articulation pendant le mouvement et réduit la charge sur le genou. La matière est souple et laisse passer l'air, ce qui la rend supportable pendant une séance de sport ou une longue marche. Elle sert aussi pendant la récupération d'une blessure.",
+  "ceinture-de-sudation-ajustable":
+    "Ceinture ajustable à porter autour de la taille : elle soutient le ventre et la posture, et fait transpirer la zone pendant l'effort. La matière est légère et respire, et la ceinture se règle soi-même sans aide. Elle sert aussi après une grossesse pour soutenir l'abdomen.",
 };
