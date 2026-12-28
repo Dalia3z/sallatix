@@ -2,7 +2,7 @@ import { Link } from "@/components/locale-link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { IconCheck } from "@/components/icons";
 import { getT, type Locale } from "@/lib/i18n";
 
@@ -74,7 +74,7 @@ export default async function CheckoutSuccessPage({
                     {item.nameSnapshot} × {item.quantity}
                   </span>
                   <span className="shrink-0 tabular-nums">
-                    {formatMinorUnits(item.lineTotalMinor, item.currency)}
+                    {formatMoney(item.lineTotalMinor, item.currency, locale)}
                   </span>
                 </li>
               ))}
@@ -82,7 +82,7 @@ export default async function CheckoutSuccessPage({
             <div className="mt-3 flex items-center justify-between border-t border-sand-200 pt-3 text-body">
               <span className="text-sand-600">{t.order.total}</span>
               <span className="font-medium tabular-nums text-ink">
-                {formatMinorUnits(order.totalMinor, order.currency)}
+                {formatMoney(order.totalMinor, order.currency, locale)}
               </span>
             </div>
           </section>
@@ -92,7 +92,7 @@ export default async function CheckoutSuccessPage({
       <div className="mt-4 flex items-baseline justify-between rounded-md border border-sand-200 bg-surface p-5">
         <span className="text-body text-sand-600">{t.cart.total}</span>
         <span className="font-display text-title font-semibold tabular-nums text-clay-600">
-          {formatMinorUnits(group.totalMinor, group.currency)}
+          {formatMoney(group.totalMinor, group.currency, locale)}
         </span>
       </div>
 

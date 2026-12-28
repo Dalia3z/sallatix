@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StarRating } from "@/components/star-rating";
 import type { PublicProduct } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { getT, localePath, type Locale } from "@/lib/i18n";
 import { categoryNameAr, localizedProductName } from "@/lib/i18n/catalog-ar";
 
@@ -108,11 +108,11 @@ export function ProductCard({
         <div className="mt-auto pt-2">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-base font-bold tracking-tight text-brand-800 sm:text-lg">
-              {formatMinorUnits(effectivePrice, product.currency)}
+              {formatMoney(effectivePrice, product.currency, locale)}
             </span>
             {discount ? (
               <span className="text-[11px] text-brand-900/45 line-through">
-                {formatMinorUnits(product.priceMinor, product.currency)}
+                {formatMoney(product.priceMinor, product.currency, locale)}
               </span>
             ) : null}
           </div>

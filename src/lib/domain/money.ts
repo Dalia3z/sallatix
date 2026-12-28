@@ -120,6 +120,41 @@ export function formatMinorUnits(
   }
 }
 
+/**
+ * What the shop writes after the number, per language.
+ *
+ * Arabic pages say "د.م.": "MAD" is the French formatter's answer and reads as
+ * a foreign label on a page that is otherwise in Arabic. The number itself is
+ * formatted the same way in both languages - Western digits, comma decimals,
+ * as Moroccan shops print prices - so only the label changes.
+ */
+const CURRENCY_LABEL_AR: Record<CurrencyCode, string> = { MAD: "د.م." };
+
+/**
+ * Format an amount for the page's language. Display only.
+ *
+ * One function for every price the buyer reads - product page, cards, cart,
+ * checkout, order page, the WhatsApp message - so the number and its label can
+ * never disagree between them. Admin, dashboards and e-mails keep
+ * `formatMinorUnits`, which is French.
+ */
+export function formatMoney(
+  amountMinor: number,
+  currency: CurrencyCode = DEFAULT_CURRENCY,
+  locale: "fr" | "ar" = "fr",
+): string {
+  const exp = getMinorUnitExponent(currency);
+  const major = amountMinor / 10 ** exp; // display only
+  if (locale === "ar") {
+    const number = new Intl.NumberFormat("fr-MA", {
+      minimumFractionDigits: exp,
+      maximumFractionDigits: exp,
+    }).format(major);
+    return `${number} ${CURRENCY_LABEL_AR[currency] ?? currency}`;
+  }
+  return formatMinorUnits(amountMinor, currency);
+}
+
 export function assertSameCurrency(a: Money, b: Money): void {
   if (a.currency !== b.currency) {
     throw new MoneyError(

@@ -2,8 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { createOrderAction } from "@/lib/commerce/order-actions";
-import { formatMinorUnits } from "@/lib/domain/money";
-import { useT } from "@/components/locale-provider";
+import { formatMoney } from "@/lib/domain/money";
+import { useLocale, useT } from "@/components/locale-provider";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -28,6 +28,7 @@ export function CheckoutForm({
   variants?: CheckoutVariant[];
 }) {
   const t = useT();
+  const locale = useLocale();
   // A stable idempotency key for this form instance prevents duplicate orders
   // if the request is retried or the submit button is pressed twice.
   const [idempotencyKey] = useState(() =>
@@ -71,7 +72,7 @@ export function CheckoutForm({
                   className="peer sr-only"
                 />
                 <span className="block rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-900/75 transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-900">
-                  {v.name} · {formatMinorUnits(v.priceMinor, currency)}
+                  {v.name} · {formatMoney(v.priceMinor, currency, locale)}
                 </span>
               </label>
             ))}
@@ -98,10 +99,10 @@ export function CheckoutForm({
 
       <div className="flex items-center justify-between rounded-lg border border-brand-100 bg-brand-50/50 px-4 py-3">
         <div className="text-sm text-brand-900/75">
-          {formatMinorUnits(unitPriceMinor, currency)} × {quantitySafe}
+          {formatMoney(unitPriceMinor, currency, locale)} × {quantitySafe}
         </div>
         <div className="text-lg font-bold text-brand-950">
-          {formatMinorUnits(totalMinor, currency)}
+          {formatMoney(totalMinor, currency, locale)}
         </div>
       </div>
 

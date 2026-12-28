@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { IconCheck } from "@/components/icons";
 import { Spinner } from "@/components/spinner";
 import { addToCartAction } from "@/lib/cart/cart-actions";
-import { useT } from "@/components/locale-provider";
+import { useLocale, useT } from "@/components/locale-provider";
 
 export interface CartVariantOption {
   id: string;
@@ -27,6 +27,7 @@ export function AddToCartForm({
   currency?: string;
 }) {
   const t = useT();
+  const locale = useLocale();
   const soldOut = available === 0;
   const [state, formAction, pending] = useActionState(addToCartAction, {});
 
@@ -50,7 +51,7 @@ export function AddToCartForm({
                 <span className="block rounded-sm border border-sand-300 px-3 py-2 text-body text-sand-700 transition-colors duration-150 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-ink">
                   {v.name}
                   {" · "}
-                  {formatMinorUnits(v.priceMinor, currency)}
+                  {formatMoney(v.priceMinor, currency, locale)}
                 </span>
               </label>
             ))}

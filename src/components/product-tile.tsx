@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PublicProduct } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { getT, localePath, type Locale } from "@/lib/i18n";
 import { localizedProductName } from "@/lib/i18n/catalog-ar";
 
@@ -107,11 +107,11 @@ export function ProductTile({
         <div className="mt-auto pt-2">
           <p className="flex flex-wrap items-baseline gap-x-2">
             <span className="tnum text-lead font-semibold text-clay-600">
-              {formatMinorUnits(effectivePrice, product.currency)}
+              {formatMoney(effectivePrice, product.currency, locale)}
             </span>
             {discount ? (
               <span className="tnum text-meta text-sand-500 line-through">
-                {formatMinorUnits(product.priceMinor, product.currency)}
+                {formatMoney(product.priceMinor, product.currency, locale)}
               </span>
             ) : null}
           </p>

@@ -4,7 +4,7 @@ import { Link } from "@/components/locale-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconArrowRight, IconBag, IconTag } from "@/components/icons";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { useLocale, useT } from "@/components/locale-provider";
 import { localePath } from "@/lib/i18n";
 
@@ -110,7 +110,7 @@ export function SearchAutocomplete({
       name: p.name,
       href: `/products/${p.slug}`,
       image: p.image,
-      meta: formatMinorUnits(p.priceMinor, p.currency),
+      meta: formatMoney(p.priceMinor, p.currency, locale),
     })),
   ];
 

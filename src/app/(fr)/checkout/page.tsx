@@ -9,7 +9,7 @@ import {
   getDeliveryConfig,
   resolveOrderTotals,
 } from "@/lib/commerce/delivery";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { getT, type Locale } from "@/lib/i18n";
 import { CheckoutForm } from "./checkout-form";
 
@@ -119,7 +119,7 @@ export default async function CheckoutPage({ locale = "fr" }: { locale?: Locale 
                   {line.variantName ? ` · ${line.variantName}` : ""} × {line.quantity}
                 </span>
                 <span className="shrink-0 tabular-nums">
-                  {formatMinorUnits(line.lineTotal, group.currency)}
+                  {formatMoney(line.lineTotal, group.currency, locale)}
                 </span>
               </li>
             ))}
@@ -129,14 +129,14 @@ export default async function CheckoutPage({ locale = "fr" }: { locale?: Locale 
               <div className="flex items-center justify-between">
                 <span className="text-sand-600">{t.cart.subtotal}</span>
                 <span className="tabular-nums text-ink">
-                  {formatMinorUnits(group.subtotal, group.currency)}
+                  {formatMoney(group.subtotal, group.currency, locale)}
                 </span>
               </div>
               {group.deliveryFee > 0 ? (
                 <div className="flex items-center justify-between">
                   <span className="text-sand-600">{t.cart.delivery}</span>
                   <span className="tabular-nums text-ink">
-                    {formatMinorUnits(group.deliveryFee, group.currency)}
+                    {formatMoney(group.deliveryFee, group.currency, locale)}
                   </span>
                 </div>
               ) : null}
@@ -149,12 +149,12 @@ export default async function CheckoutPage({ locale = "fr" }: { locale?: Locale 
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-body text-sand-600">{t.cart.totalCod}</span>
           <span className="font-display text-title font-semibold tracking-tight text-clay-600">
-            {formatMinorUnits(grandTotal, currency)}
+            {formatMoney(grandTotal, currency, locale)}
           </span>
         </div>
         {untilFree != null ? (
           <p className="mt-3 rounded-sm bg-brand-50 px-3 py-2 text-center text-meta font-medium text-brand-700">
-            {t.cart.addMoreForFree(formatMinorUnits(untilFree, currency))}
+            {t.cart.addMoreForFree(formatMoney(untilFree, currency, locale))}
           </p>
         ) : null}
       </div>

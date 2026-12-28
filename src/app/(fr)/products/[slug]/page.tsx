@@ -22,7 +22,7 @@ import {
   listRelatedProducts,
 } from "@/lib/catalog/queries";
 import { deliveryDisplayLabel } from "@/lib/commerce/delivery";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
 import {
   breadcrumbJsonLd,
@@ -424,10 +424,10 @@ export default async function ProductDetailPage({
           ) : null}
 
           <p className="mt-5 flex flex-wrap items-baseline gap-x-3 font-display text-title font-semibold tracking-tight text-clay-600">
-            {formatMinorUnits(resolveUnitPriceMinor(product), product.currency)}
+            {formatMoney(resolveUnitPriceMinor(product), product.currency, locale)}
             {hasActiveSale(product) ? (
               <span className="tnum text-body font-normal text-sand-500 line-through">
-                {formatMinorUnits(product.priceMinor, product.currency)}
+                {formatMoney(product.priceMinor, product.currency, locale)}
               </span>
             ) : null}
           </p>
@@ -472,7 +472,7 @@ export default async function ProductDetailPage({
               href={whatsappLink(
                 t.whatsapp.message(
                   displayName,
-                  formatMinorUnits(resolveUnitPriceMinor(product), product.currency),
+                  formatMoney(resolveUnitPriceMinor(product), product.currency, locale),
                 ),
               )}
               {...WHATSAPP_LINK_ATTRS}

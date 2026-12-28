@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/components/locale-link";
 import { prisma } from "@/lib/db";
-import { formatMinorUnits } from "@/lib/domain/money";
+import { formatMoney } from "@/lib/domain/money";
 import { verifyOrderLinkToken } from "@/lib/order-link";
 import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
@@ -117,13 +117,13 @@ export default async function OrderLinkPage({
                     <span>
                       {item.nameSnapshot} × {item.quantity}
                     </span>
-                    <span>{formatMinorUnits(item.lineTotalMinor, item.currency)}</span>
+                    <span>{formatMoney(item.lineTotalMinor, item.currency, locale)}</span>
                   </li>
                 ))}
               </ul>
               <div className="mt-3 flex justify-between border-t border-sand-200 pt-3 text-body font-semibold text-ink">
                 <span>{t.order.total}</span>
-                <span>{formatMinorUnits(order.totalMinor, order.currency)}</span>
+                <span>{formatMoney(order.totalMinor, order.currency, locale)}</span>
               </div>
             </section>
           ))}
@@ -182,13 +182,13 @@ export default async function OrderLinkPage({
               <span>
                 {item.nameSnapshot} × {item.quantity}
               </span>
-              <span>{formatMinorUnits(item.lineTotalMinor, item.currency)}</span>
+              <span>{formatMoney(item.lineTotalMinor, item.currency, locale)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-3 flex justify-between border-t border-sand-200 pt-3 text-body font-semibold text-ink">
           <span>{t.order.total}</span>
-          <span>{formatMinorUnits(order.totalMinor, order.currency)}</span>
+          <span>{formatMoney(order.totalMinor, order.currency, locale)}</span>
         </div>
       </section>
 
