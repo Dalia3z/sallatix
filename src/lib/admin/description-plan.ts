@@ -1,0 +1,98 @@
+/**
+ * The description plan: the written French copy that goes into the product
+ * records, with the value each record held before it.
+ *
+ * This is the audit trail. `before` is what the database said when the copy was
+ * written; the route refuses to write if the record has changed since, so an
+ * edit made in the dashboard between writing and applying is never overwritten.
+ * The same file is what the revert pass reads, so every write here is exactly
+ * reversible.
+ */
+export interface DescriptionChange {
+  slug: string;
+  before: string | null;
+  after: string;
+}
+
+export const DESCRIPTION_PLAN: DescriptionChange[] = [
+  {
+    slug: "coque-porte-monnaie-pour-telephone",
+    before: "Coque avec compartiment porte-cartes et fermeture, pour garder téléphone et cartes ensemble. Se fixe sur le téléphone.",
+    after: "Coque de téléphone avec un compartiment porte-cartes et porte-monnaie intégré : les cartes et les billets se rangent derrière le téléphone au lieu de rester dans une poche séparée. Le compartiment les garde en place et la coque reste fine dans la main. Pratique pour sortir avec le téléphone seul.",
+  },
+  {
+    slug: "collier-en-titane",
+    before: "Collier léger en titane, à porter seul ou en superposition. Chaîne fine avec fermoir.",
+    after: "Collier en acier titane, léger et résistant aux rayures, avec une finition dorée qui ne se ternit pas. Il se porte seul ou en superposition, et son poids léger le rend confortable toute la journée.",
+  },
+  {
+    slug: "collier-je-t-aime-en-100-langues",
+    before: "Collier avec un pendentif qui projette « je t'aime » dans cent langues. Chaîne fine avec fermoir.",
+    after: "Collier dont le pendentif porte une pierre centrale gravée de « I love you » en 100 langues : l'inscription apparaît quand on éclaire la pierre avec la lumière du téléphone. Léger et résistant au ternissement, il se porte tous les jours et se donne en cadeau.",
+  },
+  {
+    slug: "porte-cartes-en-aluminium",
+    before: "Étui rigide en aluminium pour cartes bancaires, qui bloque la lecture sans contact. Se glisse dans une poche.",
+    after: "Porte-cartes en aluminium qui protège les cartes de l'usure et des rayures, et les garde à l'abri des aimants. Plusieurs cartes tiennent à l'intérieur, alignées et accessibles d'un geste. Compact, il entre dans une poche ou un sac.",
+  },
+  {
+    slug: "bracelets-duo-c-ur",
+    before: "Paire de bracelets assortis avec un pendentif cœur, à porter à deux. Fermoir réglable.",
+    after: "Paire de bracelets assortis en forme de cœur, à porter à deux. La matière résiste à l'usure et garde son aspect avec le temps. Un cadeau pour une occasion particulière.",
+  },
+  {
+    slug: "projecteur-led",
+    before: null,
+    after: "Projecteur LED compact qui projette une image nette pour regarder un film, jouer ou présenter un document. Son format portable permet de le poser dans une chambre ou un salon, ou de l'emporter en déplacement. Il transforme un mur libre en écran.",
+  },
+  {
+    slug: "machine-professionnelle-d-etirement-des-jambes",
+    before: null,
+    after: "Machine d'étirement des jambes pour travailler progressivement la souplesse et le grand écart. Le cadre supporte une charge élevée et les poignées antidérapantes gardent la prise pendant l'effort. Elle s'utilise à la maison ou en salle, et la difficulté se règle par la position du corps.",
+  },
+  {
+    slug: "booster-de-batterie-avec-compresseur",
+    before: null,
+    after: "Booster de batterie qui sert aussi de gonfleur, de batterie externe et de lampe d'urgence. L'écran affiche la pression en bar ou en psi pour gonfler un pneu au bon niveau, et les câbles de démarrage sont fournis. Il se range dans le coffre pour les pannes et les départs à froid.",
+  },
+  {
+    slug: "demarreur-de-batterie-avec-lampe-led",
+    before: null,
+    after: "Appareil 12 V avec ports USB : il gonfle un pneu en suivant la pression à l'écran et recharge un téléphone en déplacement. La lampe LED sert quand on travaille dehors le soir. Compact, il tient dans la boîte à gants.",
+  },
+  {
+    slug: "coupe-bordures-sans-fil",
+    before: null,
+    after: "Coupe-bordures sans fil pour tailler l'herbe sans câble qui traîne : les lames coupent net et la batterie tient assez pour finir une bordure de jardin. Il passe dans les coins étroits et le long des murs où une tondeuse n'arrive pas.",
+  },
+  {
+    slug: "polisseuse-rotative",
+    before: null,
+    after: "Polisseuse rotative pour faire briller et raviver une surface peinte, du métal ou du bois. La vitesse de rotation se règle selon la surface, et la poignée reste confortable pendant le travail. Elle sert sur une voiture, un meuble ou une pièce métallique.",
+  },
+  {
+    slug: "fer-a-souder-a-gaz",
+    before: null,
+    after: "Fer à souder qui fonctionne au gaz, sans prise ni fil : il chauffe vite et sert là où il n'y a pas de courant, sur un chantier ou dans un endroit difficile d'accès. Son format portable le laisse dans une caisse à outils.",
+  },
+  {
+    slug: "brosse-de-douche-a-long-manche",
+    before: null,
+    after: "Brosse de douche à long manche pour atteindre le dos et les endroits difficiles sans se contorsionner. Les picots délogent les peaux mortes et le manche antidérapant garde la prise quand les mains sont mouillées. Elle sert aussi à étaler du savon ou une crème.",
+  },
+  {
+    slug: "support-telephone-magnetique-pour-voiture",
+    before: null,
+    after: "Support magnétique qui tient le téléphone en place pendant la conduite, sans pince ni support encombrant. Le format compact passe dans la plupart des voitures et le téléphone se pose et se retire d'une main. Il se fixe sur une grille d'aération ou une surface plane.",
+  },
+  {
+    slug: "genouillere-de-soutien",
+    before: null,
+    after: "Genouillère qui maintient l'articulation pendant le mouvement et réduit la charge sur le genou. La matière est souple et laisse passer l'air, ce qui la rend supportable pendant une séance de sport ou une longue marche. Elle sert aussi pendant la récupération d'une blessure.",
+  },
+  {
+    slug: "ceinture-de-sudation-ajustable",
+    before: null,
+    after: "Ceinture ajustable à porter autour de la taille : elle soutient le ventre et la posture, et fait transpirer la zone pendant l'effort. La matière est légère et respire, et la ceinture se règle soi-même sans aide. Elle sert aussi après une grossesse pour soutenir l'abdomen.",
+  },
+];
