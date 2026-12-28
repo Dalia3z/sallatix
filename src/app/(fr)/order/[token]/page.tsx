@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  */
 function lineName(
   locale: Locale,
-  item: { nameSnapshot: string; product: { slug: string; name: string } | null },
+  item: { nameSnapshot: string; product?: { slug: string; name: string } | null },
 ): string {
   if (locale !== "ar") return item.nameSnapshot;
   if (!item.product) return item.nameSnapshot;

@@ -10,6 +10,7 @@ import {
   resolveOrderTotals,
 } from "@/lib/commerce/delivery";
 import { formatMoney } from "@/lib/domain/money";
+import { localizedProductName } from "@/lib/i18n/catalog-ar";
 import { getT, type Locale } from "@/lib/i18n";
 import { CheckoutForm } from "./checkout-form";
 
