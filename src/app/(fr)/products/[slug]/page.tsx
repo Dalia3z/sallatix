@@ -19,7 +19,7 @@ import {
 } from "@/lib/seo/structured-data";
 import { absoluteUrl } from "@/lib/site-url";
 import { getT, type Locale } from "@/lib/i18n";
-import { localizedProductName } from "@/lib/i18n/catalog-ar";
+import { localizedProductName, productDescriptionAr } from "@/lib/i18n/catalog-ar";
 
 const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 
@@ -170,6 +170,10 @@ export default async function ProductDetailPage({
   if (!product) notFound();
 
   const displayName = localizedProductName(locale, product);
+  // The Arabic description when the product has one, the French one otherwise:
+  // an Arabic page with a French paragraph is worse than a short Arabic text.
+  const description =
+    locale === "ar" ? (productDescriptionAr(product.slug) ?? product.description) : product.description;
 
   const related = await listRelatedProducts(product.category?.slug ?? null, product.slug, 4);
 
@@ -368,13 +372,13 @@ export default async function ProductDetailPage({
       </div>
 
       {/* Description */}
-      {product.description ? (
+      {description ? (
         <section className="mt-12 max-w-[68ch] md:mt-16">
           <h2 className="font-display text-title font-semibold tracking-tight text-ink">
             {t.product.description}
           </h2>
           <p className="mt-3 whitespace-pre-line text-body text-sand-700">
-            {product.description}
+            {description}
           </p>
         </section>
       ) : null}
