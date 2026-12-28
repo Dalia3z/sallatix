@@ -9,6 +9,7 @@ import {
 } from "@/lib/catalog/queries";
 import { getT, type Locale } from "@/lib/i18n";
 import { categoryName } from "@/lib/i18n/catalog-ar";
+import { TrackCategory } from "@/components/track-view";
 import {
   breadcrumbJsonLd,
   itemListJsonLd,
@@ -135,6 +136,7 @@ export default async function CategoryPage({
 
   return (
     <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-12 lg:px-10">
+      <TrackCategory category={category.slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}

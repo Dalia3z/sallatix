@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
 import { ProductTile } from "@/components/product-tile";
 import { ProductGallery } from "@/components/product-gallery";
+import { RecentlyViewed } from "@/components/recently-viewed";
+import { TrackView } from "@/components/track-view";
 import { StarRating } from "@/components/star-rating";
 import { hasActiveSale, resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { prisma } from "@/lib/db";
@@ -214,6 +216,7 @@ export default async function ProductDetailPage({
 
   return (
     <main className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 md:py-10 lg:px-10">
+      <TrackView product={product.slug} category={product.category?.slug ?? null} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
@@ -407,6 +410,7 @@ export default async function ProductDetailPage({
           </div>
         </section>
       ) : null}
+      <RecentlyViewed locale={locale} exclude={product.slug} />
     </main>
   );
 }

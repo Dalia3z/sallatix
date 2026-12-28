@@ -10,11 +10,11 @@ import {
   categoryGlyph,
 } from "@/components/icons";
 import { ProductShelf } from "@/components/product-shelf";
+import { SuggestedForYou } from "@/components/suggested-for-you";
 import { SectionHead } from "@/components/section-head";
 import {
   listActiveCategoriesWithCounts,
   listPublicProducts,
-  listSaleProducts,
 } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { categoryName } from "@/lib/i18n/catalog-ar";
@@ -55,15 +55,16 @@ export const metadata: Metadata = {
  */
 export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) {
   const t = getT(locale);
-  const [products, categories, sale] = await Promise.all([
-    listPublicProducts(1, 13),
+  // Twelve, and only twelve. The home page is a shop window, not a catalogue:
+  // a visitor who wants the rest follows the link to /products, and a page with
+  // two shelves and twenty products in it buries the one thing it is for.
+  const [products, categories] = await Promise.all([
+    listPublicProducts(1, 12),
     listActiveCategoriesWithCounts(),
-    listSaleProducts(8),
   ]);
 
   const items = products.ok ? products.data.items : [];
   const newest = items.slice(0, 12);
-  const reduced = sale.ok ? sale.data : [];
   const delivery = deliveryCopy(locale);
 
   // Two rows with the same name are one category to a buyer, and a category
@@ -166,17 +167,10 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
             columns={6}
           />
 
-          {reduced.length > 0 ? (
-            <ProductShelf
-              title={t.home.dealsTitle}
-              meta={t.home.dealsMeta(reduced.length)}
-              href="/products"
-              linkLabel={t.home.dealsAll}
-              products={reduced}
-              locale={locale}
-              columns={4}
-            />
-          ) : null}
+          {/* The one block that differs per visitor, filled in the browser from
+              what this visitor opened. The twelve above are the same for
+              everyone and stay cacheable. */}
+          <SuggestedForYou locale={locale} />
         </>
       )}
 

@@ -418,6 +418,14 @@ export const fr = {
     navLabel: "Liens du pied de page",
   },
 
+  personalized: {
+    suggestedTitle: "Suggéré pour vous",
+    suggestedMeta: (n: number) => `${n} articles dans les rayons que vous avez regardés`,
+    suggestedEmpty: "Parcourez un rayon et cette sélection s'ajuste à vous.",
+    recentlyViewed: "Vus récemment",
+    seeAll: "Tout le catalogue",
+  },
+
   errors: {
     invalidCredentials: "E-mail ou mot de passe incorrect.",
     validEmail: "Une adresse e-mail valide est nécessaire.",

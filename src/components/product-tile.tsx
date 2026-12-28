@@ -28,13 +28,33 @@ function discountPercent(priceMinor: number, salePriceMinor: number | null): num
  *  - the line under it is the delivery term the checkout actually applies, read
  *    from the same rule that charges the money, never a promise written twice.
  */
+/**
+ * What a tile needs. Narrower than PublicProduct on purpose: the rails that are
+ * filled in the browser get their products from a JSON route, which carries
+ * only these fields, and a tile that asked for the whole record could not be
+ * used there without lying about the type.
+ */
+export type TileProduct = Pick<
+  PublicProduct,
+  | "id"
+  | "name"
+  | "slug"
+  | "priceMinor"
+  | "salePriceMinor"
+  | "currency"
+  | "condition"
+  | "category"
+  | "images"
+  | "reviews"
+> & { ratingAverage?: number | null; reviewCount?: number };
+
 export function ProductTile({
   locale = "fr",
   product,
   sizes = "(max-width: 767px) 46vw, (max-width: 1279px) 22vw, 16vw",
 }: {
   locale?: Locale;
-  product: PublicProduct;
+  product: TileProduct;
   sizes?: string;
 }) {
   const t = getT(locale);

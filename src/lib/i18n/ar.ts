@@ -400,6 +400,14 @@ export const ar = {
     navLabel: "روابط أسفل الصفحة",
   },
 
+  personalized: {
+    suggestedTitle: "مقترح لك",
+    suggestedMeta: (n: number) => `${n} منتجات من الأقسام التي تصفّحتها`,
+    suggestedEmpty: "تصفّح قسماً وسيتغيّر هذا الاختيار حسب ما يهمك.",
+    recentlyViewed: "شوهد مؤخراً",
+    seeAll: "كل المنتجات",
+  },
+
   errors: {
     invalidCredentials: "البريد الإلكتروني أو كلمة السر غير صحيحة.",
     validEmail: "يلزم بريد إلكتروني صالح.",

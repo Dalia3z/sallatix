@@ -9,6 +9,7 @@ import {
 } from "@/lib/commerce/delivery";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { getT, type Locale } from "@/lib/i18n";
+import { RecentlyViewed } from "@/components/recently-viewed";
 import { CartItemControls, ClearCartButton } from "./cart-controls";
 
 export const dynamic = "force-dynamic";
@@ -238,6 +239,7 @@ export default async function CartPage({ locale = "fr" }: { locale?: Locale } = 
       </div>
         </aside>
       </div>
+      <RecentlyViewed locale={locale} />
     </main>
   );
 }
