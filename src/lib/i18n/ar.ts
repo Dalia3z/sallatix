@@ -38,7 +38,7 @@ export const ar = {
     productCta: "اسأل على واتساب",
     floatAria: "اكتب للمتجر على واتساب",
     message: (product: string, price: string) =>
-      `مرحبًا، أريد تفاصيل عن ${product} بسعر ${price}.`,
+      `مرحبًا، أريد تفاصيل عن ${product} بسعر ${price}`,
     shopMessage: "مرحبًا، أريد تفاصيل عن منتج من المتجر.",
   },
 
