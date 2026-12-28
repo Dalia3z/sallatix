@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { Logo } from "@/components/logo";
 import { RegisterForm } from "./register-form";
-import { getT } from "@/lib/i18n";
+import { getT, type Locale } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: getT("fr").auth.createAccount };
 
 export default async function RegisterPage({
   searchParams,
+  locale = "fr",
 }: {
   searchParams: Promise<{ role?: string; next?: string }>;
+  /** Set by the Arabic route, which renders this same page in Arabic. */
+  locale?: Locale;
 }) {
-  const t = getT();
+  const t = getT(locale);
   const sp = await searchParams;
   const next = String(sp.next ?? "").trim();
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : undefined;

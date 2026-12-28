@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/locale-link";
 import { prisma } from "@/lib/db";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { verifyOrderLinkToken } from "@/lib/order-link";
 import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
 import { IconCheck } from "@/components/icons";
-import { getT } from "@/lib/i18n";
+import { getT, type Locale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function Unavailable() {
-  const t = getT();
+function Unavailable({ locale = "fr" }: { locale?: Locale }) {
+  const t = getT(locale);
   return (
     <main className="mx-auto max-w-[460px] px-4 py-16 text-center">
       <h1 className="font-display text-title font-semibold tracking-tight text-ink">{t.order.invalidTitle}</h1>
@@ -40,18 +40,21 @@ function Unavailable() {
 export default async function OrderLinkPage({
   params,
   searchParams,
+  locale = "fr",
 }: {
   params: Promise<{ token: string }>;
   searchParams: Promise<{ confirmation?: string }>;
+  /** Set by the Arabic route, which renders this same page in Arabic. */
+  locale?: Locale;
 }) {
-  const t = getT();
+  const t = getT(locale);
   const { token } = await params;
   const sp = await searchParams;
   // Reached straight after checkout, so it opens with the confirmation. The
   // same page without the flag is the tracking page from the e-mail.
   const confirmation = sp.confirmation === "1";
   const target = verifyOrderLinkToken(token);
-  if (!target) return <Unavailable />;
+  if (!target) return <Unavailable locale={locale} />;
 
   if (target.kind === "group") {
     const group = await prisma.orderGroup.findUnique({
@@ -69,7 +72,7 @@ export default async function OrderLinkPage({
         },
       },
     });
-    if (!group) return <Unavailable />;
+    if (!group) return <Unavailable locale={locale} />;
 
     return (
       <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
@@ -157,7 +160,7 @@ export default async function OrderLinkPage({
       shippingAddress: true,
     },
   });
-  if (!order) return <Unavailable />;
+  if (!order) return <Unavailable locale={locale} />;
 
   return (
     <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
