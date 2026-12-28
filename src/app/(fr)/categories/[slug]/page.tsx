@@ -32,22 +32,28 @@ export const revalidate = 300;
 
 const PAGE_SIZE = 24;
 
-function first(value: string | string[] | undefined): string {
-  return (Array.isArray(value) ? (value[0] ?? "") : (value ?? "")).trim();
+/** Where page n of a category lives. Page one is the category itself. */
+export function categoryPagePath(slug: string, page: number): string {
+  return page > 1 ? `/categories/${slug}/page/${page}` : `/categories/${slug}`;
 }
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}): Promise<Metadata> {
-  const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const parsedPage = Number(first(sp.page) || "1");
-  const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.floor(parsedPage) : 1;
+/** A page number from a URL segment, or 1 when it is not a positive integer. */
+export function parsePageNumber(value: string | undefined): number {
+  const parsed = Number((value ?? "").trim() || "1");
+  return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+}
+
+/**
+ * Title, description and canonical for one page of a category.
+ *
+ * The page number is an argument, not something read off the query string: the
+ * base route and the `/page/<n>` route both call this, and neither of them
+ * touches `searchParams`. That is what lets the base page be rendered once and
+ * cached at the edge instead of being rebuilt for every visitor.
+ */
+export async function categoryMetadata(slug: string, page = 1): Promise<Metadata> {
   const canonical =
-    page > 1 ? `/categories/${slug}?page=${page}` : `/categories/${slug}`;
+    page > 1 ? `/categories/${slug}/page/${page}` : `/categories/${slug}`;
   const result = await getActiveCategoryBySlug(slug);
   if (!result.ok) {
     return { title: "Catégorie indisponible", robots: { index: false, follow: true } };
@@ -57,7 +63,10 @@ export async function generateMetadata({
   if (!result.data) notFound();
 
   const category = result.data;
-  const title = `${category.name} au Maroc : acheter en ligne`;
+  const title =
+    page > 1
+      ? `${category.name} au Maroc : acheter en ligne (page ${page})`
+      : `${category.name} au Maroc : acheter en ligne`;
   const description =
     category.productCount > 0
       ? `${category.productCount} produits ${category.name} à prix en dirhams chez Sallatix. Livraison partout au Maroc, paiement à la livraison.`
@@ -72,7 +81,7 @@ export async function generateMetadata({
         "fr-MA": canonical,
         "ar-MA":
           page > 1
-            ? `/ar/categories/${category.slug}?page=${page}`
+            ? `/ar/categories/${category.slug}/page/${page}`
             : `/ar/categories/${category.slug}`,
         "x-default": canonical,
       },
@@ -82,24 +91,27 @@ export async function generateMetadata({
       siteName: "Sallatix",
       title,
       description,
-      url: `/categories/${category.slug}`,
+      url: canonical,
     },
   };
 }
 
-export default async function CategoryPage({
+/** Every category is rendered at build time, so the first visit is a cache hit. */
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const result = await listActiveCategories();
+  return result.ok ? result.data.map((category) => ({ slug: category.slug })) : [];
+}
+
+export async function CategoryView({
   locale = "fr",
-  params,
-  searchParams,
+  slug,
+  page = 1,
 }: {
   locale?: Locale;
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  slug: string;
+  page?: number;
 }) {
   const t = getT(locale);
-  const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const parsedPage = Number(first(sp.page) || "1");
-  const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.floor(parsedPage) : 1;
 
   const categoryResult = await getActiveCategoryBySlug(slug);
   if (!categoryResult.ok) {
@@ -206,7 +218,7 @@ export default async function CategoryPage({
         <nav className="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="Pagination">
           {page > 1 ? (
             <Link
-              href={`/categories/${category.slug}?page=${page - 1}`}
+              href={categoryPagePath(category.slug, page - 1)}
               className="inline-flex min-h-10 items-center rounded-sm border border-sand-300 px-3 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
             >
               ← {t.categories.previous}
@@ -217,7 +229,7 @@ export default async function CategoryPage({
           </span>
           {page < totalPages ? (
             <Link
-              href={`/categories/${category.slug}?page=${page + 1}`}
+              href={categoryPagePath(category.slug, page + 1)}
               className="inline-flex min-h-10 items-center rounded-sm border border-sand-300 px-3 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
             >
               {t.categories.next} →
@@ -253,4 +265,23 @@ export default async function CategoryPage({
       ) : null}
     </main>
   );
+}
+
+/** The French category page: page one only, rendered once and cached. */
+export default async function FrenchCategoryRoute({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return <CategoryView slug={slug} page={1} />;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return categoryMetadata(slug, 1);
 }

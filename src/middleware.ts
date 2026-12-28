@@ -20,6 +20,21 @@ export function middleware(request: NextRequest): NextResponse {
     return NextResponse.redirect(url);
   }
 
+  // A category's later pages used to live on the query string. They are path
+  // segments now, so the category itself can be cached; send the old URLs there
+  // permanently rather than serving the same products on two addresses.
+  const legacyPage = pathname.match(/^(\/ar)?\/categories\/([^/]+)\/?$/);
+  if (legacyPage) {
+    const raw = request.nextUrl.searchParams.get("page");
+    const page = Number(raw ?? "");
+    if (Number.isInteger(page) && page > 1) {
+      const url = request.nextUrl.clone();
+      url.pathname = `${legacyPage[1] ?? ""}/categories/${legacyPage[2]}/page/${page}`;
+      url.search = "";
+      return NextResponse.redirect(url, 308);
+    }
+  }
+
   // Keep the query string on the way through, so a filtered listing survives.
   if (search && pathname === "/ar") {
     const url = request.nextUrl.clone();
@@ -31,5 +46,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/"],
+  matcher: ["/", "/categories/:path*", "/ar/categories/:path*"],
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import CategoryPage from "@/app/(fr)/categories/[slug]/page";
-import { getActiveCategoryBySlug } from "@/lib/catalog/queries";
+import { CategoryView } from "@/app/(fr)/categories/[slug]/page";
+import { getActiveCategoryBySlug, listActiveCategories } from "@/lib/catalog/queries";
 import { categoryNameAr } from "@/lib/i18n/catalog-ar";
 
 export const revalidate = 300;
@@ -48,12 +48,17 @@ export async function generateMetadata({
   };
 }
 
-export default function ArabicCategory({
+/** Every Arabic category is rendered at build time, like the French ones. */
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const result = await listActiveCategories();
+  return result.ok ? result.data.map((category) => ({ slug: category.slug })) : [];
+}
+
+export default async function ArabicCategory({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  return <CategoryPage locale="ar" params={params} searchParams={searchParams} />;
+  const { slug } = await params;
+  return <CategoryView locale="ar" slug={slug} page={1} />;
 }
