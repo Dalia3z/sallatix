@@ -194,6 +194,6 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
   {
     slug: "appareil-anti-ronflement",
     before: "Boîtier à porter la nuit pour réduire les ronflements. Se recharge en USB.",
-    after: "Appareil qui se porte au poignet pendant la nuit : il détecte les ronflements et répond par de petites impulsions pour faire changer de position. Léger, il fonctionne seul toute la nuit, sans réglage.",
+    after: "Appareil à porter pendant la nuit : il détecte les ronflements et répond par de petites impulsions, sans douleur. Léger et discret, il fonctionne seul toute la nuit, sans réglage de votre part.",
   },
 ];
