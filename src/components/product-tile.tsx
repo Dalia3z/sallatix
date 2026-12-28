@@ -75,7 +75,7 @@ export function ProductTile({
         {image?.objectKey ? (
           <Image
             src={image.objectKey}
-            alt={image.altText ?? name}
+            alt={locale === "ar" ? name : (image.altText ?? name)}
             fill
             sizes={sizes}
             className="object-contain p-3 transition-transform duration-[450ms] ease-out-quad group-hover:scale-[1.035]"

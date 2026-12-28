@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { useT } from "@/components/locale-provider";
+import { useLocale, useT } from "@/components/locale-provider";
 
 /** Product image gallery: main image + thumbnail strip. */
 export function ProductGallery({
@@ -13,6 +13,7 @@ export function ProductGallery({
   name: string;
 }) {
   const t = useT();
+  const locale = useLocale();
   const [active, setActive] = useState(0);
   if (images.length === 0) return null;
   const current = images[active] ?? images[0]!;
@@ -22,7 +23,7 @@ export function ProductGallery({
       <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-brand-50">
         <Image
           src={current.objectKey}
-          alt={current.altText ?? name}
+          alt={locale === "ar" ? name : (current.altText ?? name)}
           fill
           sizes="(max-width: 768px) 100vw, 600px"
           priority

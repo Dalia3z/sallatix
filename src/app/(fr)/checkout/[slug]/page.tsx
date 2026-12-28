@@ -4,6 +4,7 @@ import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { getPublicProductBySlug } from "@/lib/catalog/queries";
 import { CheckoutForm } from "./checkout-form";
 import { getT, type Locale } from "@/lib/i18n";
+import { localizedProductName } from "@/lib/i18n/catalog-ar";
 
 export default async function CheckoutPage({
   locale = "fr",
@@ -45,7 +46,7 @@ export default async function CheckoutPage({
         <p className="text-meta font-semibold uppercase tracking-[0.12em] text-sand-600">
           {t.checkout.product}
         </p>
-        <p className="mt-1 text-body font-medium text-ink">{product.name}</p>
+        <p className="mt-1 text-body font-medium text-ink">{localizedProductName(locale, product)}</p>
       </div>
 
       <CheckoutForm
