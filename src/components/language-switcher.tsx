@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import NextLink from "next/link";
 import { LOCALE_COOKIE, localeFromPathname, localePath } from "@/lib/i18n";
 
 /**
@@ -13,11 +12,13 @@ import { LOCALE_COOKIE, localeFromPathname, localePath } from "@/lib/i18n";
  * middleware reads to send a returning Arabic reader to /ar when they open the
  * bare home page.
  *
- * These two links are the one place in the storefront that must NOT go through
- * the locale-aware link wrapper: that wrapper adds the current page's prefix to
- * whatever href it is given, so a target that is already `/ar/...` came back as
- * the French page and the switch appeared to do nothing. The hrefs here are
- * absolute for the language they point at, so they are plain links.
+ * These two are plain anchors, on purpose, for two reasons. The locale-aware
+ * link wrapper adds the current page's prefix to whatever href it is given, so a
+ * target that is already `/ar/...` came back as the French page and the switch
+ * did nothing. And Next's client router keeps the redirect it once got for `/`,
+ * so a client-side navigation to the French home replayed the old "go to /ar"
+ * redirect and the page stayed Arabic. A real navigation asks the server again,
+ * with the cookie the click has just written, and lands on the right language.
  *
  * The query string is read in the browser rather than with useSearchParams,
  * because reading search params in a client component inside the layout would
@@ -47,7 +48,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
       role="group"
       aria-label="Langue / اللغة"
     >
-      <NextLink
+      <a
         href={`${localePath("fr", pathname)}${search}`}
         hrefLang="fr-MA"
         lang="fr"
@@ -56,8 +57,8 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
         className={`${base} ${current === "fr" ? active : idle}`}
       >
         FR
-      </NextLink>
-      <NextLink
+      </a>
+      <a
         href={`${localePath("ar", pathname)}${search}`}
         hrefLang="ar-MA"
         lang="ar"
@@ -66,7 +67,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
         className={`${base} ${current === "ar" ? active : idle}`}
       >
         AR
-      </NextLink>
+      </a>
     </div>
   );
 }
