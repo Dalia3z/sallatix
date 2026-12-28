@@ -120,3 +120,47 @@ export async function POST(request: Request) {
     rows,
   });
 }
+
+/**
+ * Read-only census of the catalogue, so the numbers a report quotes come from
+ * the database rather than from a paginated screen.
+ *
+ * GET /api/admin/descriptions returns counts by status and moderation, how many
+ * live products have no category, and the merchant spread. It writes nothing.
+ */
+export async function GET() {
+  const ctx = await getAuthContext();
+  if (!ctx) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (ctx.role !== "SUPER_ADMIN") {
+    return NextResponse.json({ error: "SUPER_ADMIN only.", role: ctx.role }, { status: 403 });
+  }
+
+  const [total, published, approved, live, byStatus, byModeration, liveNoCategory, byMerchant] =
+    await Promise.all([
+      prisma.product.count(),
+      prisma.product.count({ where: { status: "PUBLISHED" } }),
+      prisma.product.count({ where: { moderationStatus: "APPROVED" } }),
+      prisma.product.count({ where: { status: "PUBLISHED", moderationStatus: "APPROVED" } }),
+      prisma.product.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.product.groupBy({ by: ["moderationStatus"], _count: { _all: true } }),
+      prisma.product.count({
+        where: { status: "PUBLISHED", moderationStatus: "APPROVED", categoryId: null },
+      }),
+      prisma.product.groupBy({
+        by: ["merchantId"],
+        where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+        _count: { _all: true },
+      }),
+    ]);
+
+  return NextResponse.json({
+    total,
+    published,
+    approved,
+    livePublishedAndApproved: live,
+    liveWithoutCategory: liveNoCategory,
+    byStatus: byStatus.map((row) => ({ status: row.status, count: row._count._all })),
+    byModeration: byModeration.map((row) => ({ moderation: row.moderationStatus, count: row._count._all })),
+    liveByMerchant: byMerchant.map((row) => ({ merchantId: row.merchantId, count: row._count._all })),
+  });
+}
