@@ -171,7 +171,7 @@ export function HomeHero() {
 
       {/* ---- the words ---- */}
       <div className="relative mx-auto max-w-[1320px] px-4 md:px-6 lg:px-10">
-        <div className="py-8 md:max-w-[46%] md:py-16 lg:py-20" dir={locale === "ar" ? "rtl" : "ltr"}>
+        <div className="py-8 md:max-w-[46%] md:pe-6 md:py-16 lg:pe-8 lg:py-20" dir={locale === "ar" ? "rtl" : "ltr"}>
           <div className="flex items-center justify-between gap-4">
             <p className="text-meta font-semibold uppercase tracking-[0.14em] text-brand-700">
               {active.eyebrow}
