@@ -88,6 +88,18 @@ export function HomeHero() {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
+      {/* The desktop crop is lazy so a phone never downloads it, but that also
+          means the first desktop paint waits for the image optimiser to build
+          it. This preload is scoped to the desktop breakpoint, so each viewport
+          asks for exactly one hero photo, and it starts before the carousel's
+          own script runs. */}
+      <link
+        rel="preload"
+        as="image"
+        media="(min-width: 768px)"
+        href={`/_next/image?url=${encodeURIComponent(`${IMG_BASE}/${SLIDES[0].slug}-desktop.png`)}&w=1080&q=${HERO_QUALITY}`}
+      />
+
       {/* ---- the photo ---- */}
       <div className="relative md:absolute md:inset-y-0 md:right-0 md:w-[52vw] lg:w-[54vw]">
         {/* Phone: one 4:5 frame, the rest cross-fade inside it. */}

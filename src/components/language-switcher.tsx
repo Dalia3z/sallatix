@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Link } from "@/components/locale-link";
+import NextLink from "next/link";
 import { LOCALE_COOKIE, localeFromPathname, localePath } from "@/lib/i18n";
 
 /**
@@ -12,6 +12,12 @@ import { LOCALE_COOKIE, localeFromPathname, localePath } from "@/lib/i18n";
  * of the current page is kept. The choice is remembered in a cookie, which the
  * middleware reads to send a returning Arabic reader to /ar when they open the
  * bare home page.
+ *
+ * These two links are the one place in the storefront that must NOT go through
+ * the locale-aware link wrapper: that wrapper adds the current page's prefix to
+ * whatever href it is given, so a target that is already `/ar/...` came back as
+ * the French page and the switch appeared to do nothing. The hrefs here are
+ * absolute for the language they point at, so they are plain links.
  *
  * The query string is read in the browser rather than with useSearchParams,
  * because reading search params in a client component inside the layout would
@@ -41,7 +47,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
       role="group"
       aria-label="Langue / اللغة"
     >
-      <Link
+      <NextLink
         href={`${localePath("fr", pathname)}${search}`}
         hrefLang="fr-MA"
         lang="fr"
@@ -50,8 +56,8 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
         className={`${base} ${current === "fr" ? active : idle}`}
       >
         FR
-      </Link>
-      <Link
+      </NextLink>
+      <NextLink
         href={`${localePath("ar", pathname)}${search}`}
         hrefLang="ar-MA"
         lang="ar"
@@ -60,7 +66,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
         className={`${base} ${current === "ar" ? active : idle}`}
       >
         AR
-      </Link>
+      </NextLink>
     </div>
   );
 }
