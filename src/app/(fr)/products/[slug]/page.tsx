@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/add-to-cart-form";
 import { ProductTile } from "@/components/product-tile";
 import { ProductGallery } from "@/components/product-gallery";
+import { IconWhatsapp } from "@/components/icons";
+import { whatsappLink, WHATSAPP_LINK_ATTRS } from "@/lib/commerce/whatsapp";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { TrackView } from "@/components/track-view";
 import { StarRating } from "@/components/star-rating";
@@ -463,6 +465,22 @@ export default async function ProductDetailPage({
               currency={product.currency}
               available={available}
             />
+            {/* The same question, asked where the buyer already is: the message
+                carries the product and its price, so the shop knows what it is
+                about before the customer types anything. */}
+            <a
+              href={whatsappLink(
+                t.whatsapp.message(
+                  displayName,
+                  formatMinorUnits(resolveUnitPriceMinor(product), product.currency),
+                ),
+              )}
+              {...WHATSAPP_LINK_ATTRS}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm border border-sand-300 px-6 text-body font-semibold text-ink transition-colors duration-150 hover:border-brand-600 hover:text-brand-700"
+            >
+              <IconWhatsapp className="h-5 w-5 text-brand-700" />
+              {t.whatsapp.productCta}
+            </a>
             <p className="text-meta text-sand-600">
               {t.product.codNote}
             </p>

@@ -33,6 +33,15 @@ export const ar = {
     accountActions: "الحساب والسلة",
   },
 
+  whatsapp: {
+    aria: "راسلنا على واتساب",
+    productCta: "اسأل على واتساب",
+    floatAria: "اكتب للمتجر على واتساب",
+    message: (product: string, price: string) =>
+      `مرحبًا، أريد تفاصيل عن ${product} بسعر ${price}.`,
+    shopMessage: "مرحبًا، أريد تفاصيل عن منتج من المتجر.",
+  },
+
   header: {
     searchPlaceholder: "ابحث عن منتج أو قسم…",
     searchShort: "ابحث…",

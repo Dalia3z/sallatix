@@ -35,6 +35,15 @@ export const fr = {
     accountActions: "Compte et panier",
   },
 
+  whatsapp: {
+    aria: "Nous écrire sur WhatsApp",
+    productCta: "Demander sur WhatsApp",
+    floatAria: "Écrire au magasin sur WhatsApp",
+    message: (product: string, price: string) =>
+      `Bonjour, je voudrais des détails sur ${product} à ${price}.`,
+    shopMessage: "Bonjour, je voudrais des détails sur un article du magasin.",
+  },
+
   header: {
     searchPlaceholder: "Rechercher un produit, une catégorie…",
     searchShort: "Rechercher…",

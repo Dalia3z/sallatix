@@ -3,7 +3,8 @@
 import { Link } from "@/components/locale-link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { IconBag, IconClose, IconMenu } from "@/components/icons";
+import { IconWhatsapp, IconBag, IconClose, IconMenu } from "@/components/icons";
+import { whatsappLink, WHATSAPP_LINK_ATTRS } from "@/lib/commerce/whatsapp";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { SearchAutocomplete } from "@/components/search-autocomplete";
@@ -95,6 +96,16 @@ export function SiteHeader({
 
         <nav aria-label={t.nav.accountActions} className="ms-auto flex shrink-0 items-center gap-1.5">
           <LanguageSwitcher />
+          <a
+            href={whatsappLink(t.whatsapp.shopMessage)}
+            {...WHATSAPP_LINK_ATTRS}
+            aria-label={t.whatsapp.aria}
+            title={t.whatsapp.aria}
+            className="rounded-sm p-2.5 text-ink transition-colors duration-150 hover:bg-sand-100"
+          >
+            <IconWhatsapp className="h-5 w-5" />
+          </a>
+
           <Link
             href="/cart"
             aria-label={t.header.cartAria(cartCount)}

@@ -261,3 +261,21 @@ export function categoryGlyph(name: string): ComponentType<IconProps> {
   if (/telephon|gadget|tech|informatique|electronique/.test(key)) return IconPhone;
   return IconTag;
 }
+
+/**
+ * The WhatsApp mark, drawn as a plain path so the shop carries no third-party
+ * script or brand kit: a speech bubble with a handset inside it.
+ */
+export function IconWhatsapp(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      <path d="M12.04 2.5c-5.23 0-9.48 4.25-9.48 9.48 0 1.67.44 3.3 1.27 4.74L2.5 21.5l4.9-1.28a9.45 9.45 0 0 0 4.64 1.21h.01c5.23 0 9.48-4.25 9.48-9.48 0-2.53-.99-4.91-2.78-6.7a9.4 9.4 0 0 0-6.71-2.75Zm0 17.32h-.01a7.87 7.87 0 0 1-4.01-1.1l-.29-.17-2.9.76.77-2.83-.19-.3a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87 2.1 0 4.08.82 5.56 2.31a7.82 7.82 0 0 1 2.31 5.57c0 4.34-3.54 7.87-7.91 7.87Zm4.32-5.9c-.24-.12-1.4-.69-1.62-.77-.22-.08-.38-.12-.54.12-.16.24-.62.77-.76.93-.14.16-.28.18-.52.06-.24-.12-1-.37-1.91-1.18-.71-.63-1.18-1.41-1.32-1.65-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.29-.74-1.76-.19-.46-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.4-.57 1.6-1.13.2-.55.2-1.03.14-1.13-.06-.1-.22-.16-.46-.28Z" />
+    </svg>
+  );
+}

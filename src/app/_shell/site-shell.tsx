@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { LocaleProvider } from "@/components/locale-provider";
 import { SiteFooter } from "@/components/site-footer";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { SiteChrome } from "@/components/site-chrome";
 import { TopProgressBar } from "@/components/top-progress-bar";
 import { listNavCategories } from "@/lib/catalog/queries";
@@ -144,6 +145,7 @@ export async function SiteShell({
           />
           <div>{children}</div>
           <SiteFooter locale={locale} />
+          <WhatsAppFloat />
         </LocaleProvider>
       </body>
     </html>
