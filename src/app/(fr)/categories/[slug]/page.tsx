@@ -148,13 +148,15 @@ export async function CategoryView({
 
   const structuredData = [
     breadcrumbJsonLd([
-      { name: "Accueil", path: "/" },
-      { name: "Catégories", path: "/categories" },
-      { name: category.name, path: `/categories/${category.slug}` },
+      { name: locale === "ar" ? "الرئيسية" : "Accueil", path: "/" },
+      { name: locale === "ar" ? "الأقسام" : "Catégories", path: "/categories" },
+      { name: displayName, path: `/categories/${category.slug}` },
     ]),
+    // Structured data is read by machines but describes the page a reader is on,
+    // so it speaks the same language: Arabic names on an Arabic page.
     itemListJsonLd(
-      category.name,
-      items.map((p) => ({ name: p.name, path: `/products/${p.slug}` })),
+      displayName,
+      items.map((p) => ({ name: localizedProductName(locale, p), path: `/products/${p.slug}` })),
     ),
   ];
 
