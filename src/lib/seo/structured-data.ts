@@ -1,3 +1,4 @@
+import { getSellerIdentity } from "@/components/seller-identity";
 import { appBaseUrl } from "@/lib/site-url";
 
 /**
@@ -15,6 +16,9 @@ export type JsonLdValue = Record<string, unknown>;
 const BASE = () => appBaseUrl();
 
 const STORE_NAME = "Sallatix";
+
+/** The seller's published identity, the same block the footer and the CGV use. */
+const SELLER = getSellerIdentity();
 const STORE_DESCRIPTION =
   "Boutique en ligne marocaine : électronique, maison, mode et beauté, avec paiement à la livraison partout au Maroc.";
 
@@ -36,10 +40,25 @@ export function organizationJsonLd(): JsonLdValue {
     image: `${base}/icons/icon-512.png`,
     description: STORE_DESCRIPTION,
     areaServed: { "@type": "Country", name: "MA" },
+    // A buyer and a search engine both want to know who is behind the shop and
+    // where it answers from: the address and the phone number the footer already
+    // publishes are the same values here, from one source.
+    ...(SELLER.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: SELLER.address,
+            addressCountry: "MA",
+          },
+        }
+      : {}),
+    ...(SELLER.phone ? { telephone: SELLER.phone } : {}),
+    ...(SELLER.email ? { email: SELLER.email } : {}),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
       url: `${base}/contact`,
+      ...(SELLER.phone ? { telephone: SELLER.phone } : {}),
       areaServed: "MA",
       availableLanguage: ["fr", "ar"],
     },
@@ -107,7 +126,9 @@ export function productJsonLd(input: ProductJsonLdInput): JsonLdValue {
     url,
     sku: input.sku,
     ...(input.description ? { description: input.description } : {}),
-    ...(input.brand ? { brand: { "@type": "Brand", name: input.brand } } : {}),
+    // A product with no brand of its own is sold under the shop's: Google asks
+    // for a brand on every Product, and the shop is the one answerable for it.
+    brand: { "@type": "Brand", name: input.brand ?? STORE_NAME },
     ...(input.images.length > 0 ? { image: input.images } : {}),
     itemCondition: itemCondition(input.condition),
     ...(input.categoryName
@@ -128,6 +149,26 @@ export function productJsonLd(input: ProductJsonLdInput): JsonLdValue {
       acceptedPaymentMethod: {
         "@type": "PaymentMethod",
         name: "Paiement à la livraison",
+      },
+      // Delivery is included in the displayed price, so the shipping rate is
+      // zero: that is what the checkout charges, not a promise.
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: "0", currency: input.currency || "MAD" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "MA" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "MA",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
       },
     },
   };

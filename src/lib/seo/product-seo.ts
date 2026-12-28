@@ -21,14 +21,20 @@ export function productImageUrl(objectKey: string): string {
 export function productMetaDescription(
   text: string | null | undefined,
   fallback: string,
-  maxLength = 200,
+  maxLength = 150,
 ): string {
   const clean = (text ?? "").replace(/\s+/g, " ").trim();
   if (!clean) return fallback;
   if (clean.length <= maxLength) return clean;
-  const cut = clean.slice(0, maxLength);
+  // Cut at a word boundary and end the sentence there. Google truncates around
+  // 155 characters and does its own ellipsis, so a "…" written here only spends
+  // one of the characters on something the search engine will draw itself.
+  const cut = clean.slice(0, maxLength + 1);
   const lastSpace = cut.lastIndexOf(" ");
-  return `${(lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+  const trimmed = (lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : clean.slice(0, maxLength))
+    .trim()
+    .replace(/[,;:.\u060C-]$/, "");
+  return trimmed;
 }
 
 /**

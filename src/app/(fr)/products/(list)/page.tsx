@@ -23,6 +23,8 @@ export async function generateMetadata({
     return (Array.isArray(v) ? (v[0] ?? "") : (v ?? "")).trim();
   };
   const category = get("category");
+  const pageParam = Number(get("page") || "1");
+  const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1;
   const filtered = ["q", "minPrice", "maxPrice", "rating", "condition"].some((key) =>
     Boolean(get(key)),
   );
@@ -55,12 +57,14 @@ export async function generateMetadata({
     title: "Tous les produits",
     description:
       "Tout le catalogue Sallatix à prix en dirhams : santé, maison, téléphonie et sport. Livraison partout au Maroc, paiement à la livraison.",
+    // A paginated listing is its own page: page 2 canonicalises to page 2, not
+    // to page 1, or the deeper products never get a page of their own.
     alternates: {
-      canonical: "/products",
+      canonical: page > 1 ? `/products?page=${page}` : "/products",
       languages: {
-        "fr-MA": "/products",
-        "ar-MA": "/ar/products",
-        "x-default": "/products",
+        "fr-MA": page > 1 ? `/products?page=${page}` : "/products",
+        "ar-MA": page > 1 ? `/ar/products?page=${page}` : "/ar/products",
+        "x-default": page > 1 ? `/products?page=${page}` : "/products",
       },
     },
     openGraph: {
@@ -72,6 +76,13 @@ export async function generateMetadata({
       url: "/products",
     },
   };
+}
+
+/** The current filters with a different page number. */
+function pageHref(page: number, queryString: string): string {
+  const params = new URLSearchParams(queryString);
+  params.set("page", String(page));
+  return `/products?${params.toString()}`;
 }
 
 export default async function CatalogPage({
@@ -194,11 +205,42 @@ export default async function CatalogPage({
               </Link>
             </div>
           ) : (
-            <InfiniteProducts
-              initialItems={result.data.items}
-              totalPages={result.data.totalPages}
-              queryString={queryString}
-            />
+            <>
+              <InfiniteProducts
+                initialItems={result.data.items}
+                totalPages={result.data.totalPages}
+                queryString={queryString}
+              />
+              {/* The infinite list is fetched by script; these links are the
+                  same pages for a crawler, and the way through for anyone whose
+                  JavaScript did not run. */}
+              {result.data.totalPages > 1 ? (
+                <nav
+                  aria-label={t.categories.pageOf(page, result.data.totalPages)}
+                  className="mt-8 flex flex-wrap items-center justify-center gap-2 text-body"
+                >
+                  {page > 1 ? (
+                    <Link
+                      href={pageHref(page - 1, queryString)}
+                      className="rounded-sm border border-sand-300 px-4 py-2 text-ink transition-colors duration-150 hover:bg-sand-100"
+                    >
+                      {t.categories.previous}
+                    </Link>
+                  ) : null}
+                  <span className="px-2 text-meta text-sand-600">
+                    {t.categories.pageOf(page, result.data.totalPages)}
+                  </span>
+                  {page < result.data.totalPages ? (
+                    <Link
+                      href={pageHref(page + 1, queryString)}
+                      className="rounded-sm border border-sand-300 px-4 py-2 text-ink transition-colors duration-150 hover:bg-sand-100"
+                    >
+                      {t.categories.next}
+                    </Link>
+                  ) : null}
+                </nav>
+              ) : null}
+            </>
           )}
         </div>
       </div>

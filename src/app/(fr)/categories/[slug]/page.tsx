@@ -38,10 +38,16 @@ function first(value: string | string[] | undefined): string {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  const parsedPage = Number(first(sp.page) || "1");
+  const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.floor(parsedPage) : 1;
+  const canonical =
+    page > 1 ? `/categories/${slug}?page=${page}` : `/categories/${slug}`;
   const result = await getActiveCategoryBySlug(slug);
   if (!result.ok) {
     return { title: "Catégorie indisponible", robots: { index: false, follow: true } };
@@ -61,11 +67,14 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/categories/${category.slug}`,
+      canonical,
       languages: {
-        "fr-MA": `/categories/${category.slug}`,
-        "ar-MA": `/ar/categories/${category.slug}`,
-        "x-default": `/categories/${category.slug}`,
+        "fr-MA": canonical,
+        "ar-MA":
+          page > 1
+            ? `/ar/categories/${category.slug}?page=${page}`
+            : `/ar/categories/${category.slug}`,
+        "x-default": canonical,
       },
     },
     openGraph: {
