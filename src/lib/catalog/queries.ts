@@ -556,6 +556,7 @@ export function getArchivedProductBySlug(slug: string) {
     prisma.product.findFirst({
       where: { slug, NOT: { status: "PUBLISHED", moderationStatus: "APPROVED" } },
       select: {
+        id: true,
         slug: true,
         name: true,
         description: true,

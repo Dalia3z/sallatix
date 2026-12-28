@@ -214,6 +214,7 @@ export default async function ProductDetailPage({
         condition: gone.condition,
         available: 0,
         images: photo ? [productImageUrl(photo.objectKey)] : [],
+        sku: gone.id,
         categoryName: gone.category?.name ?? null,
         categorySlug: gone.category?.slug ?? null,
         reviews: [],
