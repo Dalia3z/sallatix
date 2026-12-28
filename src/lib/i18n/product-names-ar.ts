@@ -659,6 +659,8 @@ export const productDescriptionsAr: Record<string, string> = {
   "coussinets-antiderapants-pour-talons": "حشوات لاصقة تُلصق داخل كعب الحذاء العالي. تضيف تبطينًا في مؤخرة القدم وتقلل الاحتكاك والضغط أثناء المشي. شكلها يناسب معظم أحذية الكعب العالي وتُثبَّت في ثوانٍ.",
   "ventouses-faciales-en-silicone": "كؤوس سيليكون تُستخدم على الوجه للتدليك بالشفط. تساعد على تنشيط الدورة الدموية وشد البشرة، ويمكن استعمالها في البيت في دقائق. السيليكون المرن يُغسل بالماء.",
   "lampe-de-poche-cob-a-porte-cles": "مصباح يدوي صغير بتقنية COB LED يُعلَّق على حلقة المفاتيح، ويعطي إضاءة واسعة وواضحة للدرج أو القفل أو الطريق غير المضاء. يُشحن عبر USB بدون بطاريات، والحلقة تُبقيه معلقًا مع المفاتيح.",
+  "separateur-d-orteils-footmate": "فاصل بين أصابع القدم يبقى بينها ويحافظ على تباعدها، ويقلل الضغط بين الأصابع. يساعد أيضًا على استرخاء القدم وتحسين وضعها. يُلبس حافيًا في البيت أو داخل حذاء واسع.",
+  "tire-bosse-pour-voiture": "أداة شفط تُثبَّت على هيكل السيارة لتسحب الانبعاج إلى الخارج وتزيل العيوب السطحية. تُستعمل باليد دون أدوات، وتغني عن زيارة الورشة.",
 };
 
 /**
@@ -718,4 +720,6 @@ export const productDescriptionsFr: Record<string, string> = {
   "coussinets-antiderapants-pour-talons": "Coussinets adhésifs à coller à l'intérieur du talon d'une chaussure à talon haut. Ils ajoutent un rembourrage à l'arrière du pied et réduisent le frottement et la pression pendant la marche. Leur forme passe sur la plupart des talons hauts et se pose en quelques secondes.",
   "ventouses-faciales-en-silicone": "Ventouses en silicone à utiliser sur le visage pour un massage par succion. Elles servent à stimuler la circulation et à travailler la fermeté de la peau, et s'utilisent à la maison en quelques minutes. Le silicone souple se nettoie à l'eau.",
   "lampe-de-poche-cob-a-porte-cles": "Lampe de poche à LED COB qui tient sur un porte-clés : elle donne une lumière large et nette pour un tiroir, une serrure ou un chemin mal éclairé. Elle se recharge en USB, sans pile, et son anneau la garde accrochée au trousseau.",
+  "separateur-d-orteils-footmate": "Écarteur d'orteils à garder entre les doigts de pied : il maintient les orteils écartés et réduit la pression entre eux. Il aide aussi à détendre le pied et à améliorer sa position. Il se porte pieds nus à la maison ou dans une chaussure assez large.",
+  "tire-bosse-pour-voiture": "Ventouse qui se fixe sur la carrosserie pour tirer une bosse vers l'extérieur et effacer un enfoncement ou une rayure de surface. Elle s'utilise à la main, sans outil, et évite le passage au garage.",
 };

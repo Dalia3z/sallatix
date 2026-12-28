@@ -138,5 +138,14 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     slug: "lampe-de-poche-cob-a-porte-cles",
     before: null,
     after: "Lampe de poche à LED COB qui tient sur un porte-clés : elle donne une lumière large et nette pour un tiroir, une serrure ou un chemin mal éclairé. Elle se recharge en USB, sans pile, et son anneau la garde accrochée au trousseau.",
+  },  {
+    slug: "separateur-d-orteils-footmate",
+    before: null,
+    after: "Écarteur d'orteils à garder entre les doigts de pied : il maintient les orteils écartés et réduit la pression entre eux. Il aide aussi à détendre le pied et à améliorer sa position. Il se porte pieds nus à la maison ou dans une chaussure assez large.",
+  },
+  {
+    slug: "tire-bosse-pour-voiture",
+    before: null,
+    after: "Ventouse qui se fixe sur la carrosserie pour tirer une bosse vers l'extérieur et effacer un enfoncement ou une rayure de surface. Elle s'utilise à la main, sans outil, et évite le passage au garage.",
   },
 ];
