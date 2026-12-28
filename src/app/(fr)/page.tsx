@@ -13,10 +13,12 @@ import { ProductShelf } from "@/components/product-shelf";
 import { SuggestedForYou } from "@/components/suggested-for-you";
 import { SectionHead } from "@/components/section-head";
 import {
+  getProductsBySlugs,
   listActiveCategoriesWithCounts,
   listPublicProducts,
   listSaleProducts,
 } from "@/lib/catalog/queries";
+import { GIFT_COLLECTION } from "@/lib/catalog/gift-collection";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { categoryName } from "@/lib/i18n/catalog-ar";
 import { getT, type Locale } from "@/lib/i18n";
@@ -73,11 +75,16 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
   // Two fixed shelves, then one row per rayon. The rows are fetched per category
   // rather than by slicing one page of everything, so a row is always that
   // aisle's newest articles and never a handful left over from another aisle.
-  const [products, saleProducts, categories] = await Promise.all([
+  const [products, saleProducts, categories, giftProducts] = await Promise.all([
     listPublicProducts(1, ROW_SIZE),
     listSaleProducts(ROW_SIZE),
     listActiveCategoriesWithCounts(),
+    getProductsBySlugs(GIFT_COLLECTION.products),
   ]);
+  // The seasonal shelf: a curated selection, not a rayon, so it is its own row
+  // that links to the collection page instead of a category.
+  const gifts = giftProducts.ok ? giftProducts.data.slice(0, ROW_SIZE) : [];
+  const giftCopy = locale === "ar" ? GIFT_COLLECTION.ar : GIFT_COLLECTION.fr;
 
   const newest = products.ok ? products.data.items : [];
   const reduced = saleProducts.ok ? saleProducts.data : [];
@@ -222,6 +229,20 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
               what this visitor opened. Every row above it is the same for
               everyone and stays cacheable. */}
           <SuggestedForYou locale={locale} />
+
+          {/* The gift collection, first: it is the seasonal shelf and it is the
+              only row that links to a selection rather than to a rayon. */}
+          {gifts.length > 0 ? (
+            <ProductShelf
+              title={giftCopy.name}
+              meta={t.home.rowMeta(gifts.length)}
+              href={`/${GIFT_COLLECTION.slug}`}
+              linkLabel={t.home.rowSeeAll}
+              products={gifts}
+              locale={locale}
+              columns={6}
+            />
+          ) : null}
 
           {/* A shop window per aisle: six articles, the rayon's name, and the
               way into the rest of it. Alternating bands keep the rows apart

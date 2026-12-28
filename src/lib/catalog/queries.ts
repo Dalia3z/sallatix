@@ -299,6 +299,49 @@ export function getPublicProductBySlug(slug: string) {
   );
 }
 
+/**
+ * A curated selection of products, by slug, in the order the list gives them.
+ *
+ * Only what a buyer can actually order comes back: a slug that is unpublished,
+ * archived or gone is dropped rather than rendered as a card that leads nowhere.
+ * The selection page and its homepage row both read this, so they can never show
+ * different things.
+ */
+export function getProductsBySlugs(slugs: readonly string[]) {
+  return safeQuery(async (): Promise<PublicProduct[]> => {
+    if (slugs.length === 0) return [];
+    const rows = await prisma.product.findMany({
+      where: {
+        slug: { in: [...slugs] },
+        status: "PUBLISHED",
+        moderationStatus: "APPROVED",
+      },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        priceMinor: true,
+        salePriceMinor: true,
+        deliveryFeeMinor: true,
+        currency: true,
+        brand: true,
+        condition: true,
+        category: { select: { name: true, slug: true } },
+        merchant: { select: { name: true } },
+        images: {
+          select: { objectKey: true, altText: true },
+          orderBy: { position: "asc" },
+          take: 1,
+        },
+        createdAt: true,
+      },
+    });
+    const bySlug = new Map(rows.map((row) => [row.slug, row as unknown as PublicProduct]));
+    return slugs.map((slug) => bySlug.get(slug)).filter((row): row is PublicProduct => Boolean(row));
+  });
+}
+
 export function listSellerProducts(merchantId: string) {
   return safeQuery(() =>
     prisma.product.findMany({

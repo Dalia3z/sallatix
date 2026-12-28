@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 import { appBaseUrl } from "@/lib/site-url";
 import { isArabicIndexable, isIndexable } from "@/lib/seo/indexability";
+import { GIFT_COLLECTION } from "@/lib/catalog/gift-collection";
 
 /**
  * Everything a buyer is meant to find, and nothing else — in both languages.
@@ -98,6 +99,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listActiveCategories(),
     allPublicProducts(),
   ]);
+
+  // The gift collection is a curated page of its own, in both languages.
+  addBoth(`/${GIFT_COLLECTION.slug}`, now, "weekly", 0.8);
 
   if (categories.ok) {
     for (const category of categories.data) {

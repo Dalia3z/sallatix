@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { GiftCollectionView } from "@/app/(fr)/cadeaux-de-fin-d-annee/page";
+import { GIFT_COLLECTION } from "@/lib/catalog/gift-collection";
+
+/**
+ * The gift collection, in Arabic: same products, same prices, its own copy.
+ */
+export const revalidate = 300;
+
+const PATH = `/${GIFT_COLLECTION.slug}`;
+
+export const metadata: Metadata = {
+  title: `${GIFT_COLLECTION.ar.name} – Sallatix`,
+  description: GIFT_COLLECTION.ar.description,
+  alternates: {
+    canonical: `/ar${PATH}`,
+    languages: {
+      "fr-MA": PATH,
+      "ar-MA": `/ar${PATH}`,
+      "x-default": PATH,
+    },
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Sallatix",
+    locale: "ar_MA",
+    title: `${GIFT_COLLECTION.ar.name} – Sallatix`,
+    description: GIFT_COLLECTION.ar.description,
+    url: `/ar${PATH}`,
+  },
+};
+
+export default function ArabicGiftCollectionPage() {
+  return <GiftCollectionView locale="ar" />;
+}
