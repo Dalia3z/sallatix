@@ -650,6 +650,12 @@ export const productDescriptionsAr: Record<string, string> = {
   "support-telephone-magnetique-pour-voiture": "حامل مغناطيسي يثبّت الهاتف أثناء السياقة دون مشابك ولا حجم كبير. تصميمه الصغير يناسب معظم السيارات، والهاتف يُوضع ويُنزع بيد واحدة. يُثبّت على فتحة التهوية أو على سطح مستوٍ.",
   "genouillere-de-soutien": "دعامة للركبة تثبّت المفصل أثناء الحركة وتخفّف الحمل عليه. الخامة مرنة وتسمح بمرور الهواء، فتبقى مريحة في حصة رياضية أو مشي طويل. تُستعمل أيضاً أثناء التعافي من إصابة.",
   "ceinture-de-sudation-ajustable": "حزام قابل للتعديل يُلبس حول الخصر: يدعم البطن ويحسّن الوضعية ويزيد التعرّق في المنطقة أثناء المجهود. خامته خفيفة وتسمح بالتهوية، ويُضبط بسهولة دون مساعدة. يُستعمل أيضاً بعد الولادة لدعم البطن.",
+  "support-telephone-pour-voiture": "حامل هاتف للسيارة يُثبّت على لوحة القيادة أو الزجاج الأمامي. الرأس يدور 360 درجة لاختيار زاوية الرؤية، والتركيب يتم بدون أدوات. يبقى الهاتف ظاهراً وفي متناول اليد أثناء السياقة.",
+  "pate-de-fixation-pour-carrelage": "مادة تثبيت أساسها الماء لملء الفواصل والشقوق في البلاط المتحرك. تعيد البلاطة إلى مكانها وتزيد ثباتها دون نزع البلاط. تُستعمل أيضاً لتثبيت بلاطة قبل أن تتشقق.",
+  "masseur-de-nuque-et-d-epaules": "مدلك للرقبة والكتف يُوضع على الرقبة بعد يوم طويل. يرخي العضلات المشدودة في الرقبة والكتفين ويخفّف الإحساس بالثقل. يُستعمل في البيت أو المكتب ويُحفظ في درج.",
+  "harnais-de-securite-pour-enfant": "حزام أمان للأطفال مخصّص للدراجة النارية أو الهوائية: يحفظ الطفل قريباً من الوالد ويمنعه من الانزلاق أثناء الرحلة. الأحزمة قابلة للتعديل، والتصميم الملوّن يحبه الأطفال. يُثبّت قبل الانطلاق.",
+  "rouleau-a-motif-peau-de-crocodile": "أسطوانة نقش بعرض 7 بوصات تطبع تأثير جلد التمساح على الحائط أثناء الطلاء. تُحدث بروزاً ثلاثي الأبعاد مع كل مرور، بدون ورق جدران ولا استنسل. تُستعمل على حائط أو قطعة أثاث أو مساحة صغيرة.",
+  "brosse-de-nettoyage-pliable": "فرشاة تنظيف بعصا قابلة للطي من الفولاذ المقاوم للصدأ، للوصول إلى الألواح السفلية وإطارات الأبواب وزوايا السقف دون الصعود على كرسي. العصا تُطوى والفرشاة تمرّ في الزوايا الضيقة.",
 };
 
 /**
@@ -694,4 +700,16 @@ export const productDescriptionsFr: Record<string, string> = {
     "Genouillère qui maintient l'articulation pendant le mouvement et réduit la charge sur le genou. La matière est souple et laisse passer l'air, ce qui la rend supportable pendant une séance de sport ou une longue marche. Elle sert aussi pendant la récupération d'une blessure.",
   "ceinture-de-sudation-ajustable":
     "Ceinture ajustable à porter autour de la taille : elle soutient le ventre et la posture, et fait transpirer la zone pendant l'effort. La matière est légère et respire, et la ceinture se règle soi-même sans aide. Elle sert aussi après une grossesse pour soutenir l'abdomen.",
+  "support-telephone-pour-voiture":
+    "Support de téléphone pour voiture qui se fixe sur le tableau de bord ou le pare-brise. La rotule pivote à 360° pour choisir l'angle de vue, et la fixation se pose sans outils. Le téléphone reste visible et à portée de main pendant la conduite.",
+  "pate-de-fixation-pour-carrelage":
+    "Pâte de fixation à base d'eau pour combler les joints et les fissures d'un carrelage qui bouge. Elle remet la dalle en place et lui redonne de la tenue sans avoir à déposer le carrelage. Elle sert aussi à stabiliser une dalle avant qu'elle ne casse.",
+  "masseur-de-nuque-et-d-epaules":
+    "Masseur pour la nuque et les épaules, à poser sur le cou après une longue journée. Il détend les muscles tendus du cou et des épaules et soulage la sensation de lourdeur. Il s'utilise à la maison ou au bureau, et se range dans un tiroir.",
+  "harnais-de-securite-pour-enfant":
+    "Harnais de sécurité pour enfant, prévu pour la moto ou le vélo : il garde l'enfant contre le parent et l'empêche de glisser pendant le trajet. Les sangles se règlent sur la taille et le motif coloré plaît aux enfants. Il se fixe avant de démarrer.",
+  "rouleau-a-motif-peau-de-crocodile":
+    "Rouleau à motif de 7 pouces qui imprime un effet peau de crocodile sur un mur pendant la peinture. Il crée un relief en trois dimensions au passage, sans papier peint ni pochoir. Il sert pour un mur, un meuble ou une petite surface à habiller.",
+  "brosse-de-nettoyage-pliable":
+    "Brosse de nettoyage à manche pliable en acier inoxydable, pour atteindre les plinthes, les encadrements de portes et les coins du plafond sans monter sur un escabeau. Le manche se replie et la brosse passe dans les angles étroits.",
 };

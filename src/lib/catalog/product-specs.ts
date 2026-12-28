@@ -96,6 +96,29 @@ export const productSpecs: Record<string, ProductSpecs> = {
     material: "Matière légère et respirante",
     use: "Soutien du ventre, sudation, post-partum",
   },
+  "support-telephone-pour-voiture": {
+    use: "Tableau de bord ou pare-brise",
+    contents: "Rotule 360°, fixation sans outils",
+  },
+  "pate-de-fixation-pour-carrelage": {
+    material: "Base d'eau",
+    use: "Joints et fissures du carrelage",
+  },
+  "masseur-de-nuque-et-d-epaules": {
+    use: "Nuque et épaules",
+  },
+  "harnais-de-securite-pour-enfant": {
+    material: "Sangles réglables",
+    use: "Vélo et moto",
+  },
+  "rouleau-a-motif-peau-de-crocodile": {
+    dimensions: "7 pouces (environ 18 cm)",
+    use: "Effet peau de crocodile à la peinture",
+  },
+  "brosse-de-nettoyage-pliable": {
+    material: "Manche en acier inoxydable, pliable",
+    use: "Plinthes, encadrements, coins du plafond",
+  },
 };
 
 export const productSpecsAr: Record<string, ProductSpecs> = {
@@ -164,6 +187,29 @@ export const productSpecsAr: Record<string, ProductSpecs> = {
   "ceinture-de-sudation-ajustable": {
     material: "خامة خفيفة تسمح بالتهوية",
     use: "دعم البطن، التعرّق، بعد الولادة",
+  },
+  "support-telephone-pour-voiture": {
+    use: "لوحة القيادة أو الزجاج الأمامي",
+    contents: "رأس دوّار 360 درجة، تركيب بدون أدوات",
+  },
+  "pate-de-fixation-pour-carrelage": {
+    material: "أساس مائي",
+    use: "فواصل وشقوق البلاط",
+  },
+  "masseur-de-nuque-et-d-epaules": {
+    use: "الرقبة والكتفان",
+  },
+  "harnais-de-securite-pour-enfant": {
+    material: "أحزمة قابلة للتعديل",
+    use: "الدراجة الهوائية والنارية",
+  },
+  "rouleau-a-motif-peau-de-crocodile": {
+    dimensions: "7 بوصات (حوالي 18 سم)",
+    use: "تأثير جلد التمساح أثناء الطلاء",
+  },
+  "brosse-de-nettoyage-pliable": {
+    material: "عصا من الفولاذ المقاوم للصدأ، قابلة للطي",
+    use: "الألواح السفلية والإطارات وزوايا السقف",
   },
 };
 

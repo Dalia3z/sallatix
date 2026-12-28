@@ -95,4 +95,34 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Ceinture ajustable à porter autour de la taille : elle soutient le ventre et la posture, et fait transpirer la zone pendant l'effort. La matière est légère et respire, et la ceinture se règle soi-même sans aide. Elle sert aussi après une grossesse pour soutenir l'abdomen.",
   },
+  {
+    slug: "support-telephone-pour-voiture",
+    before: null,
+    after: "Support de téléphone pour voiture qui se fixe sur le tableau de bord ou le pare-brise. La rotule pivote à 360° pour choisir l'angle de vue, et la fixation se pose sans outils. Le téléphone reste visible et à portée de main pendant la conduite.",
+  },
+  {
+    slug: "pate-de-fixation-pour-carrelage",
+    before: null,
+    after: "Pâte de fixation à base d'eau pour combler les joints et les fissures d'un carrelage qui bouge. Elle remet la dalle en place et lui redonne de la tenue sans avoir à déposer le carrelage. Elle sert aussi à stabiliser une dalle avant qu'elle ne casse.",
+  },
+  {
+    slug: "masseur-de-nuque-et-d-epaules",
+    before: null,
+    after: "Masseur pour la nuque et les épaules, à poser sur le cou après une longue journée. Il détend les muscles tendus du cou et des épaules et soulage la sensation de lourdeur. Il s'utilise à la maison ou au bureau, et se range dans un tiroir.",
+  },
+  {
+    slug: "harnais-de-securite-pour-enfant",
+    before: null,
+    after: "Harnais de sécurité pour enfant, prévu pour la moto ou le vélo : il garde l'enfant contre le parent et l'empêche de glisser pendant le trajet. Les sangles se règlent sur la taille et le motif coloré plaît aux enfants. Il se fixe avant de démarrer.",
+  },
+  {
+    slug: "rouleau-a-motif-peau-de-crocodile",
+    before: null,
+    after: "Rouleau à motif de 7 pouces qui imprime un effet peau de crocodile sur un mur pendant la peinture. Il crée un relief en trois dimensions au passage, sans papier peint ni pochoir. Il sert pour un mur, un meuble ou une petite surface à habiller.",
+  },
+  {
+    slug: "brosse-de-nettoyage-pliable",
+    before: null,
+    after: "Brosse de nettoyage à manche pliable en acier inoxydable, pour atteindre les plinthes, les encadrements de portes et les coins du plafond sans monter sur un escabeau. Le manche se replie et la brosse passe dans les angles étroits.",
+  },
 ];
