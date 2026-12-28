@@ -72,10 +72,12 @@ export function localizedProductName(locale: Locale, product: Translatable): str
  * source of truth wherever it has something to say.
  */
 export function productDescriptionFr(slug: string, stored: string | null): string | null {
-  const written = productDescriptionsFr[slug];
   const own = stored?.trim();
-  if (own && own.length >= 120) return own;
-  return written ?? (own ? own : null);
+  // Whatever the seller wrote wins, however short: the page must show what he
+  // saved in the dashboard, or editing a product would feel broken. The written
+  // copy only fills a description the catalogue does not have.
+  if (own) return own;
+  return productDescriptionsFr[slug] ?? null;
 }
 
 /** The Arabic description of a product, or null when there is none. */

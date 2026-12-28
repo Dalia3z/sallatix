@@ -68,6 +68,18 @@ export const productSpecs: Record<string, ProductSpecs> = {
     power: "12 V, ports USB",
     use: "Gonflage des pneus et recharge en déplacement",
   },
+  "coupe-bordures-sans-fil": {
+    contents: "Batterie rechargeable, lames de coupe",
+    use: "Bordures de jardin et coins étroits",
+  },
+  "polisseuse-rotative": {
+    use: "Voiture, meubles, métal",
+    contents: "Vitesse de rotation réglable",
+  },
+  "fer-a-souder-a-gaz": {
+    power: "Fonctionne au gaz, sans électricité",
+    use: "Soudure sur chantier ou en endroit difficile d'accès",
+  },
 };
 
 export const productSpecsAr: Record<string, ProductSpecs> = {
@@ -108,6 +120,18 @@ export const productSpecsAr: Record<string, ProductSpecs> = {
   "demarreur-de-batterie-avec-lampe-led": {
     power: "12 فولت، منافذ USB",
     use: "نفخ العجلات وشحن الأجهزة أثناء التنقل",
+  },
+  "coupe-bordures-sans-fil": {
+    contents: "بطارية قابلة للشحن وشفرات قص",
+    use: "حواف الحديقة والزوايا الضيقة",
+  },
+  "polisseuse-rotative": {
+    use: "السيارة والأثاث والمعدن",
+    contents: "سرعة دوران قابلة للتعديل",
+  },
+  "fer-a-souder-a-gaz": {
+    power: "يعمل بالغاز، بدون كهرباء",
+    use: "اللحام في الورشة أو في مكان صعب الوصول",
   },
 };
 

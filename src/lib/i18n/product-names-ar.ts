@@ -643,6 +643,9 @@ export const productDescriptionsAr: Record<string, string> = {
   "machine-professionnelle-d-etirement-des-jambes": "جهاز لتمديد الساقين والعمل على المرونة والسبليت تدريجياً. الهيكل يتحمل الأثقال والمقابض المطاطية تحفظ القبضة أثناء التمرين. يُستعمل في البيت أو في القاعة، والصعوبة تتغيّر بحسب وضعية الجسم.",
   "booster-de-batterie-avec-compresseur": "جهاز متعدد الوظائف يجمع مشغّل بطارية السيارة ومنفاخ الهواء والبطارية الخارجية ومصباح الطوارئ. الشاشة تعرض ضغط الهواء بالبار أو PSI، وكابلات التشغيل مرفقة. يُحفظ في صندوق السيارة لحالات التعطل والصباحات الباردة.",
   "demarreur-de-batterie-avec-lampe-led": "جهاز 12 فولت بمنافذ USB: ينفخ العجلة مع متابعة الضغط على الشاشة، ويشحن الهاتف أثناء التنقل. مصباح LED يساعد حين تعمل خارجاً في المساء. صغير الحجم يدخل في صندوق السيارة.",
+  "coupe-bordures-sans-fil": "ماكينة تشذيب عشب لاسلكية تتحرك بحرية بدون أسلاك: الشفرات تقص العشب بدقة والبطارية تكفي لإنهاء حواف الحديقة. تمرّ في الزوايا الضيقة وعلى طول الجدران حيث لا تصل الجزّازة.",
+  "polisseuse-rotative": "آلة تلميع دوّارة لإعادة اللمعان إلى الأسطح المطليّة والمعدن والخشب. سرعة الدوران قابلة للتعديل بحسب السطح، والمقبض مريح أثناء العمل. تُستعمل على السيارة أو الأثاث أو القطع المعدنية.",
+  "fer-a-souder-a-gaz": "مكواة لحام تعمل بالغاز، بدون كهرباء ولا أسلاك: تسخن بسرعة وتُستعمل حيث لا يوجد تيار كهربائي، في ورشة أو مكان صعب الوصول. حجمها المحمول يسمح بحفظها في صندوق العدة.",
 };
 
 /**
@@ -673,4 +676,10 @@ export const productDescriptionsFr: Record<string, string> = {
     "Booster de batterie qui sert aussi de gonfleur, de batterie externe et de lampe d'urgence. L'écran affiche la pression en bar ou en psi pour gonfler un pneu au bon niveau, et les câbles de démarrage sont fournis. Il se range dans le coffre pour les pannes et les départs à froid.",
   "demarreur-de-batterie-avec-lampe-led":
     "Appareil 12 V avec ports USB : il gonfle un pneu en suivant la pression à l'écran et recharge un téléphone en déplacement. La lampe LED sert quand on travaille dehors le soir. Compact, il tient dans la boîte à gants.",
+  "coupe-bordures-sans-fil":
+    "Coupe-bordures sans fil pour tailler l'herbe sans câble qui traîne : les lames coupent net et la batterie tient assez pour finir une bordure de jardin. Il passe dans les coins étroits et le long des murs où une tondeuse n'arrive pas.",
+  "polisseuse-rotative":
+    "Polisseuse rotative pour faire briller et raviver une surface peinte, du métal ou du bois. La vitesse de rotation se règle selon la surface, et la poignée reste confortable pendant le travail. Elle sert sur une voiture, un meuble ou une pièce métallique.",
+  "fer-a-souder-a-gaz":
+    "Fer à souder qui fonctionne au gaz, sans prise ni fil : il chauffe vite et sert là où il n'y a pas de courant, sur un chantier ou dans un endroit difficile d'accès. Son format portable le laisse dans une caisse à outils.",
 };
