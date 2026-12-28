@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { REPRICING_PLAN } from "@/lib/admin/repricing-plan";
+import { REPRICING_PLAN_HERODROP } from "@/lib/admin/repricing-plan-herodrop";
 
 /**
  * One-off application of the December 2026 repricing plan.
@@ -39,8 +40,10 @@ export async function POST(request: Request) {
   const url = new URL(request.url);
   const apply = url.searchParams.get("apply") === "1";
   const revert = url.searchParams.get("revert") === "1";
+  // plan=2 is the HeroDrop correction pass; default is the first plan.
+  const plan = url.searchParams.get("plan") === "2" ? REPRICING_PLAN_HERODROP : REPRICING_PLAN;
 
-  const ids = REPRICING_PLAN.map((item) => item.id);
+  const ids = plan.map((item) => item.id);
   const current = await prisma.product.findMany({
     where: { id: { in: ids } },
     select: { id: true, priceMinor: true, salePriceMinor: true, status: true },
@@ -50,7 +53,7 @@ export async function POST(request: Request) {
   const rows: Row[] = [];
   let written = 0;
 
-  for (const item of REPRICING_PLAN) {
+  for (const item of plan) {
     const live = byId.get(item.id);
     const row: Row = {
       id: item.id,
@@ -126,7 +129,7 @@ export async function POST(request: Request) {
   }, {});
 
   return NextResponse.json(
-    { mode: revert ? "revert" : "plan", applied: apply, written, counts, rows },
+    { plan: plan === REPRICING_PLAN_HERODROP ? 2 : 1, mode: revert ? "revert" : "plan", applied: apply, written, counts, rows },
     { headers: { "Cache-Control": "private, no-store, max-age=0, must-revalidate" } },
   );
 }
