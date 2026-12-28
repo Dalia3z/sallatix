@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { getT, type Locale } from "@/lib/i18n";
 import { getSellerIdentity } from "@/components/seller-identity";
 
-export const metadata: Metadata = { title: getT("fr").contact.title };
+export const metadata: Metadata = {
+  title: getT("fr").contact.title,
+  description:
+    "Une question sur une commande, une livraison ou un produit : écrivez-nous ou appelez-nous, du lundi au vendredi de 9h à 18h.",
+  alternates: pageAlternates("/contact"),
+};
 
 export default function ContactPage({ locale = "fr" }: { locale?: Locale } = {}) {
   const t = getT(locale);

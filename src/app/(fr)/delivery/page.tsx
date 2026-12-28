@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { Link } from "@/components/locale-link";
 import { SellerIdentityBlock } from "@/components/seller-identity";
 import { deliveryCopy } from "@/lib/commerce/delivery";
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   title: "Livraison",
   description:
     "Zones et délais de livraison, paiement à la livraison et suivi de commande.",
+  alternates: pageAlternates("/delivery"),
 };
 
 /**

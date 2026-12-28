@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { Link } from "@/components/locale-link";
 import { SellerIdentityBlock } from "@/components/seller-identity";
 
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   title: "Conditions générales de vente",
   description:
     "Conditions générales de vente : commande, prix, paiement à la livraison, livraison, rétractation, garanties et responsabilité.",
+  alternates: pageAlternates("/terms"),
 };
 
 /**

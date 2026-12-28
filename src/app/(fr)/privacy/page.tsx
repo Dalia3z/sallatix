@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { Link } from "@/components/locale-link";
 import { SellerIdentityBlock } from "@/components/seller-identity";
 
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   title: "Politique de confidentialité",
   description:
     "Quelles données personnelles sont collectées, pourquoi, combien de temps et comment exercer vos droits.",
+  alternates: pageAlternates("/privacy"),
 };
 
 export default function PrivacyPage() {

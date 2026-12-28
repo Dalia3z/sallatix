@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { Link } from "@/components/locale-link";
 import { IconArrowRight, categoryGlyph } from "@/components/icons";
 import { listActiveCategoriesWithCounts } from "@/lib/catalog/queries";
@@ -7,7 +8,9 @@ import { getT, type Locale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Toutes les catégories",
-  description: "Toutes les catégories du catalogue Sallatix.",
+  description:
+    "Tous les rayons Sallatix : maison, santé, téléphonie, sport et plus, à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.",
+  alternates: pageAlternates("/categories"),
 };
 
 // Catalogue pages are cached at the edge and rebuilt in the background. The

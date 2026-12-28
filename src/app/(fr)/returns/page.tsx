@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { Link } from "@/components/locale-link";
 import { SellerIdentityBlock } from "@/components/seller-identity";
 import { deliveryCopy } from "@/lib/commerce/delivery";
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   title: "Retours et remboursements",
   description:
     "Délai de retour, conditions, frais de retour et remboursement des commandes payées à la livraison.",
+  alternates: pageAlternates("/returns"),
 };
 
 export default function ReturnsPage() {
