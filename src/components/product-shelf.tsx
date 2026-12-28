@@ -27,6 +27,7 @@ export function ProductShelf({
   linkLabel,
   products,
   columns = 6,
+  band = false,
 }: {
   locale?: Locale;
   title: string;
@@ -35,11 +36,13 @@ export function ProductShelf({
   linkLabel: string;
   products: PublicProduct[];
   columns?: 4 | 6;
+  /** Tint the whole row, so a page of rows reads as bands instead of one list. */
+  band?: boolean;
 }) {
   if (products.length === 0) return null;
 
-  return (
-    <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
+  const body = (
+    <>
       <SectionHead title={title} meta={meta} href={href} linkLabel={linkLabel} />
       <div
         className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:gap-x-5 md:gap-y-8 md:overflow-visible md:px-0 ${COLUMNS[columns]}`}
@@ -61,6 +64,18 @@ export function ProductShelf({
           </div>
         ))}
       </div>
+    </>
+  );
+
+  // A banded row carries its own breathing room and a tint, so consecutive
+  // category rows alternate between paper and sand instead of running together.
+  return band ? (
+    <section className="mt-12 bg-sand-50 py-10 md:mt-16 md:py-12">
+      <div className="mx-auto max-w-[1320px] px-4 md:px-6 lg:px-10">{body}</div>
+    </section>
+  ) : (
+    <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
+      {body}
     </section>
   );
 }

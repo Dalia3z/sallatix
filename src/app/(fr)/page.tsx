@@ -15,6 +15,7 @@ import { SectionHead } from "@/components/section-head";
 import {
   listActiveCategoriesWithCounts,
   listPublicProducts,
+  listSaleProducts,
 } from "@/lib/catalog/queries";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { categoryName } from "@/lib/i18n/catalog-ar";
@@ -24,6 +25,12 @@ import { getT, type Locale } from "@/lib/i18n";
 // layout no longer reads the session, so this is safe: nothing on the page
 // differs per visitor. Cart, checkout, account, order and admin stay dynamic.
 export const revalidate = 300;
+
+/** Articles in one home-page row, and the row count. */
+const ROW_SIZE = 6;
+const ROW_LIMIT = 6;
+/** A rayon needs at least this many articles to earn a row of its own. */
+const ROW_MIN = 3;
 
 // The root layout supplies the title and description; the homepage is the one
 // page that is the canonical version of itself.
@@ -37,14 +44,22 @@ export const metadata: Metadata = {
 /**
  * The homepage.
  *
- * Five blocks, in the order a first-time buyer needs them, and nothing else:
+ * The page is a shop window built out of rows, in the order a first-time buyer
+ * needs them:
  *
  *   1. the hero, which says what the shop is and gives one way in;
  *   2. the rayons, because a catalogue of 500+ articles is only usable if you
  *      can see its shape;
  *   3. what just arrived;
  *   4. what is cheaper right now;
- *   5. the terms of a cash-on-delivery order, once, at the end.
+ *   5. one row per rayon, six articles each, every row with its own way into the
+ *      full listing - a shop window per aisle rather than one flat grid of
+ *      everything;
+ *   6. the terms of a cash-on-delivery order, once, at the end.
+ *
+ * Six per row is deliberate: enough that a row looks stocked, few enough that
+ * the page still has a bottom. The "see more" link on each row is the way to
+ * the rest of that aisle, so no row has to be complete.
  *
  * The previous version had seven blocks plus a second set of promises under the
  * hero, two competing "see everything" buttons, and a "track your order" panel
@@ -55,16 +70,17 @@ export const metadata: Metadata = {
  */
 export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) {
   const t = getT(locale);
-  // Twelve, and only twelve. The home page is a shop window, not a catalogue:
-  // a visitor who wants the rest follows the link to /products, and a page with
-  // two shelves and twenty products in it buries the one thing it is for.
-  const [products, categories] = await Promise.all([
-    listPublicProducts(1, 12),
+  // Two fixed shelves, then one row per rayon. The rows are fetched per category
+  // rather than by slicing one page of everything, so a row is always that
+  // aisle's newest articles and never a handful left over from another aisle.
+  const [products, saleProducts, categories] = await Promise.all([
+    listPublicProducts(1, ROW_SIZE),
+    listSaleProducts(ROW_SIZE),
     listActiveCategoriesWithCounts(),
   ]);
 
-  const items = products.ok ? products.data.items : [];
-  const newest = items.slice(0, 12);
+  const newest = products.ok ? products.data.items : [];
+  const reduced = saleProducts.ok ? saleProducts.data : [];
   const delivery = deliveryCopy(locale);
 
   // Two rows with the same name are one category to a buyer, and a category
@@ -84,6 +100,24 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
   ].slice(0, 7);
 
   const totalProducts = products.ok ? products.data.total : 0;
+
+  // One row per stocked rayon, biggest first. A rayon with two articles does
+  // not earn a row of its own - it would read as an empty shelf - so it stays
+  // in the grid above and in the full listing.
+  const rowCategories = uniqueCategories
+    .filter((c) => c.productCount >= ROW_MIN)
+    .sort((a, b) => b.productCount - a.productCount)
+    .slice(0, ROW_LIMIT);
+
+  const rows = await Promise.all(
+    rowCategories.map(async (category) => {
+      const result = await listPublicProducts(1, ROW_SIZE, {
+        categorySlug: category.slug,
+      });
+      const items = result.ok ? result.data.items : [];
+      return { category, items };
+    }),
+  );
 
   // Three terms, one line each. The delivery line carries the fee the checkout
   // actually applies (read from the same rule that charges it), so the band can
@@ -143,13 +177,13 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
         </section>
       ) : null}
 
-      {!products.ok ? (
+      {!products.ok && !categories.ok ? (
         <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
           <p className="rounded-md border border-dashed border-sand-300 px-6 py-10 text-center text-body text-sand-600">
             {t.home.unavailable}
           </p>
         </section>
-      ) : items.length === 0 ? (
+      ) : newest.length === 0 ? (
         <section className="mx-auto mt-12 max-w-[1320px] px-4 md:mt-16 md:px-6 lg:px-10">
           <p className="rounded-md border border-sand-200 bg-surface px-6 py-10 text-center text-body text-sand-600">
             {t.home.empty}
@@ -167,10 +201,43 @@ export default async function Home({ locale = "fr" }: { locale?: Locale } = {}) 
             columns={6}
           />
 
+          {/* What is cheaper right now, back as a band of its own. Hidden whole
+              when nothing is reduced, rather than claiming a discount the
+              catalogue does not have. */}
+          {reduced.length > 0 ? (
+            <ProductShelf
+              title={t.home.dealsTitle}
+              meta={t.home.dealsMeta(reduced.length)}
+              href="/products"
+              linkLabel={t.home.dealsAll}
+              products={reduced}
+              locale={locale}
+              columns={6}
+              band
+            />
+          ) : null}
+
           {/* The one block that differs per visitor, filled in the browser from
-              what this visitor opened. The twelve above are the same for
-              everyone and stay cacheable. */}
+              what this visitor opened. Every row above it is the same for
+              everyone and stays cacheable. */}
           <SuggestedForYou locale={locale} />
+
+          {/* A shop window per aisle: six articles, the rayon's name, and the
+              way into the rest of it. Alternating bands keep the rows apart
+              without a rule between every one of them. */}
+          {rows.map(({ category, items }, index) => (
+            <ProductShelf
+              key={category.id}
+              title={categoryName(locale, category)}
+              meta={t.home.rowMeta(category.productCount)}
+              href={`/categories/${category.slug}`}
+              linkLabel={t.home.rowSeeAll}
+              products={items}
+              locale={locale}
+              columns={6}
+              band={index % 2 === 1}
+            />
+          ))}
         </>
       )}
 

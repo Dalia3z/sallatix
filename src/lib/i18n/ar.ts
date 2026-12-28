@@ -99,6 +99,9 @@ export const ar = {
     dealsTitle: "أسعار مخفّضة",
     dealsMeta: (n: number) => `${n} منتجات بأسعار مخفّضة`,
     dealsAll: "عرض الكل",
+    // The way out of a category row on the home page.
+    rowSeeAll: "شاهد المزيد",
+    rowMeta: (n: number) => `${n} منتجات`,
     codEyebrow: "الدفع عند التسليم",
     codTitle: "لا تدفع إلا عند الاستلام.",
     codBody:

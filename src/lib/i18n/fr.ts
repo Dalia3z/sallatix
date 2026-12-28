@@ -107,6 +107,9 @@ export const fr = {
     dealsTitle: "Prix réduits",
     dealsMeta: (n: number) => `${n} articles à prix réduit`,
     dealsAll: "Voir tout",
+    // The way out of a category row on the home page.
+    rowSeeAll: "Voir plus",
+    rowMeta: (n: number) => `${n} articles`,
     codEyebrow: "Paiement à la livraison",
     codTitle: "Vous ne payez qu'à la réception.",
     codBody:
