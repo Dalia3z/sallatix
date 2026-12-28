@@ -8,7 +8,7 @@ import {
   listPublicProducts,
 } from "@/lib/catalog/queries";
 import { getT, type Locale } from "@/lib/i18n";
-import { categoryName } from "@/lib/i18n/catalog-ar";
+import { categoryName, localizedProductName } from "@/lib/i18n/catalog-ar";
 import { TrackCategory } from "@/components/track-view";
 import {
   breadcrumbJsonLd,
