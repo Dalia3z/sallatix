@@ -147,5 +147,29 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     slug: "tire-bosse-pour-voiture",
     before: null,
     after: "Ventouse qui se fixe sur la carrosserie pour tirer une bosse vers l'extérieur et effacer un enfoncement ou une rayure de surface. Elle s'utilise à la main, sans outil, et évite le passage au garage.",
+  },  {
+    slug: "pompe-manuelle-pour-huile",
+    before: null,
+    after: "Pompe manuelle pour transvaser de l'huile d'un bidon vers un moteur ou un équipement, sans entonnoir ni salissure. Elle s'actionne à la main et sert aussi bien sur une voiture que sur du matériel d'atelier ou à la maison.",
+  },
+  {
+    slug: "collier-pendentif-c-ur-rose",
+    before: null,
+    after: "Collier à pendentif en forme de cœur rose, monté sur une chaîne fine. Le pendentif associe une monture en alliage métallique à un cristal ou zircon qui accroche la lumière, avec un plaquage rose. Il se porte tous les jours, en soirée ou comme cadeau.",
+  },
+  {
+    slug: "creme-de-renovation-pour-voiture",
+    before: null,
+    after: "Crème de rénovation pour la carrosserie : elle atténue les rayures et les micro-fissures du vernis et redonne du brillant à la peinture. Elle protège aussi la surface des intempéries, de la pollution et des UV, et s'applique à la main.",
+  },
+  {
+    slug: "lunettes-de-lecture-allongee",
+    before: null,
+    after: "Lunettes qui permettent de lire allongé sans lever la tête : le livre reste posé sur la poitrine et le texte arrive aux yeux. Elles servent aussi à regarder la télévision dans la même position, et soulagent la nuque et les yeux.",
+  },
+  {
+    slug: "enceinte-bluetooth-compacte",
+    before: null,
+    after: "Enceinte Bluetooth compacte qui tient dans une main et se glisse dans un sac. Elle donne un son net malgré sa taille, tient de 6 à 10 heures et résiste aux éclaboussures. Les commandes sont sur l'appareil.",
   },
 ];

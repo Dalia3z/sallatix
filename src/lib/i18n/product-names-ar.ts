@@ -661,6 +661,11 @@ export const productDescriptionsAr: Record<string, string> = {
   "lampe-de-poche-cob-a-porte-cles": "مصباح يدوي صغير بتقنية COB LED يُعلَّق على حلقة المفاتيح، ويعطي إضاءة واسعة وواضحة للدرج أو القفل أو الطريق غير المضاء. يُشحن عبر USB بدون بطاريات، والحلقة تُبقيه معلقًا مع المفاتيح.",
   "separateur-d-orteils-footmate": "فاصل بين أصابع القدم يبقى بينها ويحافظ على تباعدها، ويقلل الضغط بين الأصابع. يساعد أيضًا على استرخاء القدم وتحسين وضعها. يُلبس حافيًا في البيت أو داخل حذاء واسع.",
   "tire-bosse-pour-voiture": "أداة شفط تُثبَّت على هيكل السيارة لتسحب الانبعاج إلى الخارج وتزيل العيوب السطحية. تُستعمل باليد دون أدوات، وتغني عن زيارة الورشة.",
+  "pompe-manuelle-pour-huile": "مضخة يدوية لنقل الزيت من العبوة إلى المحرك أو المعدات دون قمع ودون فوضى. تُشغَّل باليد وتصلح للسيارة وللمعدات وللورشة وللاستعمال المنزلي.",
+  "collier-pendentif-c-ur-rose": "قلادة بتعليقة على شكل قلب وردي، على سلسلة رقيقة. تجمع القطعة بين هيكل من سبيكة معدنية وحجر كريستال أو زركون يلمع مع الضوء، بطلاء وردي. تُلبس يوميًا وفي المناسبات وتصلح هدية.",
+  "creme-de-renovation-pour-voiture": "كريم ترميم لهيكل السيارة يخفف الخدوش والشقوق الدقيقة في الطلاء ويعيد إليه اللمعان. يحمي السطح أيضًا من العوامل الجوية والتلوث والأشعة فوق البنفسجية، ويُطبَّق باليد.",
+  "lunettes-de-lecture-allongee": "نظارات تتيح القراءة وأنت مستلقٍ دون رفع رأسك: يبقى الكتاب على الصدر ويصل النص إلى العينين. تصلح أيضًا لمشاهدة التلفاز في الوضع نفسه، وتريح الرقبة والعينين.",
+  "enceinte-bluetooth-compacte": "مكبر صوت بلوتوث محمول بحجم صغير يدخل في اليد أو الحقيبة. يعطي صوتًا واضحًا رغم حجمه، ويعمل من 6 إلى 10 ساعات، ويقاوم رذاذ الماء. أزرار التحكم على الجهاز نفسه.",
 };
 
 /**
@@ -722,4 +727,9 @@ export const productDescriptionsFr: Record<string, string> = {
   "lampe-de-poche-cob-a-porte-cles": "Lampe de poche à LED COB qui tient sur un porte-clés : elle donne une lumière large et nette pour un tiroir, une serrure ou un chemin mal éclairé. Elle se recharge en USB, sans pile, et son anneau la garde accrochée au trousseau.",
   "separateur-d-orteils-footmate": "Écarteur d'orteils à garder entre les doigts de pied : il maintient les orteils écartés et réduit la pression entre eux. Il aide aussi à détendre le pied et à améliorer sa position. Il se porte pieds nus à la maison ou dans une chaussure assez large.",
   "tire-bosse-pour-voiture": "Ventouse qui se fixe sur la carrosserie pour tirer une bosse vers l'extérieur et effacer un enfoncement ou une rayure de surface. Elle s'utilise à la main, sans outil, et évite le passage au garage.",
+  "pompe-manuelle-pour-huile": "Pompe manuelle pour transvaser de l'huile d'un bidon vers un moteur ou un équipement, sans entonnoir ni salissure. Elle s'actionne à la main et sert aussi bien sur une voiture que sur du matériel d'atelier ou à la maison.",
+  "collier-pendentif-c-ur-rose": "Collier à pendentif en forme de cœur rose, monté sur une chaîne fine. Le pendentif associe une monture en alliage métallique à un cristal ou zircon qui accroche la lumière, avec un plaquage rose. Il se porte tous les jours, en soirée ou comme cadeau.",
+  "creme-de-renovation-pour-voiture": "Crème de rénovation pour la carrosserie : elle atténue les rayures et les micro-fissures du vernis et redonne du brillant à la peinture. Elle protège aussi la surface des intempéries, de la pollution et des UV, et s'applique à la main.",
+  "lunettes-de-lecture-allongee": "Lunettes qui permettent de lire allongé sans lever la tête : le livre reste posé sur la poitrine et le texte arrive aux yeux. Elles servent aussi à regarder la télévision dans la même position, et soulagent la nuque et les yeux.",
+  "enceinte-bluetooth-compacte": "Enceinte Bluetooth compacte qui tient dans une main et se glisse dans un sac. Elle donne un son net malgré sa taille, tient de 6 à 10 heures et résiste aux éclaboussures. Les commandes sont sur l'appareil.",
 };
