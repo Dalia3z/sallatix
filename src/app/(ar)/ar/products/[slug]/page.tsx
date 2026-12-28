@@ -34,7 +34,7 @@ export async function generateMetadata({
   const description = productMetaDescription(
     [
       `${name} بـ ${price}.`,
-      productDescriptionAr(product) ?? "",
+      productDescriptionAr(product.slug) ?? "",
       "التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
     ]
       .filter(Boolean)
