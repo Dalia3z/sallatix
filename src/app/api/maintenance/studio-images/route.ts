@@ -102,66 +102,47 @@ export async function POST(request: Request) {
       continue;
     }
 
-    const merchantId = matches[0]?.merchantId;
-    if (!merchantId) {
-      rows.push({ slug: entry.slug, action: "skip", images: 0, result: "no merchant on that product", previous });
-      continue;
-    }
-
-    const urls: string[] = [];
-    let failure: string | null = null;
-    for (const file of entry.files) {
-      try {
-        const body = new Uint8Array(await readFile(path.join(STUDIO_DIR, file)));
-        const uploaded = await putObjectToR2({
-          key: `products/${merchantId}/studio/${file}`,
-          body,
-          contentType: "image/png",
-        });
-        urls.push(uploaded.url);
-      } catch (err) {
-        failure = `${file}: ${err instanceof Error ? err.message : String(err)}`;
-        break;
-      }
-    }
-
-    if (failure) {
-      rows.push({
-        slug: entry.slug,
-        action: "skip",
-        images: 0,
-        result: `upload failed, nothing written (${failure})`,
-        previous,
-      });
-      continue;
-    }
-
     const counts: string[] = [];
     for (const product of matches) {
-      await prisma.$transaction([
-        prisma.productImage.deleteMany({ where: { productId: product.id } }),
-        prisma.productImage.createMany({
-          data: urls.map((url, index) => ({
-            productId: product.id,
-            objectKey: url,
-            altText: index === 0 ? product.name : `${product.name} (${index + 1})`,
-            position: index,
-            isPrimary: index === 0,
-          })),
-        }),
-      ]);
-      const after = await prisma.productImage.count({ where: { productId: product.id } });
-      counts.push(`${after}/${urls.length}`);
-      written += 1;
+      const urls: string[] = [];
+      try {
+        for (const file of entry.files) {
+          const body = new Uint8Array(await readFile(path.join(STUDIO_DIR, file)));
+          const uploaded = await putObjectToR2({
+            key: `products/${product.merchantId}/studio/${product.id}/${file}`,
+            body,
+            contentType: "image/png",
+          });
+          urls.push(uploaded.url);
+        }
+
+        await prisma.$transaction([
+          prisma.productImage.deleteMany({ where: { productId: product.id } }),
+          prisma.productImage.createMany({
+            data: urls.map((url, index) => ({
+              productId: product.id,
+              objectKey: url,
+              altText: index === 0 ? product.name : `${product.name} (${index + 1})`,
+              position: index,
+              isPrimary: index === 0,
+            })),
+          }),
+        ]);
+
+        const after = await prisma.productImage.count({ where: { productId: product.id } });
+        counts.push(`${after}/${urls.length}`);
+        written += 1;
+      } catch (err) {
+        counts.push(`error: ${err instanceof Error ? err.message.slice(0, 120) : String(err).slice(0, 120)}`);
+      }
     }
 
     rows.push({
       slug: entry.slug,
       action: "replace",
-      images: urls.length,
+      images: entry.files.length,
       result: `written (${counts.join(", ")})`,
       previous,
-      written: urls,
     });
   }
 
