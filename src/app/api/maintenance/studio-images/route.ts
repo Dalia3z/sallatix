@@ -105,7 +105,7 @@ export async function POST(request: Request) {
           body,
           contentType: "image/png",
         });
-        keys.push(uploaded.key);
+        keys.push(uploaded.url);
       } catch (err) {
         failure = `${file}: ${err instanceof Error ? err.message : String(err)}`;
         break;
