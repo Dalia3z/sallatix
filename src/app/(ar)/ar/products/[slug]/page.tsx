@@ -25,8 +25,10 @@ export async function generateMetadata({
     // page that says so, and asks not to be indexed.
     const archived = await getArchivedProductBySlug(slug);
     if (!archived.ok || !archived.data) notFound();
+    // An archived product keeps its Arabic name on its Arabic page: the record
+    // holds the French name, the catalogue holds the Arabic one.
     return {
-      title: `${archived.data.name} – لم يبق متوفراً`,
+      title: `${productNameAr(archived.data)} – لم يبق متوفراً`,
       description:
         "هذا المنتج لم يبق ضمن كاتالوغ Sallatix. شاهد منتجات نفس القسم، مع التوصيل إلى جميع أنحاء المغرب والدفع عند التسليم.",
       robots: { index: false, follow: true },

@@ -206,6 +206,10 @@ export default async function ProductDetailPage({
     const archived = await getArchivedProductBySlug(slug);
     if (!archived.ok || !archived.data) notFound();
     const gone = archived.data;
+    // The archived page is still a page in one language: its heading, its image
+    // alt text and its structured data name the product the way the buyer's
+    // language names it, not the way the seller typed it.
+    const goneName = localizedProductName(locale, gone);
     const alternatives = await listRelatedProducts(
       gone.category?.slug ?? null,
       gone.slug,
@@ -216,7 +220,7 @@ export default async function ProductDetailPage({
       // The Product node stays, with the offer marked OutOfStock: Google reads
       // that as "exists, not buyable", which is exactly what this is.
       productJsonLd({
-        name: gone.name,
+        name: goneName,
         slug: gone.slug,
         description: gone.description,
         brand: gone.brand,
@@ -244,7 +248,7 @@ export default async function ProductDetailPage({
               <div className="relative aspect-square overflow-hidden rounded-lg bg-white">
                 <Image
                   src={productImageUrl(photo.objectKey)}
-                  alt={photo.altText ?? gone.name}
+                  alt={photo.altText ?? goneName}
                   fill
                   sizes="(max-width: 767px) 100vw, 40vw"
                   className="object-cover opacity-80 grayscale"
@@ -257,7 +261,7 @@ export default async function ProductDetailPage({
               {t.product.goneTitle}
             </p>
             <h1 className="mt-2 font-display text-title font-semibold tracking-tight text-ink">
-              {gone.name}
+              {goneName}
             </h1>
             <p className="mt-3 max-w-[60ch] text-body text-sand-700">{t.product.goneBody}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">

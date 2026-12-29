@@ -375,7 +375,11 @@ export async function updateProductAction(
   });
 
   revalidatePath("/dashboard/products");
+  // The same product is reachable in both languages, so a save that renames it
+  // or changes its gallery has to refresh both pages, not only the French one.
   revalidatePath(`/products/${existing.slug}`);
+  revalidatePath(`/ar/products/${existing.slug}`);
+  revalidatePath("/sitemap.xml");
   redirect("/dashboard/products");
 }
 
@@ -425,8 +429,16 @@ export async function archiveProductAction(
     metadata: { slug: product.slug, merchantId: merchant.id },
   });
 
+  // A product that leaves the catalogue has to leave every view of it, in both
+  // languages: the homepages, the listings, its own page and the sitemap. Doing
+  // only the French path left the Arabic homepage showing the archived card and
+  // the sitemap listing a URL that no longer exists.
+  revalidatePath("/", "layout");
   revalidatePath("/dashboard/products");
   revalidatePath("/products");
+  revalidatePath("/ar/products");
   revalidatePath(`/products/${product.slug}`);
+  revalidatePath(`/ar/products/${product.slug}`);
+  revalidatePath("/sitemap.xml");
   redirect("/dashboard/products");
 }
