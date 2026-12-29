@@ -14,7 +14,7 @@ export const revalidate = 300;
  * The Arabic catalogue is prerendered page by page, exactly like the French one.
  *
  * Without this the whole /ar tree was rendered on demand, so the first Arabic
- * visitor to any product paid for its render — around a second on a cold
+ * visitor to any product paid for its render, around a second on a cold
  * function, against a third of a second for a page that was built ahead of
  * time. The same slug list as the French route: one catalogue, two languages.
  */

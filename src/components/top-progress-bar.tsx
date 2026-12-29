@@ -11,8 +11,9 @@ import { useT } from "@/components/locale-provider";
  * The previous version started the bar when the route had already changed,
  * which is exactly too late: on a weak connection the buyer taps a product and
  * nothing at all happens for two seconds, so the shop reads as broken. This one
- * starts on the tap itself — a click on any internal link, a back/forward, or a
- * `router.push` that calls `startNavigation()` — and finishes when the new route
+ * starts on the tap itself, whether that is a click on an internal link, a
+ * back/forward, or a `router.push` that calls `startNavigation()`, and finishes
+ * when the new route
  * is on screen.
  *
  * Two pieces, one language:

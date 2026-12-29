@@ -30,7 +30,7 @@ function instance(): PrismaClient {
     // Memoised in production too, and that is the point.
     //
     // This used to be kept only outside production, so in a deployment every
-    // property read on the proxy below built a fresh client — and with it a
+    // property read on the proxy below built a fresh client, and with it a
     // fresh connection pool. One request then opened one TLS connection per
     // query and never closed it: a product page issues four queries, so four
     // handshakes to a database in another region, which is where the three

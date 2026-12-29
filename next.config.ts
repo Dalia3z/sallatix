@@ -201,6 +201,35 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
         ],
       })),
+      /**
+       * Catalogue HTML, cached in the browser for a minute and refreshed in the
+       * background after that.
+       *
+       * Next marks an ISR page `max-age=0, must-revalidate`, so every visit, and
+       * every prefetched language switch, still spent a round trip
+       * revalidating a document the browser already had. On a weak connection
+       * that round trip is the whole wait. The pages are rebuilt at the edge
+       * every 300s, so a minute of browser cache changes nothing a buyer can
+       * see, and the prefetched page is then painted from the cache with no
+       * network at all.
+       *
+       * `:slug([^.]*)` keeps the rule on the pages: a dot means a file, and the
+       * photos below keep their own immutable cache.
+       */
+      ...[
+        "/products/:slug([^.]*)",
+        "/ar/products/:slug([^.]*)",
+        "/categories/:slug([^.]*)",
+        "/ar/categories/:slug([^.]*)",
+      ].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=60, stale-while-revalidate=600",
+          },
+        ],
+      })),
       {
         // Product photos in public/products, and only those. `/products/:path*`
         // also matched the product pages themselves, which was harmless while

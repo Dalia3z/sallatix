@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LOCALE_COOKIE, localeFromPathname, localePath } from "@/lib/i18n";
 
 /**
@@ -20,17 +19,16 @@ import { LOCALE_COOKIE, localeFromPathname, localePath } from "@/lib/i18n";
  * switch: on a weak connection the buyer waited for the whole shell again, which
  * is what he noticed.
  *
- * Now the target path is built from the current pathname (no double prefix, so
- * no wrapper needed) and the switch is a client navigation: the header, the
- * fonts and the JS stay where they are and only the page changes. The other
- * language of the page on screen is prefetched once the page has settled, so
- * the tap has something to paint instead of a spinner. The bare home page keeps
- * a real navigation: that is the one address the middleware rewrites by cookie,
- * and a prefetched redirect is exactly what used to go wrong there.
+ * A client navigation is not available here, and that is a property of the app
+ * rather than of this component: the two languages are two root layouts, each
+ * with its own <html lang dir>, so moving between them is a full document load
+ * by design. What this does instead is build the target path from the current
+ * pathname (no double prefix, so no locale wrapper) and ask the browser to
+ * prefetch that document while the visitor reads, so the tap is a cache hit
+ * instead of a cold download.
  */
 export function LanguageSwitcher({ className = "" }: { className?: string }) {
   const pathname = usePathname() || "/";
-  const router = useRouter();
   const current = localeFromPathname(pathname);
   const [search, setSearch] = useState("");
 
@@ -39,18 +37,18 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
   }, [pathname]);
 
   const other = current === "ar" ? "fr" : "ar";
-  const otherPath = localePath(other, pathname);
-  const otherHref = `${otherPath}${search}`;
-  // "/" and "/ar" are the two addresses the middleware redirects by cookie.
-  const isHome = otherPath === "/" || otherPath === "/ar";
+  const otherHref = `${localePath(other, pathname)}${search}`;
 
-  // Prefetch the other language of this page once the page itself has settled,
-  // so the extra payload never competes with what the visitor is reading.
+  // Warm the other language of this page once the page itself has settled, so
+  // the extra download never competes with what the visitor is reading. The bare
+  // home is skipped: it is the one address the middleware rewrites by cookie,
+  // and a prefetched redirect is what used to go wrong there.
+  const [warm, setWarm] = useState(false);
   useEffect(() => {
-    if (isHome) return;
-    const id = setTimeout(() => router.prefetch(otherHref), 1200);
+    setWarm(false);
+    const id = setTimeout(() => setWarm(true), 1200);
     return () => clearTimeout(id);
-  }, [isHome, otherHref, router]);
+  }, [otherHref]);
 
   const remember = (locale: "fr" | "ar") => {
     document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
@@ -72,12 +70,13 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
       role="group"
       aria-label="Langue / اللغة"
     >
+      {warm ? <link rel="prefetch" href={otherHref} /> : null}
       {languages.map((l) =>
         l.code === current ? (
           <span key={l.code} aria-current="page" className={`${base} ${active}`}>
             {l.label}
           </span>
-        ) : isHome ? (
+        ) : (
           <a
             key={l.code}
             href={otherHref}
@@ -89,19 +88,6 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
           >
             {l.label}
           </a>
-        ) : (
-          <Link
-            key={l.code}
-            href={otherHref}
-            prefetch={false}
-            hrefLang={l.lang}
-            lang={l.code}
-            aria-label={l.name}
-            onClick={() => remember(l.code)}
-            className={`${base} ${idle}`}
-          >
-            {l.label}
-          </Link>
         ),
       )}
     </div>
