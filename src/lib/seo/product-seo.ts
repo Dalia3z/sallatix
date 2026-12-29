@@ -48,7 +48,11 @@ export const probeImageSize = cache(async (url: string): Promise<ImageSize | nul
   try {
     const response = await fetch(url, {
       headers: { Range: "bytes=0-65535" },
-      signal: AbortSignal.timeout(2500),
+      // Short on purpose. This runs inside the page render, so a slow image host
+      // is charged to the buyer: at 2.5s a stalled probe was most of a cold
+      // product render. R2 answers a ranged read in about 400ms, and a probe
+      // that misses only costs the og:image width/height tags, never the page.
+      signal: AbortSignal.timeout(900),
       next: { revalidate: 604800 },
     });
     if (!response.ok) return null;

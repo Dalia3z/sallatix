@@ -40,11 +40,18 @@ export function SearchAutocomplete({
   inputClassName = "",
   placeholder,
   onNavigate,
+  inline = false,
 }: {
   className?: string;
   inputClassName?: string;
   placeholder?: string;
   onNavigate?: () => void;
+  /**
+   * Set when the field sits in its own row (the phone panel) instead of the
+   * header row: the results then hang off the field itself, not off a fixed
+   * offset that would cover it.
+   */
+  inline?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -167,6 +174,7 @@ export function SearchAutocomplete({
           autoComplete="off"
           aria-label={t.header.searchAria}
           className={inputClassName}
+          autoFocus={inline}
         />
       </form>
 
@@ -175,7 +183,13 @@ export function SearchAutocomplete({
           nine characters. Below sm it spans the header instead, under the 65px
           sticky header; from sm up it stays anchored to the input. */}
       {showDropdown ? (
-        <div className="fixed left-3 right-3 top-[69px] z-50 overflow-hidden rounded-md border border-sand-200 bg-surface shadow-pop sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2">
+        <div
+          className={
+            inline
+              ? "absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-md border border-sand-200 bg-surface shadow-pop"
+              : "fixed left-3 right-3 top-[69px] z-50 overflow-hidden rounded-md border border-sand-200 bg-surface shadow-pop sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2"
+          }
+        >
           {loading && items.length === 0 ? (
             <p className="px-4 py-3 text-body text-sand-600">{t.search.searching}</p>
           ) : items.length === 0 ? (

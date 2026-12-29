@@ -3,7 +3,7 @@
 import { Link } from "@/components/locale-link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { IconWhatsapp, IconBag, IconClose, IconMenu } from "@/components/icons";
+import { IconWhatsapp, IconBag, IconClose, IconMenu, IconSearch } from "@/components/icons";
 import { whatsappLink, WHATSAPP_LINK_ATTRS } from "@/lib/commerce/whatsapp";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
@@ -48,6 +48,7 @@ export function SiteHeader({
   const t = useT();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/dashboard") ||
@@ -89,20 +90,35 @@ export function SiteHeader({
             gone, because it pushed the hero down and read as the photo being
             hidden. min-w-0 lets it truncate instead of shoving the cart off the
             row. */}
+        {/* Inline from sm up. Below that the row has no room for a field: at
+            360px it collapsed to a box wide enough for "Re", which reads as a
+            broken control. On a phone the search is a button that opens a
+            full-width field in its own row under the header. */}
         <SearchAutocomplete
-          className="min-w-0 flex-1 sm:justify-center"
+          className="hidden min-w-0 flex-1 sm:flex sm:justify-center"
           placeholder={t.header.searchShort}
           inputClassName="h-10 w-full min-w-0 rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 placeholder:text-sand-500 focus:border-brand-600 sm:max-w-md"
         />
 
         <nav aria-label={t.nav.accountActions} className="ms-auto flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSearchOpen((open) => !open)}
+            aria-label={t.header.searchAria}
+            aria-expanded={searchOpen}
+            className="rounded-sm p-2.5 text-ink transition-colors duration-150 hover:bg-sand-100 sm:hidden"
+          >
+            {searchOpen ? <IconClose className="h-5 w-5" /> : <IconSearch className="h-5 w-5" />}
+          </button>
           <LanguageSwitcher />
           <a
             href={whatsappLink(t.whatsapp.shopMessage)}
             {...WHATSAPP_LINK_ATTRS}
             aria-label={t.whatsapp.aria}
             title={t.whatsapp.aria}
-            className="rounded-sm p-2.5 text-ink transition-colors duration-150 hover:bg-sand-100"
+            /* Hidden on a phone: the floating WhatsApp button is already on
+               every page, and the row needs the space for search. */
+            className="hidden rounded-sm p-2.5 text-ink transition-colors duration-150 hover:bg-sand-100 sm:inline-flex"
           >
             <IconWhatsapp className="h-5 w-5" />
           </a>
@@ -160,6 +176,18 @@ export function SiteHeader({
           </div>
         </nav>
       </div>
+
+      {searchOpen ? (
+        <div className="border-t border-sand-200 px-4 py-2 sm:hidden">
+          <SearchAutocomplete
+            inline
+            className="w-full"
+            placeholder={t.header.searchPlaceholder}
+            inputClassName="h-10 w-full rounded-sm border border-sand-300 bg-surface px-3 text-body text-ink outline-none transition-colors duration-150 placeholder:text-sand-500 focus:border-brand-600"
+            onNavigate={() => setSearchOpen(false)}
+          />
+        </div>
+      ) : null}
 
       {/* Category row: the departments the catalogue actually has. */}
       {categories.length > 0 ? (
