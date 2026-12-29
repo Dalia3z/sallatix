@@ -102,13 +102,19 @@ export async function POST(request: Request) {
       continue;
     }
 
+    const merchantId = matches[0]?.merchantId;
+    if (!merchantId) {
+      rows.push({ slug: entry.slug, action: "skip", images: 0, result: "no merchant on that product", previous });
+      continue;
+    }
+
     const urls: string[] = [];
     let failure: string | null = null;
     for (const file of entry.files) {
       try {
         const body = new Uint8Array(await readFile(path.join(STUDIO_DIR, file)));
         const uploaded = await putObjectToR2({
-          key: `products/${matches[0].merchantId}/studio/${file}`,
+          key: `products/${merchantId}/studio/${file}`,
           body,
           contentType: "image/png",
         });
