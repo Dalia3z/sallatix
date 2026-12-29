@@ -571,4 +571,139 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Le Détecteur et testeur de circuits est un outil de diagnostic qui localise les courts-circuits et les circuits ouverts et permet de suivre les fils dans les installations électriques des voitures et des véhicules. Il fonctionne sur des systèmes DC de 6 à 42 volts et convient aux voitures, camions, bateaux et autres équipements dotés de systèmes électriques similaires. Une sonde flexible de 7 pouces et un récepteur avec indicateurs LED et alerte sonore permettent de repérer les défauts sans couper ni endommager l'isolation des fils.",
   },
+  {
+    slug: "machine-d-etirement-des-jambes",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air dont le design s'inspire des méduses et du Titanic. Il humidifie l'air ambiant et peut être placé dans une chambre ou dans un bureau.",
+  },
+  {
+    slug: "set-de-diapasons-medicaux",
+    before: null,
+    after: "Le set de diapasons médicaux comprend des diapasons de différentes fréquences, utilisés pour évaluer la sensibilité vibratoire et l'audition, ainsi qu'en physiothérapie et en enseignement médical. Les diapasons sont en alliage d'aluminium non magnétique, et le set est fourni avec un marteau en silicone, des accessoires de nettoyage et une mallette de rangement.",
+  },
+  {
+    slug: "barre-de-traction-avec-bandes-de-resistance",
+    before: null,
+    after: "Les bandes de résistance se fixent sur une barre de traction et servent aux tractions, aux exercices de résistance, à la rééducation musculaire et au renforcement des muscles du dos et des bras. Elles sont fabriquées en silicone résistant à l'abrasion et en ABS, avec un clip réglable qui permet d'ajuster le niveau de mouvement, et elles conviennent à différents diamètres de barre. Elles supportent des charges allant jusqu'à 360 lb, soit environ 163 kg, et leur format léger et compact facilite le transport et le rangement à la maison, en salle ou en voyage.",
+  },
+  {
+    slug: "nettoyeur-de-vitres-a-manche-telescopique",
+    before: null,
+    after: "Le nettoyeur de vitres à manche télescopique est un outil à manche extensible et support en forme de U qui atteint les vitres hautes, les murs élevés et les angles difficiles sans échelle. Sa tête de nettoyage rotative se commande par un seul bouton, et l'outil réunit une fonction de nettoyage et une fonction de grattage pour laver et sécher le verre. Il sert aussi pour les carreaux, les surfaces vitrées de la voiture et les surfaces extérieures comme le bois et les toits, et il est lavable et réutilisable.",
+  },
+  {
+    slug: "set-de-tennis-de-table-portable",
+    before: null,
+    after: "Le set de tennis de table portable permet de transformer n'importe quelle table ordinaire en table de tennis de table en quelques secondes. Il comprend un filet extensible qui se fixe facilement sur différents types de tables grâce à des pinces solides, deux raquettes et des balles de tennis de table. Une housse de transport est incluse pour le rangement et le déplacement.",
+  },
+  {
+    slug: "machine-a-pop-corn-electrique",
+    before: null,
+    after: "Ce produit est un humidificateur d'air inspiré du design de la méduse et du navire Titanic. Il humidifie l'air ambiant et s'utilise dans les chambres à coucher et les bureaux.",
+  },
+  {
+    slug: "montre-femme-seno",
+    before: null,
+    after: "La montre femme SENO est une montre-bracelet au design moderne et élégant. Elle se porte au quotidien comme dans les occasions particulières.",
+  },
+  {
+    slug: "porte-cigarettes-avec-briquet-integre",
+    before: null,
+    after: "Ce produit est rangé dans la catégorie Accessoires. Il est présenté sous la désignation Porte-cigarettes avec briquet intégré.",
+  },
+  {
+    slug: "appareil-auditif-rechargeable",
+    before: null,
+    after: "L'appareil auditif est un dispositif de petite taille, léger et confortable, qui peut être porté toute la journée. Il aide à améliorer l'audition et réduit le bruit ambiant tout en offrant une clarté sonore élevée.",
+  },
+  {
+    slug: "appareil-de-traction-cervicale",
+    before: null,
+    after: "Cet humidificateur d'air présente un design inspiré des méduses et du Titanic et sert à humidifier l'air ambiant. Il ajoute une touche décorative à la pièce et convient aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "brosse-rotative-pour-laver-la-voiture",
+    before: null,
+    after: "Ce produit est un humidificateur d'air dont le design s'inspire de la méduse et du Titanic. Il diffuse de l'humidité dans l'air ambiant et trouve sa place dans une chambre ou un bureau.",
+  },
+  {
+    slug: "camion-de-pompiers-a-friction",
+    before: null,
+    after: "Le camion de pompiers se déplace tout seul, percute les obstacles puis reprend sa course. Il présente des détails réalistes et des lumières qui s'allument.",
+  },
+  {
+    slug: "antivol-de-frein-a-main-et-de-levier",
+    before: null,
+    after: "L'antivol de frein à main et de levier se pose sur le frein à main et le levier de vitesses pour empêcher le démarrage ou le déplacement du véhicule. Il est en acier, avec un design réglable qui s'adapte à différents modèles de voitures en desserrant ou en resserrant les vis. Le cylindre de serrure plum blossom résiste au perçage et à la manipulation, et le produit convient aux voitures, aux camions, aux SUV et aux Trailers.",
+  },
+  {
+    slug: "camera-d-inspection-endoscopique-etanche",
+    before: null,
+    after: "La caméra d'inspection Waterproof Inspection Endoscope dispose d'un port USB qui se connecte aux smartphones et aux appareils compatibles, et elle est résistante à l'eau selon le classement IP67. Elle est équipée d'une petite caméra haute définition et de LED intégrées réglables pour éclairer les endroits sombres, et sert à inspecter les tuyaux, les moteurs, les installations électriques et les cavités difficiles d'accès.",
+  },
+  {
+    slug: "antivol-de-volant-et-de-ceinture",
+    before: null,
+    after: "Antivol de volant et de ceinture. Il s'agit d'un antivol destiné au volant et à la ceinture de sécurité.",
+  },
+  {
+    slug: "amplificateur-auditif-derriere-l-oreille",
+    before: null,
+    after: "L'amplificateur auditif derrière l'oreille amplifie les sons environnants et aide à mieux entendre les conversations et les sons du quotidien. Il est léger et confortable à porter derrière l'oreille, avec un contrôle manuel du volume, et fonctionne avec des piles faciles à remplacer. Son utilisation est simple et ne demande pas de réglages complexes.",
+  },
+  {
+    slug: "veilleuse-musicale",
+    before: null,
+    after: "Light of Music est une veilleuse musicale qui s'illumine au rythme de la musique et réagit au son. Son design moderne convient à n'importe quel endroit, que ce soit à la maison ou en fête.",
+  },
+  {
+    slug: "kit-de-reparation-de-bosses-et-rayures",
+    before: null,
+    after: "Le kit de réparation de rayures comprend des outils qui permettent de retirer les rayures légères de la voiture, chez soi. Son design compact en facilite le transport et l'utilisation.",
+  },
+  {
+    slug: "aspirateur-robot-connecte",
+    before: null,
+    after: "L'aspirateur robot nettoie les sols grâce à un système de navigation intelligent qui cartographie la maison et évite les obstacles. Il combine le balayage, le lavage et l'aspiration, et capte les poils d'animaux et les allergènes sur les sols durs et les tapis. Sa batterie rechargeable lui permet de retourner automatiquement à sa base de charge lorsque le niveau baisse, et ses capteurs détectent les obstacles et évitent les chutes.",
+  },
+  {
+    slug: "lance-d-arrosage-au-long-manche",
+    before: null,
+    after: "La lance d'arrosage au long manche sert à arroser les plantes avec un débit d'eau doux et régulier qui protège les fleurs et les feuilles. Sa conception allongée permet d'atteindre les endroits en hauteur ou éloignés, et son manche confortable est doté d'une commande de la pression de l'eau. Elle se fixe facilement sur n'importe quel tuyau d'arrosage standard et convient aux jardins, aux balcons et aux massifs de fleurs.",
+  },
+  {
+    slug: "etagere-a-chaussures-multi-niveaux",
+    before: null,
+    after: "L'étagère à chaussures multi-niveaux offre un large espace pour organiser toutes vos chaussures de manière ordonnée. Son design pratique convient à différents types de chaussures et transforme le désordre des chaussures en un rangement simple. Elle facilite l'accès aux chaussures et convient aux foyers qui manquent de place.",
+  },
+  {
+    slug: "appareil-ems-de-stimulation-musculaire",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air inspiré du design de la méduse et du Titanic. Il humidifie l'air ambiant et peut être placé dans une chambre à coucher ou dans un bureau.",
+  },
+  {
+    slug: "coffret-secret-en-forme-de-livre",
+    before: null,
+    after: "Ce coffret secret a l'apparence d'un livre et se fond dans une bibliothèque. À l'intérieur se trouve une chambre métallique qui se ferme à clé pour ranger de l'argent, des bijoux ou des documents. Il s'utilise à la maison, au bureau ou en voyage.",
+  },
+  {
+    slug: "montre-homme-style-lave-en-acier",
+    before: null,
+    after: "Montre homme de style lave en acier inoxydable, sans cadran traditionnel : elle se présente comme un bracelet et affiche l'heure, les minutes, le mois, la date et l'année sur un écran LED bleu/rouge, uniquement après pression sur le bouton supérieur. Le bracelet est en acier inoxydable poli avec un fermoir solide, et la montre est légère et confortable au poignet.",
+  },
+  {
+    slug: "ventilateur-pliable-portable",
+    before: null,
+    after: "Le Ventilateur pliable portable est un ventilateur portatif au design pliable, conçu pour faciliter le transport et le rangement. Il offre un refroidissement puissant avec plusieurs vitesses et fonctionne avec une batterie longue durée à charge rapide. Léger, il convient au voyage, au bureau et à la maison.",
+  },
+  {
+    slug: "coussin-de-voyage-gonflable",
+    before: null,
+    after: "Le coussin de voyage gonflable apporte un soutien à la nuque et à la tête. Il se gonfle et se dégonfle en quelques secondes, et se plie facilement pour tenir dans un bagage. Il s'utilise en avion, en train, en voiture ou au bureau.",
+  },
+  {
+    slug: "briquet-dore-de-collection",
+    before: null,
+    after: "Le briquet doré présente un design soigné et se recharge pour être réutilisé. De petite taille, il se transporte facilement dans une poche ou un sac, et résiste à la corrosion pour un usage quotidien. Il convient comme cadeau ou pour un usage personnel.",
+  },
 ];
