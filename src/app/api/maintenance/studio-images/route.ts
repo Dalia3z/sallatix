@@ -116,9 +116,9 @@ export async function POST(request: Request) {
           urls.push(uploaded.url);
         }
 
-        await prisma.$transaction([
-          prisma.productImage.deleteMany({ where: { productId: product.id } }),
-          prisma.productImage.createMany({
+        const created = await prisma.$transaction(async (tx) => {
+          await tx.productImage.deleteMany({ where: { productId: product.id } });
+          return tx.productImage.createMany({
             data: urls.map((url, index) => ({
               productId: product.id,
               objectKey: url,
@@ -126,11 +126,11 @@ export async function POST(request: Request) {
               position: index,
               isPrimary: index === 0,
             })),
-          }),
-        ]);
+          });
+        });
 
         const after = await prisma.productImage.count({ where: { productId: product.id } });
-        counts.push(`${after}/${urls.length}`);
+        counts.push(`${product.id.slice(-6)} created=${created.count} read=${after}/${urls.length}`);
         written += 1;
       } catch (err) {
         counts.push(`error: ${err instanceof Error ? err.message.slice(0, 120) : String(err).slice(0, 120)}`);
