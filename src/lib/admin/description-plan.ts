@@ -706,4 +706,129 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Le briquet doré présente un design soigné et se recharge pour être réutilisé. De petite taille, il se transporte facilement dans une poche ou un sac, et résiste à la corrosion pour un usage quotidien. Il convient comme cadeau ou pour un usage personnel.",
   },
+  {
+    slug: "arroseur-oscillant-4-jets",
+    before: null,
+    after: "L'arroseur oscillant automatique dispose de quatre modes de pulvérisation, du jet direct au brouillard en éventail. Son système de réglage permet d'ajuster la portée, l'angle et la quantité d'eau, et sa base raccordable assure la stabilité de l'appareil. Il répartit l'eau uniformément sur une large zone et peut être déplacé pour couvrir une surface plus étendue.",
+  },
+  {
+    slug: "sacoche-poitrine-antivol",
+    before: null,
+    after: "Sacoche poitrine antivol au design intelligent qui protège vos objets de valeur contre le vol. Elle est dotée d'une sangle réglable, de fermetures magnétiques et de matériaux résistants, et permet un accès facile à vos affaires.",
+  },
+  {
+    slug: "kit-vlog-zp-ay-49-avec-micro",
+    before: null,
+    after: "Le kit ZP AY-49 Vlogging Kit with Microphone réunit un microphone shotgun, une lampe LED à 49 LED avec 3 niveaux de luminosité et un trépied pliable qui sert de support à main ou de support de bureau. Il est compatible avec la plupart des smartphones et des caméras, et son ensemble est léger et portable.",
+  },
+  {
+    slug: "ampoule-camera-wi-fi-1080p",
+    before: null,
+    after: "Cette ampoule caméra Wi-Fi filme en 1080p avec un angle de vision de 360° et une vision nocturne infrarouge jusqu'à 25 mètres. Elle se visse dans une douille E27 sans câblage supplémentaire, se contrôle depuis un smartphone via une application Wi-Fi et résiste à l'eau pour un usage intérieur ou extérieur. Elle détecte les mouvements, déclenche l'enregistrement automatique et prend en charge une carte mémoire de 16 à 128 Go non incluse.",
+  },
+  {
+    slug: "coussin-d-appui-tete-pour-voiture",
+    before: null,
+    after: "Le Coussin d'appui-tête pour voiture est un coussin de nuque destiné à la voiture. Il apporte du confort pendant la conduite.",
+  },
+  {
+    slug: "organisateur-a-chaussures",
+    before: null,
+    after: "L'organisateur à chaussures est un rangement pliable et empilable qui sert à ranger les chaussures et les accessoires dans une armoire, une entrée, un garage ou sous un lit. Il est fabriqué en plastique antidérapant et sa structure en forme de X lui donne une stabilité supplémentaire. Les pièces se montent et se démontent sans outils.",
+  },
+  {
+    slug: "peinture-epoxy-pour-sols",
+    before: null,
+    after: "La peinture époxy pour sols est un produit de 500 g à effet marbre qui transforme les sols ordinaires en une surface évoquant le marbre naturel, avec un fort brillant. Sa finition lisse et brillante résiste à l'eau, aux taches et à l'usure quotidienne, et se nettoie facilement. Elle s'applique sur différentes surfaces en béton, pour la maison, le garage, le bureau ou l'atelier.",
+  },
+  {
+    slug: "dictaphone-usb",
+    before: null,
+    after: "Le Dictaphone USB est un enregistreur vocal qui sert aussi de mémoire de stockage. Il démarre l'enregistrement automatiquement dès qu'il détecte du son et dispose d'une mémoire interne de 8 Go permettant jusqu'à 36 heures d'enregistrement audio. Les fichiers se transfèrent vers un ordinateur par son port USB direct.",
+  },
+  {
+    slug: "humidificateur-lumiere-de-lune",
+    before: null,
+    after: "Humidificateur d'air au design de lumière de lune, en forme de planète Lune. Il humidifie l'air et émet une lumière douce qui crée une ambiance calme et relaxante.",
+  },
+  {
+    slug: "adaptateur-a-vis-pour-perceuse",
+    before: null,
+    after: "Cet adaptateur se monte sur une perceuse électrique et fixe les clous automatiquement, sans avoir à les insérer à la main. Il sert aux travaux de menuiserie et de construction.",
+  },
+  {
+    slug: "nettoyant-electrique-pour-pinceaux-de-maquillage",
+    before: null,
+    after: "Le Nettoyant électrique pour pinceaux de maquillage est un appareil à rotation rapide qui nettoie et sèche les pinceaux en éliminant les résidus de maquillage et les huiles. Il est fourni avec plusieurs embouts adaptés aux différentes tailles de pinceaux, dans un format portable qui convient à un usage quotidien comme aux déplacements.",
+  },
+  {
+    slug: "jeu-de-douilles-et-cliquet",
+    before: null,
+    after: "Le jeu de clés à douilles réunit différentes tailles pour divers travaux. Il sert au démontage et au remontage des pièces avec précision et confort. Il est destiné aux travaux manuels et à la maintenance.",
+  },
+  {
+    slug: "etendoir-a-linge-avec-pinces",
+    before: null,
+    after: "Étendoir à linge muni de pinces pour fixer les vêtements. Son design peu encombrant permet de le suspendre n'importe où et il convient aux chaussettes, aux sous-vêtements et aux textiles légers. Léger et facile à plier pour le rangement, il s'utilise à l'intérieur comme à l'extérieur.",
+  },
+  {
+    slug: "cendrier-a-fumee-aspiree",
+    before: null,
+    after: "Le Cendrier à fumée aspirée est un cendrier électronique doté d'un système d'aspiration qui absorbe le fumée de cigarette et d'une filtration de l'air en plusieurs étapes. Il réunit en un seul appareil un cendrier et un purificateur d'air, pour la voiture, la maison ou le bureau. Son design est compact et facile à nettoyer.",
+  },
+  {
+    slug: "nettoyeur-de-vitres-a-manche-long",
+    before: null,
+    after: "Le nettoyeur de vitres à manche long sert à nettoyer les fenêtres hautes et les angles difficiles sans avoir à grimper. Il dispose d'une tête rotative à 180 degrés avec un embout flexible universel, d'un manche double extensible et d'un réglage bidirectionnel qui permet de nettoyer le verre de l'intérieur comme de l'extérieur. Il réunit en une seule unité un essuie-glace souple résistant à l'usure, une raclette et une brosse pour les rainures et les endroits étroits.",
+  },
+  {
+    slug: "support-de-ponceuse-a-bande",
+    before: null,
+    after: "Le Belt Sander Bracket est un support pour fixer une ponceuse à bande. Il transforme une ponceuse à bande manuelle en poste de travail fixe. Il offre la stabilité et un contrôle complet, et convient aux petits ateliers et aux travaux artisanaux.",
+  },
+  {
+    slug: "etirement-du-mollet-reglable",
+    before: null,
+    after: "Le Foot Rocker est un appareil d'étirement à plateau de pied incliné qui aide à augmenter l'amplitude des mouvements et la souplesse du pied, avec un étirement sûr et équilibré qui réduit les gênes au talon, à la jambe et au bas du dos. Il isole les muscles du mollet, les tendons et les ligaments pour un étirement profond, et il est efficace pour soulager la douleur et l'inflammation liées à la fasciite plantaire, à la tendinite d'Achille, aux douleurs au tibia et aux tensions des muscles du mollet. Une bande en caoutchouc antidérapante placée dessous assure la stabilité sur différentes surfaces, et un levier pour le talon empêche le pied de glisser pendant l'étirement.",
+  },
+  {
+    slug: "accessoires-pour-outil-multifonction-oscillant",
+    before: null,
+    after: "Cet ensemble d'accessoires est destiné aux outils multifonctions oscillants. Il réunit une variété d'accessoires pour le sciage, le ponçage et le perçage, et s'adapte à la plupart des outils multifonctions. Il sert aux travaux de maintenance et aux améliorations de la maison.",
+  },
+  {
+    slug: "tournevis-multifonction-avec-porte-embouts",
+    before: null,
+    after: "Le Tournevis multifonction avec porte-embouts est un outil pratique équipé d'un porte-embouts magnétique. Son design ergonomique et son utilisation facile le rendent adapté à toutes les tâches, pour l'entretien domestique comme pour les travaux professionnels.",
+  },
+  {
+    slug: "panier-de-rangement-sous-etagere",
+    before: null,
+    after: "Panier de rangement sous étagère, empilable pour gagner de la place. Il sert à organiser des assiettes, des épices, des aliments en conserve ou de petits ustensiles, et son installation se fait sans outils. Il convient aux cuisines, aux bureaux, aux chambres et à la salle de bain.",
+  },
+  {
+    slug: "embout-d-arrosage-reglable",
+    before: null,
+    after: "L'embout d'arrosage réglable sert au nettoyage, à l'arrosage, au bain des animaux et au lavage des voitures, avec 8 styles de jet différents. Sa tête pivote sur 180° pour régler la direction et la force du jet. Il se monte facilement, est compatible avec la plupart des tuyaux d'eau standard et aide à économiser l'eau grâce à une répartition équilibrée selon les besoins.",
+  },
+  {
+    slug: "tableau-de-sable-mouvant",
+    before: null,
+    after: "Le Tableau de sable mouvant est une décoration à sable en mouvement. Ses formes changent constamment et il ajoute une touche décorative à un bureau ou à un intérieur. Il offre des moments de calme et stimule la créativité.",
+  },
+  {
+    slug: "diffuseur-d-aromes-ultrasonique",
+    before: null,
+    after: "Le diffuseur d'arômes ultrasonique diffuse le parfum dans l'air grâce à la technologie des ultrasons, de façon continue et silencieuse. Il répartit le parfum uniformément dans la pièce et s'utilise avec des huiles essentielles naturelles. Il est destiné à la maison ou au bureau.",
+  },
+  {
+    slug: "lunettes-de-lecture-2-00x",
+    before: null,
+    after: "Les lunettes de lecture 2.00x sont des lunettes légères au design élégant, utilisées pour la lecture, l'usage du téléphone et le travail devant un écran. Elles conviennent aux hommes comme aux femmes et s'emportent à la maison, au bureau ou en déplacement.",
+  },
+  {
+    slug: "lampe-led-gonflable",
+    before: null,
+    after: "Lampe LED à faible consommation d'énergie destinée à l'éclairage des pièces de la maison. Elle s'installe facilement et convient aux salons, aux bureaux et aux cuisines.",
+  },
 ];
