@@ -137,9 +137,12 @@ export function TopProgressBar() {
         <div
           role="status"
           aria-live="polite"
-          className="mx-auto mt-2 flex w-fit items-center gap-2 rounded-full border border-brand-100 bg-surface px-3 py-1.5 shadow-card"
+          /* Below the header, not over it: on a 390px screen the pill sat on top
+             of the logo and the language switch, which is the one part of the
+             chrome a buyer is still reading while the next page comes. */
+          className="mx-auto mt-[68px] flex w-fit items-center gap-1.5 rounded-full border border-brand-100 bg-surface/95 px-2.5 py-1 shadow-card backdrop-blur-sm"
         >
-          <Spinner className="h-4 w-4 text-brand-600" />
+          <Spinner className="h-3.5 w-3.5 text-brand-600" />
           <span className="text-meta font-medium text-brand-800">{t.common.loading}</span>
         </div>
       ) : null}
