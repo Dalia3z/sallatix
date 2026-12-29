@@ -1158,6 +1158,9 @@ export const productDescriptionsAr: Record<string, string> = {
   "complement-thermogenique-brule-graisse": "كبسولات حرارية تُؤخذ قبل المجهود ضمن برنامج للتخفيف من الوزن. العلبة تحتوي على 60 كبسولة.",
   "gommes-aux-pheromones-pour-femme": "حلوى مطاطية قابلة للمضغ بطعم التوت تُؤخذ قبل الموعد. والعلبة تحتوي على 60 قطعة من الحلوى.",
   "cric-hydraulique-electrique-pour-voiture": "رافعة كهربائية 12 فولت مع مفتاح صدمات لرفع السيارة دون جهد. تأتي في حقيبة مع ملحقاتها.",
+  "parure-collier-geometrique-triangle": "قلادة بتعليقات مثلثة متراكبة على سلسلة رفيعة ذهبية. تُرتدى وحدها أو فوق بعضها مع غيرها.",
+  "cle-multifonction-pour-siphon-et-robinet": "مفتاح متعدد الاستخدامات برؤوس بأحجام مختلفة لفكّ السيفونات والصنابير والصواميل الصعبة الوصول.",
+  "mini-lampe-torche-porte-cles-cob": "مصباح COB صغير قابل لإعادة الشحن عبر USB يُعلَّق على سلسلة المفاتيح، مع فتاحة قناني وقاعدة مغناطيسية.",
 };
 
 /**
