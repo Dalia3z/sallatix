@@ -1416,4 +1416,274 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Le sac alimentaire multi-usage sert à conserver les aliments et à organiser la cuisine. Sa conception pratique aide à garder plus longtemps les fruits, les légumes, les collations et même les aliments congelés, et il empêche les fuites. Il est réutilisable, lavable et convient au réfrigérateur, au congélateur ainsi qu'aux déplacements.",
   },
+  {
+    slug: "table-pliante-d-exterieur",
+    before: null,
+    after: "Table pliante d'extérieur à plateau en maille, avec une tablette latérale et une structure métallique. Elle se plie pour être transportée et sert aux pique-niques, au camping et aux repas en plein air.",
+  },
+  {
+    slug: "siege-enfant-avant-pliable-pour-velo",
+    before: null,
+    after: "Siège enfant pliable qui se fixe à l'avant du vélo, avec des repose-pieds et une poignée devant l'enfant. Il se replie contre le guidon quand il ne sert pas.",
+  },
+  {
+    slug: "masseur-a-aspiration-veaxa",
+    before: null,
+    after: "Masseur à aspiration Veaxa pour le visage et le corps, avec cinq niveaux d'intensité et une aspiration par pression négative. Il se recharge et s'utilise à la maison.",
+  },
+  {
+    slug: "masque-led-de-phototherapie",
+    before: null,
+    after: "Masque en silicone souple percé pour les yeux et la bouche, garni de diodes LED destinées à la photothérapie du visage. Il se porte sur le visage pendant la séance.",
+  },
+  {
+    slug: "avion-telecommande-zy-320",
+    before: null,
+    after: "Avion télécommandé ZY-320 en forme d'avion de chasse, piloté à distance et capable de figures dont le tonneau. Il se destine aux enfants et se pilote facilement.",
+  },
+  {
+    slug: "montre-homme-olevs-2870",
+    before: null,
+    after: "Montre homme OLEVS à bracelet bicolore acier et doré, avec un cadran noir et plusieurs compteurs. Elle se porte au quotidien comme avec une tenue habillée.",
+  },
+  {
+    slug: "pistolet-a-air-chaud",
+    before: null,
+    after: "Pistolet à air chaud avec réglage de la température, qui projette un flux d'air chaud sur la surface à chauffer. Il sert au bricolage et aux travaux de rénovation.",
+  },
+  {
+    slug: "ciseau-electrique-multi-usage-pour-tissu",
+    before: null,
+    after: "Ciseau électrique sans fil pour couper le tissu, le cuir, le carton, le papier et le plastique. Il se tient d'une main et coupe le long d'un tracé.",
+  },
+  {
+    slug: "outil-de-chanfreinage-pour-carrelage",
+    before: null,
+    after: "Outil de chanfreinage pour carrelage, à monter sur une meuleuse d'angle pour abattre les arêtes des carreaux. Son guide se règle par deux molettes.",
+  },
+  {
+    slug: "systeme-d-irrigation-goutte-a-goutte",
+    before: null,
+    after: "Système d'irrigation goutte à goutte livré en kit, avec le tuyau, les goutteurs, les raccords et les piquets. Il se raccorde au robinet pour arroser les plantes.",
+  },
+  {
+    slug: "masseur-de-cheville-veaxa",
+    before: null,
+    after: "Masseur de cheville Veaxa qui chauffe et vibre, avec trois modes de massage et une batterie rechargeable. Il s'attache autour de la cheville pour un usage à la maison.",
+  },
+  {
+    slug: "multimetre-numerique-65dc91",
+    before: null,
+    after: "Multimètre numérique livré avec ses cordons, qui mesure la tension continue et alternative, la résistance et la continuité. Il sert aussi à tester les piles.",
+  },
+  {
+    slug: "serpent-telecommande-infrarouge",
+    before: null,
+    after: "Serpent télécommandé réaliste, piloté à distance par infrarouge, qui rampe et dresse la tête. Il se recharge et sert de farce ou de jeu.",
+  },
+  {
+    slug: "veilleuse-projecteur-carrousel-lapin",
+    before: null,
+    after: "Veilleuse rose en forme de carrousel avec un lapin, qui projette de la lumière sur le plafond et les murs. Elle sert d'éclairage de nuit dans la chambre d'enfant.",
+  },
+  {
+    slug: "kit-de-toilettage-pour-animaux",
+    before: null,
+    after: "Kit de toilettage pour animaux présenté dans une trousse, avec plusieurs brosses, des peignes, un gant et des outils pour les griffes. Il sert au poil des chiens et des chats.",
+  },
+  {
+    slug: "gril-de-barbecue-en-metal-demontable",
+    before: null,
+    after: "Gril de barbecue en métal à poser sur le foyer, avec des pieds qui se démontent. Il sert à griller viandes et légumes au barbecue.",
+  },
+  {
+    slug: "ciseaux-electriques-veaxa",
+    before: null,
+    after: "Ciseaux électriques Veaxa pour couper le tissu, le cuir, le carton, la moquette et le plastique. Ils se tiennent d'une main et coupent sans effort.",
+  },
+  {
+    slug: "jeu-de-societe-en-bois",
+    before: null,
+    after: "Jeu de société en bois avec des bâtons colorés à faire glisser, destiné aux enfants. Il se joue seul ou à plusieurs et sert à reconnaître les couleurs et à compter.",
+  },
+  {
+    slug: "boite-a-sortileges-casse-tete",
+    before: null,
+    after: "Boîte à sortilèges qui se présente comme un casse-tête à ouvrir et à refermer, en deux coloris. Elle se destine aux enfants à partir de trois ans.",
+  },
+  {
+    slug: "epilateur-a-double-tete",
+    before: null,
+    after: "Épilateur à deux têtes : une tête ronde pour les bras et les jambes, une tête tondeuse pour le visage. Il fonctionne sur pile et se range dans son étui.",
+  },
+  {
+    slug: "brosse-a-cheveux-chauffante-5-en-1",
+    before: null,
+    after: "Brosse à cheveux chauffante livrée avec cinq accessoires interchangeables, pour sécher, lisser, boucler et donner du volume. Elle s'utilise sur cheveux secs ou humides.",
+  },
+  {
+    slug: "rateau-peigne-telescopique-pour-jardin",
+    before: null,
+    after: "Râteau-peigne de jardin à manche télescopique, dont la largeur se règle pour ramasser les feuilles ou nettoyer la pelouse. Il sert aussi sur les terrasses et les allées.",
+  },
+  {
+    slug: "couverture-de-pique-nique-impermeable-et-anti-sable",
+    before: null,
+    after: "Couverture de pique-nique imperméable et résistante au sable, livrée avec un sac de transport et quatre piquets. Elle s'étale sur l'herbe ou le sable et se replie pour le rangement.",
+  },
+  {
+    slug: "etau-de-table",
+    before: null,
+    after: "Étau de table en métal qui se fixe au bord d'un plan de travail par une vis de serrage. Il maintient la pièce en place pendant le perçage, le sciage ou le limage.",
+  },
+  {
+    slug: "sterilisateur-de-brosse-a-dents-uv",
+    before: null,
+    after: "Support mural pour brosses à dents avec stérilisation par UV et distributeur de dentifrice. Il se fixe au mur de la salle de bain et range plusieurs brosses.",
+  },
+  {
+    slug: "attaches-de-col-de-chemise-anti-froissage",
+    before: null,
+    after: "Attaches de col en plastique qui se glissent dans les pointes de col de chemise pour le tenir droit. Elles limitent la formation de plis et se rangent dans une poche.",
+  },
+  {
+    slug: "papier-peint-effet-marbre",
+    before: null,
+    after: "Papier peint à effet marbre, en rouleau, à coller sur un mur ou un plan de travail pour imiter le marbre. Il se pose sur une surface lisse et se nettoie à l'éponge.",
+  },
+  {
+    slug: "nettoyeur-de-vitres-avec-spray-integre",
+    before: null,
+    after: "Nettoyeur de vitres avec réservoir et spray intégré, muni d'une tête en microfibre. Il sert à nettoyer les fenêtres et les surfaces vitrées sans seau.",
+  },
+  {
+    slug: "cintre-multifonction-5-en-1",
+    before: null,
+    after: "Cintre multifonction à cinq niveaux qui suspend plusieurs vêtements l'un sous l'autre. Il fait gagner de la place dans la penderie.",
+  },
+  {
+    slug: "stylo-masseur",
+    before: null,
+    after: "Stylo masseur métallique livré avec plusieurs embouts, pour masser les points de tension. Il fonctionne sur pile et se glisse dans une poche.",
+  },
+  {
+    slug: "raclette-et-grattoir-multi-usage",
+    before: null,
+    after: "Raclette et grattoir à large lame métallique et poignée, pour décoller la peinture, le papier peint ou les résidus. Il sert aussi à lisser un enduit sur un mur.",
+  },
+  {
+    slug: "jeu-de-defi-denouer-la-corde",
+    before: null,
+    after: "Jeu de défi où il faut libérer une bille coincée entre des cordes tendues, sans forcer. Il se destine aux enfants à partir de trois ans.",
+  },
+  {
+    slug: "verrou-pour-porte-et-fenetre",
+    before: null,
+    after: "Verrou de sécurité pour portes et fenêtres, qui empêche un enfant d'ouvrir. Il s'installe sans outil et se retire quand il n'est plus utile.",
+  },
+  {
+    slug: "culotte-d-apprentissage-pour-enfant",
+    before: null,
+    after: "Culotte d'apprentissage pour enfant, en tissu doux avec des motifs imprimés. Elle sert à accompagner le passage de la couche au pot.",
+  },
+  {
+    slug: "collier-coeur-de-l-ocean",
+    before: null,
+    after: "Collier fin avec un pendentif en forme de cœur coloré, monté sur une chaîne fine. Il se porte au quotidien ou se donne en cadeau.",
+  },
+  {
+    slug: "clous-en-caoutchouc-pour-reparer-les-pneus",
+    before: null,
+    after: "Clous en caoutchouc pour réparer une crevaison de pneu, livrés avec un tournevis de pose. Ils s'enfoncent dans le trou sans démonter la roue.",
+  },
+  {
+    slug: "balai-a-franges-essoreur",
+    before: null,
+    after: "Balai à franges avec un manche en acier inoxydable et une tête large en microfibre. La frange se tord sur le manche pour essorer l'eau.",
+  },
+  {
+    slug: "boite-a-mouchoirs-en-cuir-pour-voiture",
+    before: null,
+    after: "Boîte à mouchoirs gainée de cuir qui se fixe sur le pare-soleil ou le dossier du siège. Elle garde les mouchoirs à portée de main dans la voiture.",
+  },
+  {
+    slug: "support-multifonction-pour-voiture",
+    before: null,
+    after: "Support multifonction pour voiture avec deux porte-gobelets et un compartiment pour petits objets. Il se pose entre les sièges et garde les affaires à portée de main.",
+  },
+  {
+    slug: "autocollant-magnetique",
+    before: null,
+    after: "Autocollants magnétiques ronds vendus en huit pièces, à coller au dos d'un objet pour le fixer sur une surface métallique. Ils se retirent et se replacent.",
+  },
+  {
+    slug: "colle-bi-composant-a-b",
+    before: null,
+    after: "Colle bi-composant en deux tubes, à mélanger avant usage pour assembler métal, plastique, bois ou céramique. Elle résiste à l'eau une fois sèche.",
+  },
+  {
+    slug: "fixation-de-draps-avec-bandes",
+    before: null,
+    after: "Fixations de drap en bandes souples qui se glissent sous le matelas pour tendre le drap. Elles l'empêchent de glisser pendant la nuit.",
+  },
+  {
+    slug: "support-telephone-magnetique-a-ventouse-nano",
+    before: null,
+    after: "Support téléphonique magnétique à ventouse, qui se fixe sur une surface lisse et pivote sur 360 degrés. Il tient le téléphone à portée de main.",
+  },
+  {
+    slug: "attelle-hallufix-pour-hallux-valgus",
+    before: null,
+    after: "Attelle pour hallux valgus qui se fixe sur le gros orteil pour le maintenir dans l'axe. Elle se porte avec une sangle réglable, de jour ou de nuit.",
+  },
+  {
+    slug: "support-de-telephone-magnetique-360",
+    before: null,
+    after: "Support téléphonique magnétique à anneau, qui se fixe sur une grille d'aération et pivote sur 360 degrés. Il tient le téléphone face au conducteur.",
+  },
+  {
+    slug: "correcteur-d-oignon-pour-le-pied",
+    before: null,
+    after: "Correcteur d'oignon en tissu souple, vendu par paire, qui sépare le gros orteil du deuxième. Il se porte dans la chaussure ou pendant la nuit.",
+  },
+  {
+    slug: "parfum-aux-pheromones-pour-homme",
+    before: null,
+    after: "Parfum aux phéromones pour homme, en flacon à vaporisateur. Il se vaporise sur la peau comme un parfum ordinaire et s'utilise au quotidien.",
+  },
+  {
+    slug: "propolis-nourrissante-south-moon",
+    before: null,
+    after: "Gel à la propolis South Moon en tube, à appliquer sur la peau. Il se garde au sec et se glisse dans une trousse de toilette.",
+  },
+  {
+    slug: "distributeur-de-savon-automatique",
+    before: null,
+    after: "Distributeur de savon automatique qui délivre le savon sans contact, avec un corps blanc et un couvercle vert. Il se pose sur le bord du lavabo.",
+  },
+  {
+    slug: "embouts-de-fraisage-pour-outil-rotatif",
+    before: null,
+    after: "Embouts de fraisage à tige pour outil rotatif, en cinq formes différentes. Ils servent à fraiser, poncer et polir le bois, le plastique ou le métal.",
+  },
+  {
+    slug: "reducteur-de-toilettes-pour-l-apprentissage",
+    before: null,
+    after: "Réducteur de toilettes en forme de grenouille verte, à fixer au mur pour apprendre au petit garçon à uriner debout. Il se vide vers la cuvette par un tuyau.",
+  },
+  {
+    slug: "ceinture-elastique-sans-boucle",
+    before: null,
+    after: "Ceinture élastique sans boucle qui se glisse dans les passants d'un jean et se ferme par pression. Elle tient le pantalon sans serrer la taille.",
+  },
+  {
+    slug: "meches-plates-pour-bois",
+    before: null,
+    after: "Mèches plates pour bois de plusieurs diamètres, à monter sur une perceuse pour percer des trous larges. Elles servent au passage de câbles et aux assemblages.",
+  },
+  {
+    slug: "autocollants-antiderapants-pour-douche",
+    before: null,
+    after: "Autocollants antidérapants à coller au fond de la douche ou de la baignoire. Ils réduisent le risque de glissade sur le sol mouillé.",
+  },
 ];
