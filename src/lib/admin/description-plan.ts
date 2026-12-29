@@ -1196,4 +1196,224 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Cet ensemble réunit quatre cahiers d'entraînement à l'écriture dont les pages comportent des lignes et des sillons pour tracer les lettres, les chiffres, les mathématiques de base et des dessins, avec un stylo à encre spécial, un support de stylo et dix recharges d'encre. L'encre disparaît progressivement après l'écriture, ce qui permet de réutiliser les cahiers plusieurs fois sans gaspiller de papier. Ils conviennent aux enfants à partir de 3 ans, à la maison ou à la maternelle.",
   },
+  {
+    slug: "rouleau-de-massage-pour-pieds",
+    before: null,
+    after: "Ce rouleau de massage pour pieds est une sorte d'outil de massage doté de protubérances en relief en trois dimensions qui servent de points de pression. Il sert à masser la plante des pieds et le bas des jambes, à soulager les douleurs des pieds, notamment liées à la fasciite plantaire, à stimuler la circulation et à détendre les muscles des mollets.",
+  },
+  {
+    slug: "attelle-de-cheville-reglable",
+    before: null,
+    after: "L'attelle de cheville apporte un soutien et une protection à la cheville pendant les activités sportives ou quotidiennes. Elle aide à soulager la pression et les douleurs dues aux blessures ou aux entorses, et renforce la stabilité de l'articulation. Elle s'adresse aux sportifs et aux personnes souffrant de problèmes à la cheville, et favorise la récupération après une blessure.",
+  },
+  {
+    slug: "spray-nano-impermeabilisant-pour-chaussures",
+    before: null,
+    after: "EYKOSI Anti-Dirt Waterproof Nano Spray for Shoes est un spray nano pour chaussures qui protège de l'eau et des salissures. Il forme une couche protectrice invisible et durable, avec une formule à séchage rapide qui ne modifie pas l'aspect des chaussures.",
+  },
+  {
+    slug: "sac-de-lavage-et-de-rangement-pour-chaussures",
+    before: null,
+    after: "Ce sac de lavage et de rangement pour chaussures sert à laver les chaussures dans la machine, y compris les sneakers et les chaussures de sport, en les protégeant des rayures et de l'usure. Sa matière en mesh laisse entrer l'eau et le détergent pour nettoyer les chaussures en profondeur tout en préservant leur forme. Il peut aussi servir à organiser et à ranger les chaussures en voyage ou dans le placard, et convient à la plupart des types de chaussures comme les sneakers, les chaussures de sport et les sandales légères.",
+  },
+  {
+    slug: "planche-de-pliage-pour-vetements",
+    before: null,
+    after: "La planche de pliage pour vêtements permet de plier les vêtements rapidement et facilement, avec précision. Elle s'utilise pour les vêtements quotidiens, les serviettes et les housses de lit, et aide à garder la garde-robe rangée et chaque pièce facile à stocker.",
+  },
+  {
+    slug: "rouleau-anti-poils-pour-animaux",
+    before: null,
+    after: "Rouleau anti-poils pour animaux conçu pour retirer le poil des vêtements, des meubles et des tissus sans adhésif ni ruban. Il est fait de fibres de nylon et fonctionne manuellement, sans piles ni batteries. Le rouleau est réutilisable et se nettoie facilement.",
+  },
+  {
+    slug: "coupe-griffes-pour-animaux",
+    before: null,
+    after: "Coupe-griffes pour animaux, destiné à couper les ongles des chats et des chiens. Ses lames aiguës et précises permettent une coupe nette, et son design confortable facilite l'utilisation.",
+  },
+  {
+    slug: "sac-grillage-pour-barbecue",
+    before: null,
+    after: "Le sac grillage pour barbecue est un sac en maille utilisé pour griller les aliments. Il convient aux petits aliments comme les légumes ou le poisson et empêche leur effritement. Il résiste à la chaleur, permet une cuisson uniforme et se nettoie facilement après le barbecue.",
+  },
+  {
+    slug: "pistolet-d-arrosage-a-jet-reglable",
+    before: null,
+    after: "Le pistolet d'arrosage à jet réglable est un pistolet à eau à buse multifonction. Sa buse permet de contrôler le débit d'eau et de passer d'un jet large à un jet précis. Il sert à arroser les plantes, laver les voitures et nettoyer la cour extérieure.",
+  },
+  {
+    slug: "bloc-nettoyant-et-parfumant-pour-wc",
+    before: null,
+    after: "Bloc nettoyant et parfumant pour WC. Il nettoie la cuvette, élimine les bactéries et les germes ainsi que les salissures tenaces, et laisse une odeur fraîche qui dure longtemps. Il s'utilise chaque jour pour garder le WC propre et sain.",
+  },
+  {
+    slug: "gel-nettoyant-pour-la-langue-eelhoe",
+    before: null,
+    after: "Le gel nettoyant pour la langue Eelhoe nettoie la langue en éliminant les bactéries et les mauvaises odeurs. Sa formule douce au goût rafraîchissant aide à prévenir la mauvaise haleine et à améliorer la sensation de propreté, sans provoquer d'irritation. Il est simple à utiliser et convient à un usage quotidien.",
+  },
+  {
+    slug: "collier-elegant-pour-femme",
+    before: null,
+    after: "Le collier élégant pour femme est fabriqué en acier inoxydable et présente un design doux et raffiné. Il résiste à la rouille et au changement de couleur, et convient à un usage quotidien comme aux occasions. Léger et confortable à porter, il ne provoque pas d'allergie et peut être offert à l'épouse ou à la mère.",
+  },
+  {
+    slug: "collier-avec-pierre-naturelle",
+    before: null,
+    after: "Collier orné d'une pierre, au design élégant, destiné à un usage quotidien. Il est fait de matériaux résistants à l'eau, à la corrosion et à la rouille, et se porte aussi bien avec les tenues de tous les jours qu'avec les tenues habillées.",
+  },
+  {
+    slug: "redresse-orteils-et-correcteur-d-oignon",
+    before: null,
+    after: "Le Redresse-orteils et correcteur d'oignon est une pièce à porter sur le pied, dotée de sangles souples et réglables qui s'adaptent à la forme du pied. Il aide à réaligner progressivement le gros orteil en l'éloignant du deuxième orteil pour soulager la douleur du bunion, et convient aussi bien au pied droit qu'au pied gauche. Il peut être porté pendant le sommeil ou les activités quotidiennes, avec une utilisation conseillée de 20 minutes par jour au début, puis de deux à trois heures par jour.",
+  },
+  {
+    slug: "marqueurs-pour-tableau-blanc-8-couleurs",
+    before: null,
+    after: "Les marqueurs pour tableau blanc sont proposés en 8 couleurs pour écrire et repérer des idées sur un tableau blanc. L'écriture est claire et s'efface facilement. Ils servent au quotidien dans les bureaux et les salles de classe.",
+  },
+  {
+    slug: "abattant-de-toilettes-souple",
+    before: null,
+    after: "L'abattant de toilettes souple est un couvre-siège en matériaux doux et antidérapants. Il s'installe facilement et s'adapte à la plupart des sièges de toilettes. Il apporte une sensation de confort et de chaleur, notamment par temps froid.",
+  },
+  {
+    slug: "protege-eclaboussures-en-silicone-pour-evier",
+    before: null,
+    after: "Le protège-éclaboussures en silicone pour évier est en silicone flexible et empêche l'eau de gicler hors de l'évier pendant le lavage de la vaisselle ou des légumes. Il se fixe sans outils autour du bord de l'évier ou sur la surface avec des ventouses, et peut être ajusté pour s'adapter à la plupart des éviers de cuisine. Il se nettoie facilement, sèche rapidement et réduit les taches d'eau ainsi que la formation de moisissure sur les murs ou les tables.",
+  },
+  {
+    slug: "pommeau-de-douche-multi-fonctions",
+    before: null,
+    after: "Le pommeau de douche multi-fonctions propose plusieurs fonctions qui permettent de contrôler le débit d'eau. Son design est conçu pour être confortable et économe en eau, et son installation comme son réglage sont faciles. Il s'utilise pendant la douche pour varier le jet d'eau selon les besoins.",
+  },
+  {
+    slug: "balai-eponge-portable",
+    before: null,
+    after: "Le Balai éponge portable est un balai à tête en éponge doté d'un essorage manuel qui s'actionne d'une seule main : une pression libère l'eau sale dans le lavabo. La tête en éponge absorbe rapidement l'eau et les liquides, et le balai s'utilise sur les surfaces de la cuisine et de la salle de bain, les vitres, le verre des voitures et les écrans. Il se rince sous l'eau courante et se range facilement grâce à son format compact et portable.",
+  },
+  {
+    slug: "tablette-d-ecriture-lcd",
+    before: null,
+    after: "La tablette d'écriture LCD permet d'écrire et de dessiner sans utiliser de papier. Son écran réagit à la pression et offre une large surface de dessin et de prise de notes. Son design léger convient à la maison, au bureau et à l'école.",
+  },
+  {
+    slug: "ceinture-de-sudation-pour-la-taille",
+    before: null,
+    after: "Il s'agit d'une ceinture qui se porte autour de la taille. Elle vise à provoquer la sudation de la zone ainsi entourée.",
+  },
+  {
+    slug: "filtre-a-eau-pour-robinet",
+    before: null,
+    after: "Le filtre à eau pour robinet se fixe sur le robinet et purifie l'eau des impuretés et des substances nocives. Son installation est simple et il améliore le goût et l'odeur de l'eau à chaque utilisation. Il convient à un usage quotidien dans la cuisine.",
+  },
+  {
+    slug: "pate-de-reparation-pour-ceramique",
+    before: null,
+    after: "La pâte de réparation pour céramique sert à réparer les fissures et les dommages des pièces en céramique. Elle est facile à utiliser et résiste à la chaleur et à l'eau.",
+  },
+  {
+    slug: "detachant-pour-vetements",
+    before: null,
+    after: "Détachant pour vêtements qui élimine les taches tenaces comme l'huile, le café et le sang. Il convient à tous les types de tissus, puissant sur les taches et doux pour les vêtements. Sa formule enzymatique vient à bout des taches difficiles sans abîmer les tissus.",
+  },
+  {
+    slug: "coupe-ufs",
+    before: null,
+    after: "Le coupe-œufs Egg Slicer est un coupe-œufs qui sert à trancher les œufs en tranches régulières avec précision. Son design pratique et léger convient à l'usage quotidien, et elle permet aussi de trancher les petits fruits et les légumes tendres. Elle est facile à utiliser et à nettoyer.",
+  },
+  {
+    slug: "couvre-chaussures-impermeables",
+    before: null,
+    after: "Le couvre-chaussures imperméable protège les chaussures de l'humidité, de la boue et de la neige par mauvais temps. En silicone souple et réutilisable, il dispose d'une semelle antidérapante qui apporte de la stabilité sur les surfaces mouillées, et il s'enfile et se retire facilement. Il se plie et se transporte dans un sac ou une voiture, existe en deux coloris (marron et bleu) et trois tailles (L, XL, XXL), et convient à la marche quotidienne, aux voyages, au camping ou à toute activité en extérieur par temps de pluie ou de boue.",
+  },
+  {
+    slug: "embouts-de-tournevis-magnetiques",
+    before: null,
+    after: "Embout de tournevis magnétique à tête magnétique qui maintient les vis en place lors du vissage. Il facilite la pose des vis dans les endroits étroits et sert aux travaux de réparation.",
+  },
+  {
+    slug: "raclette-rapide-pour-sols",
+    before: null,
+    after: "Quick Wipe Floor Squeegee est une raclette rapide pour sols qui élimine les saletés et l'eau avec efficacité et en un temps record. Sa conception légère est confortable pour une utilisation quotidienne sur tous les types de sols, et sa surface large assure une plus grande couverture et un essuyage plus rapide. Elle enlève l'eau des sols humides et contribue à conserver leur propreté.",
+  },
+  {
+    slug: "support-de-brosse-wc-autocollant",
+    before: null,
+    after: "Le support de brosse WC autocollant se fixe sans outils ni perçage grâce à son adhésif. Il permet de ranger la brosse WC à l'écart des salissures et de gagner de la place dans la salle de bain.",
+  },
+  {
+    slug: "film-antibuee-pour-miroirs",
+    before: null,
+    after: "Le film antibuée pour miroirs élimine le brouillard sur les miroirs et maintient une vision claire, y compris dans des conditions humides. Il est facile à installer et convient aux miroirs de voiture comme à ceux de la maison ou de la salle de bain.",
+  },
+  {
+    slug: "bougies-auriculaires-set",
+    before: null,
+    after: "Le set de bougies auriculaires Ear Candle Set est composé de bougies fabriquées à partir de matériaux naturels, destinées à retirer le cérumen de l'oreille. Il s'utilise facilement au niveau de l'oreille et convient à une utilisation à domicile, avec une sensation de confort et de détente.",
+  },
+  {
+    slug: "securites-de-placard-pour-bebe",
+    before: null,
+    after: "Les Baby Safety Cabinet Locks sont des verrous de sécurité destinés aux placards et aux armoires, qui empêchent les enfants d'atteindre les objets dangereux. Ils s'installent et s'utilisent sans outils. Leur conception compacte et sûre assure un verrouillage ferme.",
+  },
+  {
+    slug: "ecumoire-feuille-pour-legumes",
+    before: null,
+    after: "L'écumoire feuille sert à soulever et à égoutter les légumes. Elle est légère et facile à utiliser, et son design en forme de feuille apporte une touche décorative à la cuisine. Elle permet aussi de filtrer les ingrédients pendant la cuisson.",
+  },
+  {
+    slug: "organisateur-de-cintres",
+    before: null,
+    after: "L'organisateur de cintres multi-fonction permet de suspendre vêtements, sacs et cravates de manière ordonnée dans la garde-robe. Il sert à gagner de la place et à faciliter le rangement des affaires du quotidien.",
+  },
+  {
+    slug: "porte-savon-auto-egouttant",
+    before: null,
+    after: "Le porte-savon auto-égouttant laisse le savon sécher rapidement et empêche l'accumulation d'eau. Son design moderne et sa base fixe lui permettent de trouver sa place dans une salle de bain ou une cuisine, et son nettoyage est facile.",
+  },
+  {
+    slug: "rubans-correcteurs-decoratifs",
+    before: null,
+    after: "Les rubans correcteurs décoratifs servent à masquer les erreurs sur les pages. Ils existent en formes et en couleurs variées et s'utilisent sur les cahiers, les journaux et les projets scolaires.",
+  },
+  {
+    slug: "patins-en-feutre-adhesifs",
+    before: null,
+    after: "Les patins en feutre adhésifs sont des pastilles autocollantes à fixation forte qui protègent l'ameublement et les sols contre les rayures. Ils se posent sur les meubles de la maison, les portes et les appareils électriques, ainsi que sur les surfaces sensibles pour les préserver des dommages. Leur utilisation est simple et ils s'appliquent sur toutes les surfaces.",
+  },
+  {
+    slug: "bouchons-de-valve-led",
+    before: null,
+    after: "Les bouchons de valve LED se placent sur les valves des roues et s'allument automatiquement lorsque le véhicule se met en mouvement. Ils sont faciles à installer et conçus pour résister à l'eau.",
+  },
+  {
+    slug: "gel-nettoyant-pour-voiture",
+    before: null,
+    after: "Le gel nettoyant pour voiture nettoie les endroits difficiles d'accès à l'intérieur de la voiture, comme le tableau de bord et les interstices. Sa formule collante capte le gaz et les saletés sans laisser de résidus, et il laisse une odeur fraîche après le nettoyage.",
+  },
+  {
+    slug: "moule-a-boulettes",
+    before: null,
+    after: "Le Moule à boulettes (Meatball Maker - صانع كرات اللحم) sert à façonner des boulettes de viande de manière rapide et uniforme. Sa conception ergonomique et sa facilité d'utilisation font gagner du temps et de l'effort en cuisine. Il permet de préparer des repas pour la famille ou pour les invités.",
+  },
+  {
+    slug: "protege-doigts-pour-epluchage",
+    before: null,
+    after: "Les Protège-doigts pour épluchage protègent les doigts pendant l'épluchage des légumes et des fruits. Leur conception confortable convient à toutes les tailles et empêche les coupures pendant l'épluchage. Ils sont légers et faciles à utiliser.",
+  },
+  {
+    slug: "bague-magnetique-en-cuivre-vicmag",
+    before: null,
+    after: "La bague magnétique Vicmag est un anneau en cuivre au design élégant. Elle fonctionne avec une technologie magnétique destinée à améliorer la circulation sanguine et à atténuer les tensions.",
+  },
+  {
+    slug: "eplucheur-a-fruits-en-inox-2-pieces",
+    before: null,
+    after: "Lot de deux éplucheurs à fruits qui se portent sur le doigt, avec lames en acier inoxydable tranchantes et résistantes à la rouille. Ils servent à éplucher concombres, courgettes, carottes et fruits. Après utilisation, il suffit de les rincer à l'eau, et leur petite taille permet de les ranger facilement.",
+  },
+  {
+    slug: "sac-alimentaire-multi-usage",
+    before: null,
+    after: "Le sac alimentaire multi-usage sert à conserver les aliments et à organiser la cuisine. Sa conception pratique aide à garder plus longtemps les fruits, les légumes, les collations et même les aliments congelés, et il empêche les fuites. Il est réutilisable, lavable et convient au réfrigérateur, au congélateur ainsi qu'aux déplacements.",
+  },
 ];
