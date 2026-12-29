@@ -65,47 +65,54 @@ export async function POST(request: Request) {
       },
     },
   });
-  const bySlug = new Map(products.map((product) => [product.slug, product]));
+  const bySlug = new Map<string, typeof products>();
+  for (const product of products) {
+    const list = bySlug.get(product.slug) ?? [];
+    list.push(product);
+    bySlug.set(product.slug, list);
+  }
 
   const rows: Row[] = [];
   let written = 0;
 
   for (const entry of STUDIO_IMAGES) {
-    const product = bySlug.get(entry.slug);
-    if (!product) {
+    const matches = bySlug.get(entry.slug) ?? [];
+    if (matches.length === 0) {
       rows.push({ slug: entry.slug, action: "skip", images: 0, result: "no product with that slug" });
       continue;
     }
 
-    const previous = product.images.map((image) => ({
-      objectKey: image.objectKey,
-      position: image.position,
-      isPrimary: image.isPrimary,
-      altText: image.altText,
-    }));
+    const previous = matches.flatMap((product) =>
+      product.images.map((image) => ({
+        objectKey: image.objectKey,
+        position: image.position,
+        isPrimary: image.isPrimary,
+        altText: image.altText,
+      })),
+    );
 
     if (!apply) {
       rows.push({
         slug: entry.slug,
         action: "replace",
         images: entry.files.length,
-        result: `would replace ${previous.length} image(s) with ${entry.files.length}`,
+        result: `would replace ${previous.length} image(s) on ${matches.length} product(s) with ${entry.files.length}`,
         previous,
       });
       continue;
     }
 
-    const keys: string[] = [];
+    const urls: string[] = [];
     let failure: string | null = null;
     for (const file of entry.files) {
       try {
         const body = new Uint8Array(await readFile(path.join(STUDIO_DIR, file)));
         const uploaded = await putObjectToR2({
-          key: `products/${product.merchantId}/studio/${file}`,
+          key: `products/${matches[0].merchantId}/studio/${file}`,
           body,
           contentType: "image/png",
         });
-        keys.push(uploaded.url);
+        urls.push(uploaded.url);
       } catch (err) {
         failure = `${file}: ${err instanceof Error ? err.message : String(err)}`;
         break;
@@ -123,27 +130,32 @@ export async function POST(request: Request) {
       continue;
     }
 
-    await prisma.$transaction([
-      prisma.productImage.deleteMany({ where: { productId: product.id } }),
-      prisma.productImage.createMany({
-        data: keys.map((key, index) => ({
-          productId: product.id,
-          objectKey: key,
-          altText: index === 0 ? product.name : `${product.name} (${index + 1})`,
-          position: index,
-          isPrimary: index === 0,
-        })),
-      }),
-    ]);
+    const counts: string[] = [];
+    for (const product of matches) {
+      await prisma.$transaction([
+        prisma.productImage.deleteMany({ where: { productId: product.id } }),
+        prisma.productImage.createMany({
+          data: urls.map((url, index) => ({
+            productId: product.id,
+            objectKey: url,
+            altText: index === 0 ? product.name : `${product.name} (${index + 1})`,
+            position: index,
+            isPrimary: index === 0,
+          })),
+        }),
+      ]);
+      const after = await prisma.productImage.count({ where: { productId: product.id } });
+      counts.push(`${after}/${urls.length}`);
+      written += 1;
+    }
 
-    written += 1;
     rows.push({
       slug: entry.slug,
       action: "replace",
-      images: keys.length,
-      result: "written",
+      images: urls.length,
+      result: `written (${counts.join(", ")})`,
       previous,
-      written: keys,
+      written: urls,
     });
   }
 
