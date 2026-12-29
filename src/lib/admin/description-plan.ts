@@ -1686,4 +1686,14 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Autocollants antidérapants à coller au fond de la douche ou de la baignoire. Ils réduisent le risque de glissade sur le sol mouillé.",
   },
+  {
+    slug: "complement-detox-metux",
+    before: "Complément en gélules pour accompagner une cure détox, boîte de 60 gélules.",
+    after: "Complément en gélules à prendre pendant une cure détox, dans une boîte de 60 gélules.",
+  },
+  {
+    slug: "gommes-aux-pheromones-pour-femme",
+    before: "Gommes à la framboise à croquer avant un rendez-vous, boîte de 60 gommes.",
+    after: "Gommes à la framboise à croquer avant un rendez-vous, dans une boîte de 60 gommes.",
+  },
 ];
