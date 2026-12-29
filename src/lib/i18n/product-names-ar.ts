@@ -580,7 +580,7 @@ export const productNamesAr: Record<string, string> = {
   "pack-visage-epilateur-kemei-tondeuse-a-sourcils-fb8c66": "باقة الوجه: مزيل شعر كيمي + ماكينة حواجب",
   "pack-hiver-voiture-couvre-pare-brise-anti-buee-be3c85": "باقة الشتاء للسيارة: غطاء زجاج + مانع ضباب",
   "pack-jardin-arroseur-oscillant-4-jets-repartiteur-de-tuyau-718c43": "باقة الحديقة: رشاش 4 اتجاهات + موزع أنبوب",
-  "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدار: حزام يوغا + أحزمة مقاومة",
+  "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدار: حزام يوغا + أحزمة مقاومة لتمارين العقلة",
   "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام + سروال التعلم",
 };
 
@@ -678,7 +678,7 @@ export const productDescriptionsAr: Record<string, string> = {
   "pack-visage-epilateur-kemei-tondeuse-a-sourcils-fb8c66": "باقة الوجه: آلة إزالة الشعر من الوجه، وماكينة الحواجب 2 في 1، باش تنظفي وجهك فالدار.",
   "pack-hiver-voiture-couvre-pare-brise-anti-buee-be3c85": "باقة الشتاء للسيارة: غطاء الزجاج ضد الجليد، ومانع الضباب، جوج حوايج ضروريين فالصباح.",
   "pack-jardin-arroseur-oscillant-4-jets-repartiteur-de-tuyau-718c43": "رشاش 4 اتجاهات وموزع الأنبوب، باش تسقي الجنينة والخضرة بلا تعب. كيتركبو بسهولة فالأنبوب ديالك وكيوصلو الما لكل جهة.",
-  "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدّار: حزام اليوغا اللي كيتعلق فالباب للتمدد، وأحزمة المقاومة لتمارين العقلة وتقوية الجسم.",
+  "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدّار: حزام اليوغا اللي كيتعلق فالباب وطولو قابل للتعديل، للتمدد واليوغا المعلقة، وأحزمة المقاومة اللي كتتركب على بارة العقلة لتمارين العقلة وتقوية الجزء العلوي من الجسم. الأحزمة من السيليكون والـ ABS، وفيها كليب قابل للتعديل كيتماشى مع قطر البارة، وكتتحمل حتى 163 كيلو. البارة ماشي مشمولة.",
   "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام على الحيط بشكل ضفدع، وسروال التعلم، باش يتعلمو ولادك الحمام بسهولة.",
   "serum-hydratant-jinshane-pour-le-visage": "إسنس مرطّب للوجه والجبهة بقوام خفيف يمتص بسرعة دون أثر دهني. يساعد على الحفاظ على مرونة البشرة وتنعيم الخطوط الدقيقة، ويناسب جميع أنواع البشرة بما فيها الجافة والمختلطة والحساسة. يُستعمل قبل المرطب والمكياج.",
   "collier-fin-avec-pendentif-c-ur": "قلادة بتعليقة قلب رقيقة على سلسلة ناعمة. التصميم بسيط فيُلبس يوميًا وفي المناسبات، وحده أو فوق قلادة أخرى، ويصلح هدية.",
