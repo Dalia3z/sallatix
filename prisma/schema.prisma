@@ -418,6 +418,10 @@ model Product {
   @@index([merchantId])
   @@index([categoryId])
   @@index([status, moderationStatus])
+  // The listing and category pages order by createdAt; without it in the index
+  // the whole matching set is sorted before the first page can be returned.
+  @@index([status, moderationStatus, createdAt(sort: Desc)])
+  @@index([categoryId, status, moderationStatus, createdAt(sort: Desc)])
   @@map("products")
 }
 

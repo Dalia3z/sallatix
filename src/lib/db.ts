@@ -18,7 +18,34 @@ export function createPrismaClient(connectionString = process.env.DATABASE_URL) 
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set: cannot open a database connection.");
   }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({ adapter: new PrismaPg(poolConfig(connectionString)) });
+}
+
+/**
+ * Connection pool settings for one function instance.
+ *
+ * The adapter builds a `pg.Pool` from whatever it is given, and with only a
+ * connection string that means the node-postgres defaults: ten connections per
+ * instance, no timeout when a connection cannot be made, and no statement
+ * timeout at all. The last one is what matters here: the project's functions
+ * are allowed 300 seconds, so a query stuck on a cold or unreachable database
+ * holds the invocation (and its GB-seconds) for the full five minutes instead
+ * of failing and letting the page show its unavailable state.
+ *
+ * Neon's PgBouncer sits in front of the database, so a small pool per instance
+ * is enough and costs the database less. The timeouts are generous enough for a
+ * cold start and for the catalogue queries a build runs, and they only ever
+ * turn a hang into an error that the callers already handle.
+ */
+function poolConfig(connectionString: string) {
+  return {
+    connectionString,
+    max: 5,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    statement_timeout: 30_000,
+    query_timeout: 35_000,
+  };
 }
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
