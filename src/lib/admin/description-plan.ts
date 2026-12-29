@@ -831,4 +831,139 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Lampe LED à faible consommation d'énergie destinée à l'éclairage des pièces de la maison. Elle s'installe facilement et convient aux salons, aux bureaux et aux cuisines.",
   },
+  {
+    slug: "moustiquaire-magnetique-de-porte",
+    before: null,
+    after: "La moustiquaire magnétique de porte Magic Mesh est une moustiquaire à fermeture magnétique qui s'installe facilement. Elle s'ouvre et se referme automatiquement grâce à ses aimants puissants, tout en laissant entrer l'air frais et en protégeant des insectes.",
+  },
+  {
+    slug: "humidificateur-d-air-pour-voiture",
+    before: null,
+    after: "L'humidificateur d'air pour voiture humidifie l'air à l'intérieur de la voiture et réduit la sécheresse. Il améliore la qualité de l'air et fournit un air humide et frais pendant les trajets. Son design compact et sa facilité d'utilisation le rendent adapté à tous les types de voitures.",
+  },
+  {
+    slug: "colle-d-etancheite-multi-usage",
+    before: null,
+    after: "Colle d'étanchéité multi-usage destinée à combler les fissures et à empêcher les fuites d'eau. Sa formule à séchage rapide durcit en 30 minutes et son adhérence forme une barrière qui empêche les fissures de s'élargir. Sa consistance liquide permet une application régulière dans les angles et les espaces étroits, sur les murs, les sols, les plafonds et les surfaces extérieures.",
+  },
+  {
+    slug: "cle-multifonction-pour-siphon",
+    before: null,
+    after: "Clé multifonction pour siphon, conçue pour les tuyaux et les éviers de cuisine et de salle de bain. Sa conception multifonction permet d'atteindre les endroits étroits, et elle sert à serrer et à desserrer les écrous et les tuyaux. Elle est résistante et légère, et convient à un usage domestique comme professionnel.",
+  },
+  {
+    slug: "perche-a-selfie-bluetooth-suoumwa",
+    before: null,
+    after: "La perche à selfie Suoumwa se connecte au téléphone par Bluetooth pour permettre de photographier sans les mains. Elle sert également de support de caméra portable pour les vidéos et les selfies, avec une résolution de stabilisation de 1600PX. Son format compact et léger se transporte facilement pendant les voyages et les déplacements.",
+  },
+  {
+    slug: "hachoir-compact",
+    before: null,
+    after: "Le Hachoir compact sert à hacher les légumes, la viande et les fruits à coque. Son format compact convient aux petites cuisines. Il permet de préparer les repas plus rapidement.",
+  },
+  {
+    slug: "pince-multifonction-pour-clotures",
+    before: null,
+    after: "La pince multifonction pour clôtures réunit une pince, une cisaille à fil, un arrache-clou et un marteau dans un seul outil. Elle est en acier à haute teneur en carbone, mesure environ 228 mm (8,98 pouces) et comporte des trous prévus pour dénuder les fils. Son manche est en caoutchouc antidérapant et sa tête sert aussi de marteau pour les clous.",
+  },
+  {
+    slug: "exerciseur-de-plancher-pelvien",
+    before: null,
+    after: "L'exerciseur de plancher pelvien est un appareil destiné à renforcer les muscles internes du plancher pelvien. Il est léger, facile à transporter et à utiliser à tout moment, et sa conception se veut confortable pour un usage quotidien. Son utilisation est indiquée après l'accouchement ou pour renforcer la santé du plancher pelvien.",
+  },
+  {
+    slug: "pistolet-de-lavage-haute-pression",
+    before: null,
+    after: "Le Pistolet de lavage haute pression VANPET est un pistolet de pulvérisation d'eau à main en acier inoxydable et en caoutchouc. Il comporte une entrée et une sortie à raccord cannelé de 0,38 pouce et deux ports, avec une pression de fonctionnement maximale de 400 PSI et un débit de 5,5 gallons par minute. Le capuchon de pulvérisation se règle en rotation pour ajuster la longueur du jet, le levier manuel contrôle le motif de pulvérisation et un verrou métallique maintient la pulvérisation continue.",
+  },
+  {
+    slug: "guide-de-percage-pour-carrelage-et-verre",
+    before: null,
+    after: "Le guide de perçage sert à localiser et à chanfreiner les trous dans le carrelage, le verre et le marbre. Sa base à ventouse adhère aux surfaces lisses et maintient l'outil en place pendant le perçage pour éviter le dérapage. Il accepte des mèches de 4 mm à 16,3 mm et s'utilise avec des perceuses à main ou verticales.",
+  },
+  {
+    slug: "balai-plat-microfibre-avec-pulverisateur",
+    before: null,
+    after: "Ce balai plat en microfibre est équipé d'une tête rotative à 360 degrés et d'un pulvérisateur. Le pulvérisateur sert à répandre le produit nettoyant sur le sol, et la tête rotative facilite le nettoyage dans n'importe quelle direction. La conception rotative donne accès aux coins et aux endroits difficiles.",
+  },
+  {
+    slug: "balai-eponge-compact",
+    before: null,
+    after: "Ce balai éponge compact est une petite mop en éponge qui sert à nettoyer les sols et les surfaces : il suffit d'humidifier l'éponge avant de passer. Sa tête est en coton élastique et ne laisse ni traces d'eau ni peluches, même sur les miroirs en verre. Il se rince après usage, se suspend dans un petit espace et permet de nettoyer tables, surfaces et cuisines sans toucher l'eau ni se mouiller les mains.",
+  },
+  {
+    slug: "peinture-antirouille-pour-metal",
+    before: null,
+    after: "Peinture antirouille pour métal qui transforme le vieux rust en une couche stable et peignable et protège le métal contre l'humidité, la pluie et les intempéries. Sa formule à base d'eau, sans solvants ni odeurs gênantes, convient à une utilisation à l'intérieur comme à l'extérieur. Elle s'applique sans mélange, avec la brosse fournie, sur la zone rouillée préalablement nettoyée : rampes métalliques, fenêtres en aluminium, portes en fer, escaliers, panneaux d'acier colorés et autres pièces métalliques de la maison, de la voiture ou du jardin.",
+  },
+  {
+    slug: "repose-bras-ergonomique",
+    before: null,
+    after: "Le repose-bras ergonomique réglable convient aux bureaux d'une épaisseur de 0,5 à 1,5 pouce et mesure 13 × 29 × 13 cm. Il pivote jusqu'à 180 degrés pour convenir à la main droite ou gauche, s'installe sans outils et se plie pour être transporté dans une housse d'ordinateur ou un sac de bureau. Fabriqué en ABS avec un coussin en mousse à mémoire de forme, il aide à réduire la pression sur le poignet et à soulager les douleurs du cou, des bras et des épaules pendant une station assise prolongée devant un ordinateur.",
+  },
+  {
+    slug: "tete-de-robinet-4-en-1",
+    before: null,
+    after: "La tête de robinet 4 en 1 offre quatre modes de jet d'eau différents. On passe facilement d'un mode de jet à l'autre, et elle se destine aux robinets de cuisine et de salle de bain.",
+  },
+  {
+    slug: "rallonge-de-robinet-orientable",
+    before: null,
+    after: "Cette rallonge de robinet Universal Faucet Sprayer s'adapte à tous les types de robinets. Elle fournit un débit d'eau puissant et efficace, et son installation et son utilisation sont simples. Elle sert au lavage, au nettoyage et au rinçage.",
+  },
+  {
+    slug: "robot-suiveur-de-ligne",
+    before: null,
+    after: "Le Robot suiveur de ligne est un robot qui suit les tracés du stylo pour créer des formes et des dessins. Il aide à développer les capacités mentales et créatives des enfants. Il est simple à utiliser et offre des heures de jeu et d'apprentissage.",
+  },
+  {
+    slug: "piege-a-moustiques-electronique",
+    before: null,
+    after: "Le piège à moustiques électronique élimine les insectes volants. Il tue les insectes au moyen de la lumière électrique et convient aux maisons, aux jardins et aux bureaux. Son design est sûr et silencieux, pour une utilisation en tout lieu.",
+  },
+  {
+    slug: "outils-de-greffage-pour-jardin",
+    before: null,
+    after: "Les outils de greffage pour jardin servent à greffer les plantes. Ils sont conçus pour convenir à tous les niveaux d'expérience et pour un usage multiple dans la jardinerie.",
+  },
+  {
+    slug: "fouet-de-cuisine-multifonction",
+    before: null,
+    after: "Multipurpose Kitchen Whisk est un fouet de cuisine multifonction qui sert à fouetter les ingrédients et à les mélanger. Son design confortable convient à différents types de préparations, du fouettage au mélange.",
+  },
+  {
+    slug: "masque-collagene-ouhoe-highprime",
+    before: null,
+    after: "Ouhoe Highprime Collagen Film est un masque au collagène pour le visage. Sa formule riche en collagène hydrate profondément la peau, combat les rides et renforce l'élasticité. Il aide aussi à réduire les signes de l'âge et à donner à la peau un aspect plus éclatant.",
+  },
+  {
+    slug: "presse-papiers-liquide-titanic",
+    before: null,
+    after: "Le Presse-papiers liquide Titanic est un presse-papiers à mouvement liquide au design Titanic. Le mouvement liquide se balance avec des couleurs attrayantes, ce qui en fait une pièce décorative pour un bureau ou une table. Il peut également servir de cadeau artistique.",
+  },
+  {
+    slug: "tapis-brosse-pour-pieds",
+    before: null,
+    after: "Le tapis brosse Vinskep est une natte conçue pour nettoyer et masser les pieds. Sa conception stimule la circulation sanguine et favorise la relaxation. Son utilisation est simple.",
+  },
+  {
+    slug: "classeur-de-notes-en-cuir-rose",
+    before: null,
+    after: "Le Classeur de notes en cuir rose est un classeur de notes à couverture en cuir rose, muni d'anneaux qui permettent d'ajouter ou de retirer facilement les pages. Il sert à écrire des idées et des notes, à organiser les plans quotidiens, et peut être utilisé au travail, dans les études ou comme cadeau.",
+  },
+  {
+    slug: "sac-bandouliere-porte-telephone",
+    before: null,
+    after: "Le sac bandoulière porte-téléphone réunit en une seule pièce un espace dédié au téléphone, une pochette intérieure pour l'argent et les petits objets, ainsi qu'une petite sacoche. Il se porte à l'épaule ou en bandoulière grâce à une sangle réglable à toutes les longueurs. Léger et facile à porter toute la journée, il est disponible en deux coloris.",
+  },
+  {
+    slug: "bague-a-spinner-rotatif",
+    before: null,
+    after: "Bague à design moderne inspiré de symboles traditionnels, dotée d'un disque extérieur rotatif qui apporte une touche distinctive à l'allure. Son design ajustable lui permet de s'adapter à différentes tailles de doigts, et elle est fabriquée en alliage avec des détails précis. Elle donne un aspect remarquable lors des occasions quotidiennes et formelles.",
+  },
+  {
+    slug: "gaine-amincissante-simiya",
+    before: null,
+    after: "Cette gaine SIMIYA à design string et taille haute dispose de liens croisés pour aider à affiner le ventre et la taille. Elle comporte quatre renforts en silicone souple qui l'empêchent de glisser pendant le mouvement, un tissu en maille respirante et une partie inférieure doublée de coton. Elle est disponible en tailles L et XL, en noir et en beige.",
+  },
 ];
