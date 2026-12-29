@@ -455,6 +455,11 @@ export const ar = {
     seeAll: "كل المنتجات",
   },
 
+  common: {
+    loading: "جار التحميل…",
+    slowConnection: "الاتصال بطيء، ما زلنا نُكمل…",
+  },
+
   errors: {
     invalidCredentials: "البريد الإلكتروني أو كلمة السر غير صحيحة.",
     validEmail: "يلزم بريد إلكتروني صالح.",

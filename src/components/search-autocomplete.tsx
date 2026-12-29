@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/domain/money";
 import { useLocale, useT } from "@/components/locale-provider";
 import { categoryName, localizedProductName } from "@/lib/i18n/catalog-ar";
 import { localePath } from "@/lib/i18n";
+import { startNavigation } from "@/components/top-progress-bar";
 
 interface ProductSuggestion {
   name: string;
@@ -119,6 +120,7 @@ export function SearchAutocomplete({
     setOpen(false);
     setQuery("");
     onNavigate?.();
+    startNavigation();
     router.push(localePath(locale, href));
   }
 

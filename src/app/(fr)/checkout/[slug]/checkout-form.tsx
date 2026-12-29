@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { createOrderAction } from "@/lib/commerce/order-actions";
 import { formatMoney } from "@/lib/domain/money";
 import { useLocale, useT } from "@/components/locale-provider";
+import { SubmitButton } from "@/components/submit-button";
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-brand-200 bg-surface px-3 py-2 text-sm text-brand-950 outline-none transition-colors focus:border-brand-500";
@@ -36,7 +37,7 @@ export function CheckoutForm({
       ? crypto.randomUUID()
       : `key-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
-  const [state, formAction, pending] = useActionState(createOrderAction, {});
+  const [state, formAction] = useActionState(createOrderAction, {});
 
   // The price the buyer will actually pay: the chosen option's price when the
   // product has options, otherwise the product price. It is shown here, next to
@@ -167,13 +168,12 @@ export function CheckoutForm({
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+      <SubmitButton
+        pendingLabel={t.checkout.placing}
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? t.checkout.placing : t.checkout.placeOrder}
-      </button>
+        {t.checkout.placeOrder}
+      </SubmitButton>
     </form>
   );
 }

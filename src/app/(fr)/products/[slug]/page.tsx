@@ -49,21 +49,23 @@ const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 // interleaved with them.
 export const revalidate = 300;
 
-// Prerender the catalogue at build time so a product page is served from the edge
-// on its first visit instead of being rendered for that visitor. A product added
-// after the build still works: dynamicParams is on by default, so it is generated
-// on demand and cached the same way.
+// Prerender the whole catalogue at build time so a product page is served from
+// the edge on its very first visit instead of being rendered for that visitor.
+// A product added after the build still works: dynamicParams is on by default,
+// so it is generated on demand and cached the same way.
 //
-// Capped at 60 on purpose. Every prerendered page probes its cover image, so the
-// cap is build minutes, not correctness: a product past the first 60 is rendered
-// by its first visitor and then cached exactly like the rest.
+// This used to stop at 60, on the reasoning that each prerendered page probes its
+// cover image and the cap was build minutes. The effect on a shop with almost no
+// traffic was the opposite of what the cap saved: nearly every product a visitor
+// opened was past the sixtieth and cost a cold render. The cap is the whole
+// catalogue now, and the build pays for it once instead of every visitor.
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
   try {
     return await prisma.product.findMany({
       where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
       select: { slug: true },
       orderBy: { createdAt: "desc" },
-      take: 60,
+      take: 2000,
     });
   } catch {
     // A database that is not reachable during the build is not a build failure:

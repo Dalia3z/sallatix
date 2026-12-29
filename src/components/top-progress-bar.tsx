@@ -1,53 +1,148 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Spinner } from "@/components/spinner";
+import { useT } from "@/components/locale-provider";
 
 /**
- * Thin top progress bar shown during client-side navigations (route changes,
- * query-string changes). Skips the very first render so it only animates on
- * actual navigation, not the initial page load.
+ * Navigation feedback, on the store's own "S".
+ *
+ * The previous version started the bar when the route had already changed,
+ * which is exactly too late: on a weak connection the buyer taps a product and
+ * nothing at all happens for two seconds, so the shop reads as broken. This one
+ * starts on the tap itself — a click on any internal link, a back/forward, or a
+ * `router.push` that calls `startNavigation()` — and finishes when the new route
+ * is on screen.
+ *
+ * Two pieces, one language:
+ *  - a hairline bar across the top, the way every large shop signals "the page
+ *    is coming";
+ *  - a small pill with the same S spinner the buttons use, so the mark the
+ *    buyer sees on a slow action is the mark they see on a slow page.
+ *
+ * The bar never lies: if a navigation is abandoned (a click that opens nothing),
+ * the watchdog clears it after twenty seconds instead of leaving it crawling.
  */
+
+const NAV_START_EVENT = "sallatix:nav-start";
+const WATCHDOG_MS = 20000;
+
+/** Ask the progress bar to show, for a navigation the router starts in code. */
+export function startNavigation(): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(NAV_START_EVENT));
+}
+
 export function TopProgressBar() {
+  const t = useT();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(false);
-  const firstRender = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const firstRender = useRef(true);
+
+  const clearTimers = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
+
+  const start = useCallback(() => {
+    clearTimers();
+    setVisible(true);
+    setWidth(12);
+    timers.current.push(setTimeout(() => setWidth(55), 140));
+    timers.current.push(setTimeout(() => setWidth(85), 700));
+    timers.current.push(
+      setTimeout(() => {
+        setVisible(false);
+        setWidth(0);
+      }, WATCHDOG_MS),
+    );
+  }, [clearTimers]);
+
+  const finish = useCallback(() => {
+    clearTimers();
+    setWidth(100);
+    timers.current.push(
+      setTimeout(() => {
+        setVisible(false);
+        setWidth(0);
+      }, 220),
+    );
+  }, [clearTimers]);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const raw = anchor.getAttribute("href") ?? "";
+      if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+      let url: URL;
+      try {
+        url = new URL(raw, window.location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      // A link to the page already on screen changes nothing: no bar.
+      if (url.pathname === window.location.pathname && url.search === window.location.search) {
+        return;
+      }
+      start();
+    };
+
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", start);
+    window.addEventListener(NAV_START_EVENT, start);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", start);
+      window.removeEventListener(NAV_START_EVENT, start);
+    };
+  }, [start]);
 
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
+    finish();
+  }, [pathname, searchParams, finish]);
 
-    setVisible(true);
-    setWidth(15);
-    const t1 = setTimeout(() => setWidth(60), 120);
-    const t2 = setTimeout(() => setWidth(90), 650);
-    const t3 = setTimeout(() => {
-      setWidth(100);
-      const t4 = setTimeout(() => {
-        setVisible(false);
-        setWidth(0);
-      }, 220);
-      timers.current.push(t4);
-    }, 1000);
-    timers.current.push(t1, t2, t3);
-
-    return () => {
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-    };
-  }, [pathname, searchParams]);
+  useEffect(() => clearTimers, [clearTimers]);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5">
-      <div
-        className="h-full bg-brand-600 transition-[width,opacity] duration-200 ease-out"
-        style={{ width: `${width}%`, opacity: visible ? 1 : 0 }}
-      />
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[100]" aria-hidden={!visible}>
+      <div className="h-0.5 w-full">
+        <div
+          className="h-full bg-brand-600 transition-[width,opacity] duration-200 ease-out"
+          style={{ width: `${width}%`, opacity: visible ? 1 : 0 }}
+        />
+      </div>
+      {visible ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mx-auto mt-2 flex w-fit items-center gap-2 rounded-full border border-brand-100 bg-surface px-3 py-1.5 shadow-card"
+        >
+          <Spinner className="h-4 w-4 text-brand-600" />
+          <span className="text-meta font-medium text-brand-800">{t.common.loading}</span>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -3,10 +3,11 @@
 import { useActionState, useState } from "react";
 import { createReviewAction } from "@/lib/commerce/reviews-actions";
 import { useT } from "@/components/locale-provider";
+import { SubmitButton } from "@/components/submit-button";
 
 export function ReviewForm({ productId, slug }: { productId: string; slug: string }) {
   const t = useT();
-  const [state, formAction, pending] = useActionState(createReviewAction, {});
+  const [state, formAction] = useActionState(createReviewAction, {});
   const [rating, setRating] = useState(5);
 
   return (
@@ -61,13 +62,12 @@ export function ReviewForm({ productId, slug }: { productId: string; slug: strin
         <p className="text-sm font-medium text-green-600">{t.product.reviewThanks}</p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+      <SubmitButton
+        pendingLabel={t.product.submitting}
+        className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
-        {pending ? t.product.submitting : t.product.submitReview}
-      </button>
+        {t.product.submitReview}
+      </SubmitButton>
     </form>
   );
 }

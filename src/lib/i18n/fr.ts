@@ -474,6 +474,11 @@ export const fr = {
     seeAll: "Tout le catalogue",
   },
 
+  common: {
+    loading: "Chargement…",
+    slowConnection: "La connexion est lente, on continue…",
+  },
+
   errors: {
     invalidCredentials: "E-mail ou mot de passe incorrect.",
     validEmail: "Une adresse e-mail valide est nécessaire.",

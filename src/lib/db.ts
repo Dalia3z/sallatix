@@ -27,9 +27,18 @@ function instance(): PrismaClient {
   let client = globalForPrisma.prisma;
   if (!client) {
     client = createPrismaClient();
-    if (process.env.NODE_ENV !== "production") {
-      globalForPrisma.prisma = client;
-    }
+    // Memoised in production too, and that is the point.
+    //
+    // This used to be kept only outside production, so in a deployment every
+    // property read on the proxy below built a fresh client — and with it a
+    // fresh connection pool. One request then opened one TLS connection per
+    // query and never closed it: a product page issues four queries, so four
+    // handshakes to a database in another region, which is where the three
+    // seconds of a cold product render went. The dev-only guard exists in the
+    // usual Next.js example to survive hot reload; it is the wrong trade in a
+    // serverless function, where the module instance is what keeps the pool
+    // alive between requests.
+    globalForPrisma.prisma = client;
   }
   return client;
 }

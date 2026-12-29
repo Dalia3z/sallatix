@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/locale-provider";
+import { startNavigation } from "@/components/top-progress-bar";
 
 /** Sort dropdown that updates the URL (server-rendered results). */
 export function SortControl({ current }: { current: string }) {
@@ -12,6 +13,10 @@ export function SortControl({ current }: { current: string }) {
     const url = new URL(window.location.href);
     url.searchParams.set("sort", e.target.value);
     url.searchParams.delete("page");
+    // The router gives no sign that a navigation started: the listing is
+    // server-rendered, so the select would sit there looking broken on a slow
+    // connection. The progress bar is told directly.
+    startNavigation();
     router.push(url.pathname + url.search);
   }
 

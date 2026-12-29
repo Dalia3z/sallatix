@@ -111,6 +111,20 @@ const SESSION_ROUTES = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    /**
+     * How long the browser's router cache may reuse a page it has already
+     * visited, in seconds.
+     *
+     * The default for a dynamic segment is zero, so tapping back to a listing,
+     * or returning to a product already seen, re-asked the server and the buyer
+     * waited through the same round trip again on a weak connection. Thirty
+     * seconds for dynamic pages and five minutes for the prerendered ones is
+     * the same freshness the pages already had server-side (the catalogue
+     * revalidates every 300s), and it makes a repeat tap instant.
+     */
+    staleTimes: { dynamic: 30, static: 300 },
+  },
   /**
    * Prisma ships a WASM query engine per database dialect: cockroachdb, mysql,
    * postgresql, sqlite and sqlserver, in two families, ten files and 26.7MB in

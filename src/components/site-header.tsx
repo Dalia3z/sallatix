@@ -11,6 +11,7 @@ import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { logoutAction } from "@/lib/auth/auth-actions";
 import { isAdminRole } from "@/lib/auth/permissions";
 import { useT } from "@/components/locale-provider";
+import { SubmitButton } from "@/components/submit-button";
 
 export interface HeaderUser {
   role: string;
@@ -135,12 +136,9 @@ export function SiteHeader({
                   </Link>
                 ))}
                 <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="rounded-sm border border-sand-300 px-3 py-2 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
-                  >
+                  <SubmitButton className="inline-flex items-center gap-2 rounded-sm border border-sand-300 px-3 py-2 text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60">
                     {t.header.signOut}
-                  </button>
+                  </SubmitButton>
                 </form>
               </>
             ) : (
@@ -241,12 +239,9 @@ export function SiteHeader({
                   </Link>
                 ))}
                 <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="block w-full rounded-sm px-3 py-2.5 text-left text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100"
-                  >
+                  <SubmitButton className="flex w-full items-center gap-2 rounded-sm px-3 py-2.5 text-left text-body font-medium text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60">
                     {t.header.signOut}
-                  </button>
+                  </SubmitButton>
                 </form>
               </>
             ) : (

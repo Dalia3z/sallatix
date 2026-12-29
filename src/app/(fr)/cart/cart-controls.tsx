@@ -7,6 +7,7 @@ import {
   updateCartItemAction,
 } from "@/lib/cart/cart-actions";
 import { useT } from "@/components/locale-provider";
+import { SubmitButton } from "@/components/submit-button";
 
 export function CartItemControls({
   itemId,
@@ -38,23 +39,21 @@ export function CartItemControls({
           aria-label={t.cart.quantity}
           className="h-10 w-16 rounded-sm border border-sand-300 bg-surface px-2 text-body tabular-nums text-ink outline-none transition-colors duration-150 focus:border-brand-600"
         />
-        <button
-          type="submit"
-          disabled={updatePending}
-          className="h-10 rounded-sm border border-sand-300 px-3 text-body text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60"
+        <SubmitButton
+          pendingLabel={t.cart.update}
+          className="inline-flex h-10 items-center gap-2 rounded-sm border border-sand-300 px-3 text-body text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60"
         >
           {t.cart.update}
-        </button>
+        </SubmitButton>
       </form>
       <form action={removeAction}>
         <input type="hidden" name="itemId" value={itemId} />
-        <button
-          type="submit"
-          disabled={removePending}
-          className="h-10 rounded-sm px-3 text-body text-red-700 transition-colors duration-150 hover:bg-red-50 disabled:opacity-60"
+        <SubmitButton
+          pendingLabel={t.cart.remove}
+          className="inline-flex h-10 items-center gap-2 rounded-sm px-3 text-body text-red-700 transition-colors duration-150 hover:bg-red-50 disabled:opacity-60"
         >
           {t.cart.remove}
-        </button>
+        </SubmitButton>
       </form>
       {updateState.error ?? removeState.error ? (
         <p className="text-meta text-red-700">
@@ -71,13 +70,12 @@ export function ClearCartButton() {
 
   return (
     <form action={action}>
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-10 rounded-sm border border-sand-300 px-3 text-body text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60"
+      <SubmitButton
+        pendingLabel={t.cart.clear}
+        className="inline-flex h-10 items-center gap-2 rounded-sm border border-sand-300 px-3 text-body text-ink transition-colors duration-150 hover:bg-sand-100 disabled:opacity-60"
       >
         {t.cart.clear}
-      </button>
+      </SubmitButton>
       {state.error ? (
         <p className="mt-1 text-meta text-red-700">{state.error}</p>
       ) : null}

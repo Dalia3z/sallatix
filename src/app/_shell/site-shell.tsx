@@ -131,10 +131,12 @@ export async function SiteShell({
             __html: serializeJsonLd([organizationJsonLd(), websiteJsonLd()]),
           }}
         />
-        <Suspense fallback={null}>
-          <TopProgressBar />
-        </Suspense>
         <LocaleProvider locale={locale}>
+          {/* Inside the provider on purpose: the bar says "Chargement…" in the
+              language of the page it is loading. */}
+          <Suspense fallback={null}>
+            <TopProgressBar />
+          </Suspense>
           <SiteChrome
             categories={
               navCategories?.map((category) => ({
