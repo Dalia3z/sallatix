@@ -167,7 +167,7 @@ export async function GET() {
   // robots tag and the sitemap read, against the description the page renders.
   const liveProducts = await prisma.product.findMany({
     where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
-    select: { slug: true, description: true },
+    select: { slug: true, description: true, priceMinor: true, name: true },
   });
   const frIndexable = liveProducts.filter((row) => isIndexable(row.slug, row.description)).length;
   const arIndexable = liveProducts.filter((row) => isArabicIndexable(row.slug, row.description)).length;
@@ -180,7 +180,19 @@ export async function GET() {
     published,
     approved,
     livePublishedAndApproved: live,
-    descriptions: { frIndexable, arIndexable, withStoredFr, live: liveProducts.length },
+    descriptions: {
+      frIndexable,
+      arIndexable,
+      withStoredFr,
+      live: liveProducts.length,
+      // The work queue, straight from the database: the products whose page
+      // renders no description yet, with their price so the biggest value can
+      // be written first.
+      noDescription: liveProducts
+        .filter((row) => !isIndexable(row.slug, row.description))
+        .map((row) => ({ slug: row.slug, priceMinor: row.priceMinor, name: row.name }))
+        .sort((a, b) => b.priceMinor - a.priceMinor),
+    },
     liveWithoutCategory: liveNoCategory,
     byStatus: byStatus.map((row) => ({ status: row.status, count: row._count._all })),
     byModeration: byModeration.map((row) => ({ moderation: row.moderationStatus, count: row._count._all })),
