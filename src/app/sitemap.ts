@@ -7,7 +7,7 @@ import { GIFT_COLLECTION } from "@/lib/catalog/gift-collection";
 /**
  * Everything a buyer is meant to find, and nothing else — in both languages.
  *
- * Regenerated hourly rather than frozen at build time: a product that goes live
+ * Regenerated every five minutes rather than frozen at build time: a product that goes live
  * or sells out should reach the sitemap without waiting for the next deploy. A
  * database blip must not produce a sitemap that says the store is empty, so a
  * failed query leaves out only its own section.
@@ -16,7 +16,7 @@ import { GIFT_COLLECTION } from "@/lib/catalog/gift-collection";
  * French page as x-default: a search engine that finds one of the two knows the
  * other exists.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 interface StaticPath {
   path: string;

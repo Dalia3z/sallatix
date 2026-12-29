@@ -3,6 +3,12 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { DESCRIPTION_PLAN } from "@/lib/admin/description-plan";
+import {
+  MIN_DESCRIPTION_CHARS,
+  isArabicIndexable,
+  isIndexable,
+  shownDescription,
+} from "@/lib/seo/indexability";
 
 /**
  * One-off application of the written product descriptions.
@@ -111,6 +117,10 @@ export async function POST(request: Request) {
   if (apply) {
     revalidatePath("/products");
     revalidatePath("/ar/products");
+    // The sitemap is the other place the indexability rule is read. Refreshing it
+    // here means a description written now is in the sitemap now, instead of up
+    // to an hour later, so the two can never be quoted against each other.
+    revalidatePath("/sitemap.xml");
   }
 
   return NextResponse.json({
@@ -153,11 +163,24 @@ export async function GET() {
       }),
     ]);
 
+  // The count a report may quote: read from the same predicate the page's
+  // robots tag and the sitemap read, against the description the page renders.
+  const liveProducts = await prisma.product.findMany({
+    where: { status: "PUBLISHED", moderationStatus: "APPROVED" },
+    select: { slug: true, description: true },
+  });
+  const frIndexable = liveProducts.filter((row) => isIndexable(row.slug, row.description)).length;
+  const arIndexable = liveProducts.filter((row) => isArabicIndexable(row.slug, row.description)).length;
+  const withStoredFr = liveProducts.filter(
+    (row) => shownDescription(row.slug, row.description).trim().length >= MIN_DESCRIPTION_CHARS,
+  ).length;
+
   return NextResponse.json({
     total,
     published,
     approved,
     livePublishedAndApproved: live,
+    descriptions: { frIndexable, arIndexable, withStoredFr, live: liveProducts.length },
     liveWithoutCategory: liveNoCategory,
     byStatus: byStatus.map((row) => ({ status: row.status, count: row._count._all })),
     byModeration: byModeration.map((row) => ({ moderation: row.moderationStatus, count: row._count._all })),
