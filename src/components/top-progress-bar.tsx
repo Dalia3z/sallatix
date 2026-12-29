@@ -28,6 +28,8 @@ import { useT } from "@/components/locale-provider";
 
 const NAV_START_EVENT = "sallatix:nav-start";
 const WATCHDOG_MS = 20000;
+/** How long a wait has to be before it is worth a spinner rather than a bar. */
+const PILL_DELAY_MS = 450;
 
 /** Ask the progress bar to show, for a navigation the router starts in code. */
 export function startNavigation(): void {
@@ -40,6 +42,10 @@ export function TopProgressBar() {
   const searchParams = useSearchParams();
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(false);
+  // The bar answers the tap; the pill only appears if the wait is real. A
+  // language switch that lands in 300ms should show no spinner at all, and a
+  // page that takes two seconds still gets one.
+  const [pillVisible, setPillVisible] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const firstRender = useRef(true);
 
@@ -51,12 +57,15 @@ export function TopProgressBar() {
   const start = useCallback(() => {
     clearTimers();
     setVisible(true);
+    setPillVisible(false);
     setWidth(12);
+    timers.current.push(setTimeout(() => setPillVisible(true), PILL_DELAY_MS));
     timers.current.push(setTimeout(() => setWidth(55), 140));
     timers.current.push(setTimeout(() => setWidth(85), 700));
     timers.current.push(
       setTimeout(() => {
         setVisible(false);
+        setPillVisible(false);
         setWidth(0);
       }, WATCHDOG_MS),
     );
@@ -68,6 +77,7 @@ export function TopProgressBar() {
     timers.current.push(
       setTimeout(() => {
         setVisible(false);
+        setPillVisible(false);
         setWidth(0);
       }, 220),
     );
@@ -134,7 +144,7 @@ export function TopProgressBar() {
           style={{ width: `${width}%`, opacity: visible ? 1 : 0 }}
         />
       </div>
-      {visible ? (
+      {visible && pillVisible ? (
         <div
           role="status"
           aria-live="polite"
