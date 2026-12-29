@@ -35,7 +35,28 @@ const postgresUrl = z.string().refine(
   "must be a PostgreSQL connection string",
 );
 
-export const isVercelPreview = process.env.VERCEL_ENV === "preview";
+export type DeploymentKind = "production" | "preview" | "development";
+
+/**
+ * Which deployment this is.
+ *
+ * Vercel says so in VERCEL_ENV, but a project can be configured not to expose
+ * Vercel's system variables, and then VERCEL_ENV is simply absent. The
+ * environment itself still tells the two apart: a preview has a database of its
+ * own and no production one, so that shape is read as a preview too. Anything
+ * else is production.
+ */
+export function deploymentKind(): DeploymentKind {
+  const declared = process.env.VERCEL_ENV;
+  if (declared === "production" || declared === "preview") return declared;
+  if (declared === "development") return "development";
+  if (process.env.PREVIEW_DATABASE_URL && !process.env.DATABASE_URL) return "preview";
+  return process.env.NODE_ENV === "production" ? "production" : "development";
+}
+
+export function isVercelPreview(): boolean {
+  return deploymentKind() === "preview";
+}
 
 function missing(variable: string, what: string): Error {
   return new Error(
@@ -47,7 +68,7 @@ function missing(variable: string, what: string): Error {
 
 /** The connection string this deployment may use. */
 export function resolveDatabaseUrl(): string {
-  if (isVercelPreview) {
+  if (isVercelPreview()) {
     const preview = process.env.PREVIEW_DATABASE_URL?.trim();
     if (!preview) throw missing("PREVIEW_DATABASE_URL", "database");
     if (process.env.DATABASE_URL && preview === process.env.DATABASE_URL) {
@@ -64,7 +85,7 @@ export function resolveDatabaseUrl(): string {
 
 /** The HMAC key this deployment signs session cookies with. */
 export function resolveSessionSecret(): string {
-  if (isVercelPreview) {
+  if (isVercelPreview()) {
     const preview = process.env.PREVIEW_SESSION_SECRET?.trim();
     if (!preview) throw missing("PREVIEW_SESSION_SECRET", "session secret");
     if (process.env.SESSION_SECRET && preview === process.env.SESSION_SECRET) {
@@ -85,7 +106,7 @@ export function resolveSessionSecret(): string {
  * instead of serving pages against the wrong database.
  */
 export function assertPreviewIsolation(): void {
-  if (!isVercelPreview) return;
+  if (!isVercelPreview()) return;
   const databaseUrl = resolveDatabaseUrl();
   const secret = resolveSessionSecret();
   if (process.env.DATABASE_URL && databaseUrl === process.env.DATABASE_URL) {

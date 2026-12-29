@@ -7,7 +7,6 @@
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  if (process.env.VERCEL_ENV !== "preview") return;
   const { assertPreviewIsolation } = await import("./lib/env");
   assertPreviewIsolation();
 }
