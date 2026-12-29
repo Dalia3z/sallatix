@@ -391,4 +391,184 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "La montre sport Poedagar pour homme possède une boîte à cadran carré muni d'un éclairage qui facilite la lecture de l'heure dans les endroits peu éclairés. Elle fonctionne avec un mouvement à quartz et résiste à l'eau, ce qui la destine à la vie quotidienne et aux activités sportives.",
   },
+  {
+    slug: "systeme-de-filtration-d-eau-5-etapes",
+    before: null,
+    after: "Humidificateur d'air inspiré du design de la méduse et du Titanic. Il humidifie l'air ambiant et ajoute une touche décorative à la pièce. Il se destine aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "demarreur-portable-pour-voiture-avec-compresseur",
+    before: null,
+    after: "Le Jellyfish Humidifier Titanic est un humidificateur d'air dont le design s'inspire des méduses et du navire Titanic. Il humidifie l'air ambiant et apporte une touche décorative à la pièce où il se trouve.",
+  },
+  {
+    slug: "detecteur-de-metaux-leger",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air inspiré du design des méduses et du Titanic. Il humidifie l'air ambiant et ajoute une touche décorative à la pièce. Il est destiné aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "mini-taille-haie-electrique",
+    before: null,
+    after: "Le Jellyfish Humidifier Titanic est un humidificateur d'air dont le design s'inspire de la méduse et du Titanic. Il humidifie l'air ambiant et trouve sa place dans une chambre ou un bureau.",
+  },
+  {
+    slug: "stimulateur-musculaire-tens-ems-double-canal",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air au design inspiré de la méduse et du Titanic. Il humidifie l'air ambiant et ajoute une touche décorative à la pièce. Il se destine aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "stylo-traducteur-instantane",
+    before: null,
+    after: "Cet article est un humidificateur d'air inspiré du design de la méduse et du Titanic. Il humidifie l'air ambiant et s'utilise dans les chambres à coucher et les bureaux.",
+  },
+  {
+    slug: "support-reglable-pour-ordinateur-portable",
+    before: null,
+    after: "Le Jellyfish Humidifier Titanic est un humidificateur d'air dont le design s'inspire de la méduse et du Titanic. Il humidifie l'air ambiant et ajoute une touche artistique à la pièce. Il convient aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "appareil-de-massage-et-remodelage-du-corps",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air inspiré du design de la méduse et du Titanic. Il humidifie l'air ambiant et peut être placé dans une chambre ou un bureau.",
+  },
+  {
+    slug: "purificateur-d-eau-minerale",
+    before: null,
+    after: "Le Purificateur d'eau minérale est un appareil destiné à purifier l'eau minérale. Il traite l'eau minérale pour la purifier.",
+  },
+  {
+    slug: "purificateur-d-eau-2-etapes",
+    before: null,
+    after: "Jellyfish Humidifier Titanic est un humidificateur d'air dont le design s'inspire des méduses et du navire Titanic. Il humidifie l'air et apporte une touche artistique à la pièce, et s'utilise dans les chambres à coucher et les bureaux. Il constitue une pièce au design distinctif dans n'importe quel espace.",
+  },
+  {
+    slug: "plateau-de-torsion-pour-la-taille",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air dont le design s'inspire de la méduse et du Titanic. Il humidifie l'air ambiant et s'utilise dans les chambres à coucher et les bureaux. Le design associe une forme décorative à la fonction d'humidification.",
+  },
+  {
+    slug: "epilateur-laser-ipl-dermao",
+    before: null,
+    after: "Ce produit est un humidificateur d'air dont le design s'inspire des méduses et du navire Titanic. Il humidifie l'air de la pièce et trouve sa place dans les chambres à coucher et les bureaux.",
+  },
+  {
+    slug: "console-de-jeux-pour-television",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air dont le design s'inspire des méduses et du navire Titanic. Il humidifie l'air ambiant et apporte en même temps une touche décorative à la pièce.",
+  },
+  {
+    slug: "chargeur-solaire-portable",
+    before: null,
+    after: "Jellyfish Humidifier Titanic est un humidificateur d'air dont le design s'inspire des méduses et du Titanic. Il humidifie l'air ambiant et trouve sa place dans les chambres à coucher et les bureaux.",
+  },
+  {
+    slug: "canne-a-peche-de-poche",
+    before: null,
+    after: "Cet humidificateur d'air est conçu avec un design de méduse et de Titanic. Il sert à humidifier l'air et se place dans les chambres à coucher et les bureaux.",
+  },
+  {
+    slug: "montre-pour-homme",
+    before: null,
+    after: "Montre pour homme, proposée dans la catégorie Accessoires, rubrique Homme. Aucune autre caractéristique n'est précisée pour ce modèle.",
+  },
+  {
+    slug: "montre-homme-bi-ton-or-et-argent",
+    before: null,
+    after: "Humidificateur d'air dont le design s'inspire du qandil al-bahr (méduse) et du Titanic. L'appareil humidifie l'air ambiant et trouve sa place dans une chambre à coucher ou un bureau.",
+  },
+  {
+    slug: "tondeuse-5-en-1-rechargeable",
+    before: null,
+    after: "Le Jellyfish Humidifier Titanic est un humidificateur d'air au design inspiré de la méduse et du Titanic. Il humidifie l'air et s'utilise dans les chambres à coucher et les bureaux. Sa forme associe un aspect décoratif à la fonction d'humidification.",
+  },
+  {
+    slug: "masseur-de-nuque-et-d-epaules-veaxa",
+    before: null,
+    after: "Le Masseur de nuque et d'épaules Veaxa est un appareil de massage pour la nuque et les épaules. Il est commercialisé sous le nom Veaxa.",
+  },
+  {
+    slug: "genouillere-professionnelle",
+    before: null,
+    after: "Cet appareil est un humidificateur d'air dont le design s'inspire de la méduse et du navire Titanic. Il humidifie l'air ambiant et se destine aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "bague-electronique-de-dhikr",
+    before: null,
+    after: "Il s'agit d'un humidificateur d'air dont le design s'inspire de la méduse et du Titanic. Il humidifie l'air et s'utilise dans les chambres à coucher et les bureaux.",
+  },
+  {
+    slug: "kit-de-pistolet-a-souder-le-plastique",
+    before: null,
+    after: "Le kit Plastic Welding Gun Kit est un pistolet à souder le plastique destiné au soudage et à la réparation des objets en plastique. Il est de conception légère et agréable à utiliser, et convient aux voitures comme aux appareils ménagers.",
+  },
+  {
+    slug: "camera-wifi-hd-1080p",
+    before: null,
+    after: "Caméra WiFi HD 1080p permettant de surveiller un domicile ou un bureau depuis n'importe où. Son format portable et compact offre un usage flexible, et elle se connecte en WiFi pour une diffusion en direct sur smartphone.",
+  },
+  {
+    slug: "gilet-de-securite-avec-led",
+    before: null,
+    after: "Le gilet de sécurité avec LED est équipé d'un éclairage LED qui augmente la visibilité et la clarté. Il est léger et facile à enfiler, avec une conception pratique adaptée aux endroits à faible éclairage.",
+  },
+  {
+    slug: "masseur-de-genou-veaxa",
+    before: null,
+    after: "Cet humidificateur d'air s'inspire du design de la méduse et du Titanic pour diffuser l'humidité dans la pièce. Son design marin apporte une touche artistique au décor tout en assurant l'humidification de l'air ambiant.",
+  },
+  {
+    slug: "montre-chronographe-poedagar-pour-homme",
+    before: null,
+    after: "La montre chronographe Poedagar pour homme est une montre à affichage analogique dotée de trois compteurs fonctionnels indiquant les secondes, les minutes et les heures, ainsi que d'une fenêtre de date. Son cadran dispose d'un éclairage dans l'obscurité et elle est résistante à l'eau jusqu'à 30 m. Elle convient aux occasions professionnelles, au sport et aux rendez-vous du quotidien.",
+  },
+  {
+    slug: "enceinte-bluetooth-portable",
+    before: null,
+    after: "L'enceinte Bluetooth portable diffuse un son clair avec des basses profondes et se connecte sans fil jusqu'à 10 mètres. Sa batterie offre jusqu'à 12 heures d'autonomie, et sa résistance à l'eau IPX5 permet de l'utiliser à l'extérieur et au bord des piscines. Elle dispose d'un microphone intégré pour les appels mains libres et d'une connexion multi-appareils pour passer la musique du téléphone à la tablette ou à l'ordinateur portable.",
+  },
+  {
+    slug: "multimetre-numerique",
+    before: null,
+    after: "Le Multimètre numérique est un appareil d'essai et de mesure portable, de petite taille et léger. Il mesure le voltage, le courant et la résistance grâce à un écran LCD qui affiche les résultats. Il dispose de plusieurs modes de mesure électrique et se prend facilement en main.",
+  },
+  {
+    slug: "multimetre-de-type-stylo",
+    before: null,
+    after: "Le Jellyfish Humidifier Titanic est un humidificateur d'air dont le design s'inspire des méduses et du Titanic. Il humidifie l'air ambiant et apporte une touche artistique à la pièce. Il est destiné aux chambres à coucher et aux bureaux.",
+  },
+  {
+    slug: "machine-a-bruit-blanc-pour-bebe-hifid",
+    before: null,
+    after: "La machine à bruit blanc HiFiD Baby Sleeping Aid Baby Sound Machine diffuse 21 sons apaisants, dont des sons de pluie, de ventilateur et de nature, pour aider l'enfant à se détendre et à dormir. Elle dispose d'une veilleuse réglable, d'un minuteur automatique qui arrête l'appareil après 30, 60 ou 90 minutes, et d'une batterie de 1800 mAh. Son format portable et léger permet de l'utiliser à la maison ou en déplacement.",
+  },
+  {
+    slug: "masseur-de-nuque-portable",
+    before: null,
+    after: "Le Masseur de nuque portable est un appareil de massage qui aide à soulager la tension et les douleurs au cou. Son design confortable et léger le destine à une utilisation à la maison ou en voyage. Il fonctionne avec des techniques destinées à atténuer les spasmes et à améliorer la circulation sanguine, et propose plusieurs options d'utilisation.",
+  },
+  {
+    slug: "stylo-3d-pour-dessiner-en-volume",
+    before: null,
+    after: "Le Stylo 3D est un stylo qui permet de dessiner en volume en déposant du filament PLA ou ABS. Ses réglages de vitesse et de température sont ajustables, et sa buse fine sert à réaliser des détails et des formes en trois dimensions. Il chauffe rapidement et son écran LED affiche la température et l'état du filament.",
+  },
+  {
+    slug: "montre-femme-curren",
+    before: null,
+    after: "Montre pour femme Curren au design moderne, avec des touches métalliques et une façade claire. Elle se porte dans les occasions quotidiennes comme dans les occasions formelles.",
+  },
+  {
+    slug: "montre-femme-mode",
+    before: null,
+    after: "Montre femme mode au design moderne et élégant, qui ajoute une touche raffinée à l'allure du quotidien. Elle se porte au travail comme en soirée.",
+  },
+  {
+    slug: "montre-homme-jante-de-voiture",
+    before: null,
+    after: "Montre homme dont le design s'inspire de la jante d'une roue de voiture et qui associe élégance et sport. Son style moderne convient à un usage quotidien et à toutes les occasions.",
+  },
+  {
+    slug: "detecteur-et-testeur-de-circuits",
+    before: null,
+    after: "Le Détecteur et testeur de circuits est un outil de diagnostic qui localise les courts-circuits et les circuits ouverts et permet de suivre les fils dans les installations électriques des voitures et des véhicules. Il fonctionne sur des systèmes DC de 6 à 42 volts et convient aux voitures, camions, bateaux et autres équipements dotés de systèmes électriques similaires. Une sonde flexible de 7 pouces et un récepteur avec indicateurs LED et alerte sonore permettent de repérer les défauts sans couper ni endommager l'isolation des fils.",
+  },
 ];
