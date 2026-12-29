@@ -116,6 +116,15 @@ export function assertPreviewIsolation(): void {
     throw new Error("Preview deployment is using the production session secret. Refusing to start.");
   }
   console.log("preview isolation check passed: own database, own session secret");
+  // Email is the other way a preview can reach the real world. Say out loud
+  // which way it is, every start, instead of finding out from a customer.
+  if ((process.env.PREVIEW_RESEND_API_KEY ?? "").trim()) {
+    console.log("preview email: enabled through PREVIEW_RESEND_API_KEY");
+  } else {
+    console.error(
+      "preview email: disabled - no PREVIEW_RESEND_API_KEY, so every send fails loudly and nothing leaves the server",
+    );
+  }
 }
 
 const serverEnvSchema = z.object({
