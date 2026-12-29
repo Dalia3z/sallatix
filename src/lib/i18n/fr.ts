@@ -224,6 +224,28 @@ export const fr = {
     goneCategory: "Voir le rayon",
     backToProducts: "Retour aux produits",
     viewImage: (n: number) => `Voir l'image ${n}`,
+    gallery: {
+      open: "Agrandir la photo",
+      lightboxLabel: (name: string) => `Photos de ${name}`,
+      close: "Fermer",
+      next: "Photo suivante",
+      previous: "Photo précédente",
+      zoomIn: "Zoomer",
+      zoomOut: "Dézoomer",
+      counter: (n: number, total: number) => `${n} / ${total}`,
+    },
+  },
+
+  notFound: {
+    code: "404",
+    title: "Cette page n'existe pas",
+    body: "Le lien est peut-être ancien, ou l'adresse mal tapée. Le catalogue, lui, est toujours là.",
+    home: "Retour à l'accueil",
+    allProducts: "Tous les produits",
+    searchLabel: "Chercher un article",
+    searchPlaceholder: "Nom du produit, marque…",
+    searchAction: "Chercher",
+    suggestions: "Quelques articles à découvrir",
   },
 
   cart: {

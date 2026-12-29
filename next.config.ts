@@ -118,6 +118,15 @@ const nextConfig: NextConfig = {
    * dead weight in every deployment's traced server bundle. They are excluded
    * from tracing here; the two postgresql engines stay.
    */
+  /**
+   * The studio photo set is committed under `catalog/studio/` and read from
+   * disk by the one-off maintenance route that uploads it to R2. Next traces
+   * files a route imports, not files it opens by path, so the folder is named
+   * here or the route would find an empty directory on the deployment.
+   */
+  outputFileTracingIncludes: {
+    "/api/maintenance/studio-images": ["./catalog/studio/**"],
+  },
   outputFileTracingExcludes: {
     "*": [
       "node_modules/@prisma/client/runtime/*cockroachdb*",
@@ -131,7 +140,10 @@ const nextConfig: NextConfig = {
     // indistinguishable from 75 at those sizes and about a third lighter.
     // Next only serves a quality that is listed here. 90 was listed and never
     // requested, and every quality multiplies the transformation count.
-    qualities: [60, 75],
+    // 90 is the gallery: the product photo is the thing a buyer zooms into, and
+    // at full screen the difference between 75 and 90 is visible on a matte
+    // black box and on brushed metal. Cards and heroes stay at 60/75.
+    qualities: [60, 75, 90],
     // Vercel's Hobby plan includes 5,000 image transformations a month, and
     // every distinct (source, width, quality, format) is one of them. The
     // defaults offer sixteen widths; the layout uses six. These are the widths

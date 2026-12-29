@@ -212,6 +212,28 @@ export const ar = {
     goneCategory: "شاهد القسم",
     backToProducts: "الرجوع إلى المنتجات",
     viewImage: (n: number) => `عرض الصورة ${n}`,
+    gallery: {
+      open: "تكبير الصورة",
+      lightboxLabel: (name: string) => `صور ${name}`,
+      close: "إغلاق",
+      next: "الصورة التالية",
+      previous: "الصورة السابقة",
+      zoomIn: "تكبير",
+      zoomOut: "تصغير",
+      counter: (n: number, total: number) => `${n} / ${total}`,
+    },
+  },
+
+  notFound: {
+    code: "404",
+    title: "هذه الصفحة غير موجودة",
+    body: "قد يكون الرابط قديماً أو العنوان غير صحيح. الكاتالوغ ما زال هنا.",
+    home: "العودة إلى الرئيسية",
+    allProducts: "كل المنتجات",
+    searchLabel: "ابحث عن منتج",
+    searchPlaceholder: "اسم المنتج، الماركة…",
+    searchAction: "بحث",
+    suggestions: "منتجات تستحق الاكتشاف",
   },
 
   cart: {
