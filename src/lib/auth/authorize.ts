@@ -6,9 +6,14 @@
  *
  * The role is always reloaded from the database for every request; the session
  * token carries only the user id. A client-supplied role is never trusted.
+ *
+ * The token is checked against its `sessions` row on every request: a session
+ * that was signed out, revoked, or has expired stops working even though the
+ * cookie is still signed correctly.
  */
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
+import { resolveSessionSecret } from "@/lib/env";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "./session";
 import { refreshSession } from "./session-cookie";
 import { hasPermission, isAdminRole, type Permission } from "./permissions";
@@ -31,18 +36,17 @@ export class AuthError extends Error {
   }
 }
 
-function getSessionSecret(): string {
-  return process.env.SESSION_SECRET ?? "";
-}
-
 /**
- * Resolve the current user context from the session cookie, reloading the role
- * from the database. Returns null (fail closed) on any error, including a
- * missing session, invalid token, inactive user, or unreachable database.
+ * Resolve the current user context from the session cookie: the signature, the
+ * session row behind it, and the user's current role. Returns null (fail
+ * closed) on any error, including a missing or invalid session, a revoked or
+ * expired one, an inactive user, or an unreachable database.
  */
 export async function getAuthContext(): Promise<AuthContext | null> {
   try {
-    const secret = getSessionSecret();
+    // Preview deployments sign with their own secret, so this is the one
+    // place that decides which key a cookie must carry.
+    const secret = resolveSessionSecret();
     if (!secret) return null;
 
     const store = await cookies();
@@ -52,15 +56,37 @@ export async function getAuthContext(): Promise<AuthContext | null> {
     const payload = verifySessionToken(token, secret);
     if (!payload) return null;
 
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, role: true, status: true },
+    // One query for the session and its user: the row is what makes the token
+    // revocable, so it is read on every authenticated request rather than
+    // trusted from the cookie.
+    const session = await prisma.session.findUnique({
+      where: { id: payload.sid },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        revokedAt: true,
+        user: { select: { id: true, role: true, status: true } },
+      },
     });
+
+    if (!session) return null;
+    if (session.revokedAt) return null;
+    if (session.expiresAt.getTime() <= Date.now()) return null;
+    if (session.userId !== payload.sub) return null;
+
+    const user = session.user;
     if (!user || user.status !== "ACTIVE") return null;
 
-    // Sliding session: keep the user signed in while they are active.
+    // Sliding session: keep the user signed in while they are active. A
+    // failure to re-issue the cookie (a Server Component cannot set one) must
+    // not sign the visitor out; the session itself is still valid.
     if (Date.now() / 1000 - payload.iat > SESSION_REFRESH_THRESHOLD_SECONDS) {
-      await refreshSession(user.id, payload.sid);
+      try {
+        await refreshSession(user.id, payload.sid);
+      } catch {
+        // Keep the request authenticated with the session it already has.
+      }
     }
 
     return { userId: user.id, role: user.role, sessionId: payload.sid };

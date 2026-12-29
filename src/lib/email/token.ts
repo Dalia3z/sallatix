@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { resolveSessionSecret } from "@/lib/env";
 
 /**
  * Stateless signed email-verification tokens (HMAC-SHA256, base64url),
@@ -13,7 +14,11 @@ function sign(data: string, secret: string): string {
 }
 
 function getSecret(): string {
-  return process.env.SESSION_SECRET ?? "";
+  try {
+    return resolveSessionSecret();
+  } catch {
+    return "";
+  }
 }
 
 export interface EmailTokenPayload {

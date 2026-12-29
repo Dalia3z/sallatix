@@ -3,6 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/authorize";
+import {
+  consumeRateLimit,
+  RATE_LIMITS,
+  retryMinutes,
+  type RateLimitResult,
+} from "@/lib/auth/rate-limit";
+import { requestIp } from "@/lib/request-ip";
 import { getT } from "@/lib/i18n";
 import { requestLocale } from "@/lib/i18n/request";
 import { resolveCartIdReadOnly } from "@/lib/cart/cart-service";
@@ -51,6 +58,27 @@ export async function createCheckoutAction(
   if (!email || !email.includes("@")) {
     return { error: t.checkout.errorEmail };
   }
+
+  // Placing an order is the one public action that writes to the catalogue's
+  // stock and reaches the seller's phone, so it is limited too — but generously,
+  // and on four keys at once. One buyer placing one order is nowhere near any of
+  // them; a script posting hundreds is stopped by the per-phone and per-e-mail
+  // counters even when it rotates addresses, and by the per-address counter even
+  // when it rotates both.
+  const ip = await requestIp();
+  const phoneKey = phone.replace(/\D/g, "");
+  const [byIp, byUser, byEmail, byPhone] = await Promise.all([
+    consumeRateLimit(`order:ip:${ip}`, RATE_LIMITS.orderPerIp),
+    ctx
+      ? consumeRateLimit(`order:user:${ctx.userId}`, RATE_LIMITS.orderPerUser)
+      : Promise.resolve(null),
+    consumeRateLimit(`order:email:${email}`, RATE_LIMITS.orderPerEmail),
+    consumeRateLimit(`order:phone:${phoneKey || "unknown"}`, RATE_LIMITS.orderPerPhone),
+  ]);
+  const blocked = [byIp, byUser, byEmail, byPhone].find(
+    (result): result is RateLimitResult => !!result && !result.allowed,
+  );
+  if (blocked) return { error: t.checkout.errorRateLimited(retryMinutes(blocked)) };
 
   const result = await createCheckout({
     buyerId: ctx?.userId ?? null,

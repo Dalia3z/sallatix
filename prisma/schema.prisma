@@ -241,6 +241,7 @@ model User {
   notifications      Notification[]
   consentPreferences ConsentPreference[]
   auditLogs          AuditLog[]          @relation("AuditActor")
+  sessions           Session[]
 
   @@map("users")
 }
@@ -1167,4 +1168,49 @@ model SupportTicket {
   @@index([status])
   @@index([requesterId])
   @@map("support_tickets")
+}
+
+/// One row per signed-in session.
+///
+/// The cookie carries the token; this row is what makes the token revocable.
+/// Signing out marks the row revoked, and an operator can revoke any row from
+/// the database (UPDATE "sessions" SET "revokedAt" = now() WHERE ...) when a
+/// cookie is reported stolen: the token stays cryptographically valid, but it
+/// no longer resolves to a session, so it stops working everywhere at once.
+/// A second sign-in on another device is a second row and does not touch the
+/// first.
+model Session {
+  /// The token's `sid`: 24 random bytes, base64url.
+  id         String    @id
+  userId     String
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  ipAddress  String?
+  userAgent  String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Shared fixed-window counters for the rate limiter.
+///
+/// This table is why the limits hold across function instances: every instance
+/// increments the same row in the same database instead of counting in its own
+/// memory. `windowStart` is the start of the fixed window the hit belongs to,
+/// so a hit is one atomic upsert and an old window needs no cleanup to stop
+/// counting.
+model RateLimitCounter {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+  updatedAt   DateTime @default(now())
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_counters")
 }

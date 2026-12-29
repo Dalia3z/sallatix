@@ -300,6 +300,8 @@ export const fr = {
     cashOnDelivery: "Paiement à la livraison",
     errorCartEmpty: "Votre panier est vide.",
     errorEmail: "Indiquez une adresse e-mail pour recevoir la confirmation de commande.",
+    errorRateLimited: (minutes: number) =>
+      `Trop de commandes en peu de temps. Réessayez dans ${minutes} minute${minutes > 1 ? "s" : ""}, ou appelez-nous.`,
   },
 
   order: {
@@ -485,6 +487,8 @@ export const fr = {
     nameRequired: "Le nom est nécessaire.",
     passwordWeak: (issues: string) => `Le mot de passe doit contenir : ${issues}.`,
     tooManyAttempts: "Trop de tentatives. Réessayez plus tard.",
+    rateLimited: (minutes: number) =>
+      `Trop de tentatives. Réessayez dans ${minutes} minute${minutes > 1 ? "s" : ""}.`,
     accountExists: "Un compte existe déjà avec cet e-mail.",
     mustSignIn: "Vous devez être connecté.",
     accountNotFound: "Compte introuvable.",

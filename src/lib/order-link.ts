@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { resolveSessionSecret } from "@/lib/env";
 
 /**
  * Signed, expiring links to an order.
@@ -21,7 +22,12 @@ export interface OrderLinkTarget {
 }
 
 function signingKey(): string {
-  return process.env.SESSION_SECRET ?? "";
+  try {
+    return resolveSessionSecret();
+  } catch {
+    // No secret configured: no links, rather than links signed with nothing.
+    return "";
+  }
 }
 
 function sign(payload: string): string | null {

@@ -8,7 +8,6 @@
  */
 "use server";
 
-import { headers } from "next/headers";
 import { getT } from "@/lib/i18n";
 import { requestLocale } from "@/lib/i18n/request";
 import { redirect } from "next/navigation";
@@ -19,8 +18,14 @@ import { getAuthContext } from "./authorize";
 import { sendVerificationEmail } from "@/lib/email/verification";
 import { isAdminRole, isSelfServiceRole } from "./permissions";
 import { hashPassword, passwordIssues } from "./password";
-import { checkRateLimit } from "./rate-limit";
+import {
+  consumeRateLimit,
+  RATE_LIMITS,
+  retryMinutes,
+  type RateLimitResult,
+} from "./rate-limit";
 import { createSession, destroySession } from "./session-cookie";
+import { requestIp } from "@/lib/request-ip";
 import { mergeGuestCartOnLogin } from "@/lib/cart/cart-service";
 
 export interface AuthFormState {
@@ -28,14 +33,14 @@ export interface AuthFormState {
   ok?: boolean;
 }
 
-async function getClientIp(): Promise<string> {
-  const h = await headers();
-  const forwarded = h.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+/**
+ * The first limit that says no, or null when the attempt may go ahead.
+ */
+function firstBlocked(results: Array<RateLimitResult | null>): RateLimitResult | null {
+  for (const result of results) {
+    if (result && !result.allowed) return result;
   }
-  return h.get("x-real-ip") ?? "unknown";
+  return null;
 }
 
 export async function loginAction(
@@ -46,13 +51,17 @@ export async function loginAction(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  const ip = await getClientIp();
-  const rl = checkRateLimit(`login:${ip}`);
-  if (!rl.allowed) {
-    return {
-      error: `Too many sign-in attempts. Try again in ${rl.retryAfterSeconds ?? 60} seconds.`,
-    };
-  }
+  // Two counters, both shared across instances: one per address, one per
+  // account. The address alone is not enough (carrier NAT is shared, and an
+  // attacker can move), and the account alone is not enough (it would let one
+  // address spray every account on the site).
+  const ip = await requestIp();
+  const [byIp, byEmail] = await Promise.all([
+    consumeRateLimit(`login:ip:${ip}`, RATE_LIMITS.loginPerIp),
+    consumeRateLimit(`login:email:${email || "unknown"}`, RATE_LIMITS.loginPerEmail),
+  ]);
+  const blocked = firstBlocked([byIp, byEmail]);
+  if (blocked) return { error: t.errors.rateLimited(retryMinutes(blocked)) };
 
   const user = await authenticate(email, password);
   if (!user) return { error: t.errors.invalidCredentials };
@@ -92,10 +101,13 @@ export async function registerAction(
     return { error: t.errors.passwordWeak(issues.join(", ")) };
   }
 
-  const ip = await getClientIp();
-  const rl = checkRateLimit(`register:${ip}`);
-  if (!rl.allowed) {
-    return { error: t.errors.tooManyAttempts };
+  const ip = await requestIp();
+  const registerLimit = await consumeRateLimit(
+    `register:ip:${ip}`,
+    RATE_LIMITS.registerPerIp,
+  );
+  if (!registerLimit.allowed) {
+    return { error: t.errors.rateLimited(retryMinutes(registerLimit)) };
   }
 
   const existing = await prisma.user.findUnique({

@@ -288,6 +288,8 @@ export const ar = {
     cashOnDelivery: "الدفع عند التسليم",
     errorCartEmpty: "سلتك فارغة.",
     errorEmail: "أدخل بريداً إلكترونياً لتلقي تأكيد الطلب.",
+    errorRateLimited: (minutes: number) =>
+      `طلبات كثيرة في وقت قصير. أعد المحاولة بعد ${minutes} دقيقة، أو اتصل بنا.`,
   },
 
   order: {
@@ -466,6 +468,8 @@ export const ar = {
     nameRequired: "الاسم مطلوب.",
     passwordWeak: (issues: string) => `يجب أن تحتوي كلمة السر على: ${issues}.`,
     tooManyAttempts: "محاولات كثيرة. أعد المحاولة لاحقاً.",
+    rateLimited: (minutes: number) =>
+      `محاولات كثيرة. أعد المحاولة بعد ${minutes} ${minutes > 1 ? "دقائق" : "دقيقة"}.`,
     accountExists: "يوجد حساب بهذا البريد الإلكتروني.",
     mustSignIn: "يجب أن تكون مسجّل الدخول.",
     accountNotFound: "الحساب غير موجود.",

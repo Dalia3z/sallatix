@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { resolveDatabaseUrl } from "./env";
 
 /**
  * Prisma client for the app.
@@ -14,7 +15,7 @@ import { PrismaClient } from "@/generated/prisma/client";
  * working as before: every property access resolves the real client and binds
  * its methods to it.
  */
-export function createPrismaClient(connectionString = process.env.DATABASE_URL) {
+export function createPrismaClient(connectionString = resolveDatabaseUrl()) {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set: cannot open a database connection.");
   }
