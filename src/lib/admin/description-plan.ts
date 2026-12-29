@@ -966,4 +966,234 @@ export const DESCRIPTION_PLAN: DescriptionChange[] = [
     before: null,
     after: "Cette gaine SIMIYA à design string et taille haute dispose de liens croisés pour aider à affiner le ventre et la taille. Elle comporte quatre renforts en silicone souple qui l'empêchent de glisser pendant le mouvement, un tissu en maille respirante et une partie inférieure doublée de coton. Elle est disponible en tailles L et XL, en noir et en beige.",
   },
+  {
+    slug: "veilleuse-3d-a-effet-d-optique",
+    before: null,
+    after: "La Veilleuse 3D à effet d'optique est un éclairage nocturne à LED doté d'un design artistique qui crée l'illusion d'une lumière en mouvement. Elle diffuse une lumière douce et colorée dans l'obscurité. Elle s'utilise facilement.",
+  },
+  {
+    slug: "pare-soleil-parapluie-pour-voiture",
+    before: null,
+    after: "Le pare-soleil parapluie pour voiture est pliable. Il protège l'intérieur du véhicule des rayons nocifs du soleil et réduit l'effet de la chaleur. Il se replie pour être rangé et transporté facilement.",
+  },
+  {
+    slug: "cisaille-a-tole-pour-perceuse",
+    before: null,
+    after: "La cisaille à tôle pour perceuse est un cutter à métal qui fonctionne avec une perceuse pour couper le métal. Son design compact et confortable aide à garder le contrôle pendant le travail. Elle est facile à utiliser et coupe les métaux rapidement.",
+  },
+  {
+    slug: "trancheuse-a-epaisseur-reglable",
+    before: null,
+    after: "Cette trancheuse permet de couper les fruits et les légumes en tranches d'épaisseur réglable. L'épaisseur se choisit selon les besoins, pour des tranches égales et précises à chaque utilisation.",
+  },
+  {
+    slug: "adaptateur-meuleuse-vers-outil-oscillant",
+    before: null,
+    after: "L'adaptateur convertit une meuleuse d'angle en outil oscillant multifonction pour le sciage, la découpe et le polissage. Son installation est simple et rapide, sans outils complexes. Il convient à la plupart des meuleuses d'angle courantes.",
+  },
+  {
+    slug: "lanterne-de-camping-rechargeable",
+    before: null,
+    after: "La lanterne de camping rechargeable est équipée d'un éclairage de lecture pour lire des livres ou exercer une activité nocturne. Elle offre un éclairage pour le plein air et son design rechargeable fournit de l'énergie pendant de longues périodes.",
+  },
+  {
+    slug: "mini-humidificateur-a-lumiere-coloree",
+    before: null,
+    after: "Le Mini humidificateur à lumière colorée Portable Mini H2O est un humidificateur d'air portatif de petite taille, muni d'une lumière colorée. Il se destine à la maison ou au bureau, et son éclairage coloré peut changer de couleur.",
+  },
+  {
+    slug: "brosse-lissante-chauffante",
+    before: null,
+    after: "La brosse lissante chauffante est une brosse chauffante qui réunit une brosse et un fer pour peigner et coiffer les cheveux. Elle fonctionne avec un chauffage rapide qui répartit la chaleur de façon uniforme et un réglage précis de la température. Elle convient à un usage quotidien et se transporte facilement pendant les voyages.",
+  },
+  {
+    slug: "dilatateur-nasal-breathe-buddy",
+    before: null,
+    after: "Le Breathe Buddy Premier Nasal est un dilatateur nasal qui se place à l'intérieur du nez pour améliorer le flux d'air. Il est fabriqué en matériaux médicaux souples et aide à réduire les ronflements et à soutenir la respiration naturelle pendant le sommeil.",
+  },
+  {
+    slug: "dentier-souple-a-modeler",
+    before: null,
+    after: "Le dentier souple à modeler est un ensemble de fausses dents malléables. Sa conception flexible permet de le modeler pour l'adapter à votre bouche. Il sert à corriger la forme et l'apparence de votre sourire.",
+  },
+  {
+    slug: "epilateur-de-visage-kemei",
+    before: null,
+    after: "L'épilateur de visage Kemei retire les poils du visage rapidement et sans douleur. Il s'utilise sur la lèvre supérieure, le menton et les joues, et agit sur le poil dès la racine sans provoquer d'irritation. Son petit format le rend adapté à un usage quotidien et au voyage.",
+  },
+  {
+    slug: "lunettes-de-soleil-sans-monture-degradees",
+    before: null,
+    after: "Lunettes de soleil sans monture à verres dégradés, au design futuriste et audacieux, portées par les femmes. Elles sont conçues pour offrir une tenue confortable sans pression sur le nez ni sur les oreilles. Elles s'utilisent en conduisant, en voyage, en selfie, à la plage ou au café.",
+  },
+  {
+    slug: "collier-c-ur-en-perles",
+    before: null,
+    after: "Le Collier cœur en perles est un collier en forme de cœur orné de perles naturelles. C'est une pièce de bijouterie portée comme accessoire.",
+  },
+  {
+    slug: "tondeuse-a-sourcils-2-en-1",
+    before: null,
+    after: "La tondeuse à sourcils Blawless 2 en 1 sert à tailler les sourcils et à retirer les poils superflus. Elle est dotée de lames aiguisées qui permettent d'ajuster les sourcils avec précision. Sa conception pratique et confortable permet de l'utiliser à tout moment.",
+  },
+  {
+    slug: "cahier-d-activites-pour-developper-le-cerveau",
+    before: null,
+    after: "Ce cahier d'activités propose des exercices pour développer le cerveau gauche et droit des enfants. Il réunit des activités de dessin, des énigmes et des exercices de réflexion analytique qui stimulent la créativité et le raisonnement logique. Les pages sont composées de couleurs et de dessins attrayants, et le cahier s'utilise pour l'apprentissage à la maison ou en soutien scolaire.",
+  },
+  {
+    slug: "serrure-a-code-pour-placard",
+    before: null,
+    after: "La serrure à code pour placard fonctionne sans clé : il suffit de saisir le code secret pour ouvrir. Elle est prévue pour les placards, les tiroirs et les portes de bureau.",
+  },
+  {
+    slug: "organisateur-d-espace-entre-les-sieges",
+    before: null,
+    after: "L'organisateur d'espace entre les sièges Drop Stop est conçu pour couvrir la fente entre le siège et la console et empêcher les objets de tomber. Il se fixe via l'ouverture intégrée dans la boucle de ceinture de sécurité et suit le mouvement du siège. L'ensemble comprend deux pièces Drop Stop, une pour le conducteur et une pour le passager, ainsi qu'un coussin antidérapant et une petite lampe LED en forme de carte de crédit.",
+  },
+  {
+    slug: "porte-accessoires-a-ventouse-pour-salle-de-bain",
+    before: null,
+    after: "Porte-accessoires à ventouse pour salle de bain, il se fixe sur les murs carrelés sans perçage et se retire facilement pour être rangé. Ses étagères permettent de garder à portée de main les bouteilles de shampooing, le savon et l'après-shampooing. Il est fabriqué en polypropylène.",
+  },
+  {
+    slug: "lampe-torche-pour-voiture",
+    before: null,
+    after: "La lampe torche pour voiture est un éclairage d'urgence qui sert à rester visible dans le noir ou en cas d'accident sur la route. Son design est solide et résistant, et elle se transporte facilement. Elle est simple à utiliser et se garde dans la voiture pour les situations d'urgence.",
+  },
+  {
+    slug: "foreuse-helicoidale-pour-jardin",
+    before: null,
+    after: "Le Garden Auger Bit est une mèche hélicoïdale de jardin qui se fixe sur n'importe quelle perceuse électrique pour creuser la terre. Sa conception en spirale permet de réaliser des trous rapides et réguliers, y compris dans les sols durs, et il convient aux jardins comme aux fermes. Il sert à planter les plants, les fleurs et les graines, et se distingue par sa légèreté et sa facilité d'utilisation.",
+  },
+  {
+    slug: "appareil-nasal-bionase",
+    before: null,
+    after: "L'appareil nasal Bionase utilise une lumière rouge de longueur d'onde 630 nm pour soulager les symptômes de la rhinite allergique et de la sinusite. Il réduit la congestion, les éternuements et l'écoulement nasal sans médicaments, et son format portable permet de l'utiliser n'importe où.",
+  },
+  {
+    slug: "montre-bague",
+    before: null,
+    after: "La Montre bague Unique Ring Watch est un accessoire qui réunit une montre et un bijou en une seule pièce. Son design moderne convient à toutes les tenues et s'adapte aux occasions spéciales comme à l'usage quotidien.",
+  },
+  {
+    slug: "pistolet-etiqueteur-de-prix-manuel",
+    before: null,
+    after: "Le pistolet étiqueteur de prix manuel est de couleur rouge et fonctionne sans électricité ni piles. Il imprime jusqu'à 8 chiffres plus le symbole de la monnaie sur chaque étiquette et est fourni avec un rouleau d'étiquettes de prix prêt à l'emploi. Son design est confortable et léger.",
+  },
+  {
+    slug: "applique-murale-led-decorative",
+    before: null,
+    after: "Applique murale LED décorative au design moderne, qui diffuse une lumière douce et confortable. Elle ajoute une touche artistique aux murs et s'accorde aux espaces modernes comme traditionnels.",
+  },
+  {
+    slug: "repulpant-a-levres-derol",
+    before: null,
+    after: "Derol Lip Plumper est un repulpant pour les lèvres qui leur donne un volume plus important avec un effet naturel. Il apporte une hydratation profonde et un éclat qui dure toute la journée.",
+  },
+  {
+    slug: "brosse-anti-film-huileux-pour-pare-brise",
+    before: null,
+    after: "Cette brosse sert à retirer les films huileux et les salissures des surfaces. Ses poils sont conçus pour éliminer les graisses sans rayer les surfaces traitées. Elle s'utilise dans les cuisines, les usines et sur les voitures.",
+  },
+  {
+    slug: "correcteur-de-posture-a-capteur",
+    before: null,
+    after: "Le correcteur de posture à capteur aide à améliorer la posture du dos et des épaules grâce à des capteurs précis. Il alerte lorsque la posture est incorrecte et contribue à réduire les douleurs du dos et de la nuque liées à une position assise ou debout incorrecte. Sa conception légère et confortable convient à un usage quotidien.",
+  },
+  {
+    slug: "coussin-de-soutien-pour-jambes",
+    before: null,
+    after: "Coussin de soutien pour les jambes, à utiliser pendant le sommeil ou pendant les moments de détente. Il aide à réduire la pression sur les articulations et le dos et à diminuer les tensions dans les jambes. Il contribue à améliorer la posture pendant le sommeil.",
+  },
+  {
+    slug: "rape-a-pieds-electrique-sans-fil",
+    before: null,
+    after: "La râpe à pieds électrique sans fil sert à retirer la peau sèche et rugueuse des pieds. Son design sans fil permet de se déplacer librement pendant l'utilisation. Elle est dotée d'une tête rotative douce qui renouvelle la peau et rend les pieds plus lisses.",
+  },
+  {
+    slug: "bouteille-isotherme-en-acier",
+    before: null,
+    after: "Bouteille isotherme conçue pour conserver la température des boissons chaudes ou froides pendant longtemps. Elle est équipée d'un écran d'affichage pour mesurer la température. Son design est moderne et simple d'utilisation.",
+  },
+  {
+    slug: "raclette-a-vitres",
+    before: null,
+    after: "La raclette à vitres sert à nettoyer les fenêtres et les surfaces en verre. Sa tête en caoutchouc retire l'eau et les traces, et sa conception ergonomique facilite la prise en main. Elle s'utilise à la maison ou au bureau.",
+  },
+  {
+    slug: "kit-d-outils-pour-peinture-diamant",
+    before: null,
+    after: "Le kit d'outils pour peinture diamant est un ensemble d'outils servant à appliquer les pièces de diamant avec précision. Il réunit les outils nécessaires pour mener à bien un projet de peinture diamant et convient aux débutants comme aux professionnels. Ses outils sont de conception confortable.",
+  },
+  {
+    slug: "jeu-de-scies-pliantes-multifonction",
+    before: null,
+    after: "Le Jeu de scies pliantes multifonction est un ensemble de scies pliantes à usage multiple, destiné à différents types de coupe. Il sert pour le camping, l'entretien de la maison ou les travaux manuels, et se range et se transporte facilement.",
+  },
+  {
+    slug: "trousse-de-maquillage-de-voyage-grande-capacite",
+    before: null,
+    after: "La trousse de maquillage de voyage Large Capacity Travel Makeup Organizer Bag offre une grande capacité pour ranger les produits de maquillage pendant les déplacements. Elle dispose de plusieurs poches pour un rangement organisé et un accès facile aux produits. Elle est légère et se transporte facilement.",
+  },
+  {
+    slug: "creme-nettoyante-pour-chaussures",
+    before: null,
+    after: "Crème nettoyante pour chaussures qui élimine les salissures et les taches tenaces. Elle s'utilise sans eau ni lavage et convient aux chaussures de sport, en cuir et en tissu. Elle redonne leur couleur blanche aux chaussures blanches.",
+  },
+  {
+    slug: "enduit-d-etancheite-transparent-polyurethane",
+    before: null,
+    after: "Enduit d'étanchéité qui résiste à l'eau et à l'humidité et s'utilise sur les surfaces, les tuyaux, les plafonds et les fenêtres. Il forme une couche résistante et souple contre l'eau, résiste aux conditions difficiles et adhère à différentes surfaces. Il sert aussi pour la maison, le jardin et la voiture.",
+  },
+  {
+    slug: "renovateur-pour-rayures-de-carrosserie",
+    before: null,
+    after: "Rénovateur pour rayures de carrosserie qui élimine les rayures superficielles et les marques légères sur la peinture de la voiture, et qui restaure le brillant et la couleur d'origine du vernis sans passer par un atelier de réparation. Sa formule sans pigments convient à tous les types de peinture et à toutes les couleurs de carrosserie, et s'applique sans équipement particulier. Il s'utilise aussi sur les petites marques comme les traces d'ongles autour des poignées, les rayures fines et les marques laissées par le polissage.",
+  },
+  {
+    slug: "tapis-de-cuisson-en-silicone-avec-rouleau",
+    before: null,
+    after: "Cet ensemble comprend un tapis de cuisson en silicone et un rouleau à pâte. Le tapis en silicone résiste à l'adhérence et sert à préparer les pâtes et à cuire les préparations. Le rouleau permet d'étaler la pâte de façon régulière et uniforme.",
+  },
+  {
+    slug: "brosse-pour-retirer-les-poils-d-animaux",
+    before: null,
+    after: "La brosse Pet Fur Remover retire les poils de chats et de chiens des vêtements, des meubles, des tapis et de la voiture. Elle s'utilise sans batterie ni matière adhésive et se réutilise. Une seule passe suffit pour nettoyer les tissus et les surfaces, et son usage comme son nettoyage sont simples.",
+  },
+  {
+    slug: "bracelet-manchette-grave-en-arabe",
+    before: null,
+    after: "Ce bracelet manchette est gravé de phrases islamiques en langue arabe, comme « توكلت على الله » ou « الحمد لله ». Son design ouvert convient à toutes les tailles de poignet, et sa gravure ne s'efface pas avec le temps. Il est fabriqué en acier inoxydable ou en alliages résistants qui ne rouillent pas, et convient aux hommes comme aux femmes.",
+  },
+  {
+    slug: "film-occultant-pour-vitrage",
+    before: null,
+    after: "Le film occultant pour vitrage Privacy Window Film est un film de fenêtre qui protège des regards indiscrets tout en laissant passer la lumière naturelle. Il se pose facilement et peut s'utiliser sur n'importe quelle fenêtre. Son design moderne et élégant s'accorde à tous les styles d'intérieur et bloque la vue depuis l'extérieur.",
+  },
+  {
+    slug: "manometre-numerique-pour-pneus",
+    before: null,
+    after: "Ce manomètre numérique pour pneus sert à mesurer la pression des pneus de la voiture. Son écran numérique affiche la mesure pour une lecture claire et rapide. Son utilisation est simple.",
+  },
+  {
+    slug: "collier-multi-rangs-dore-geometrique",
+    before: null,
+    after: "Le collier multi-rangs doré est composé de plusieurs rangs superposés à motif géométrique. Il se porte au quotidien comme dans les occasions particulières.",
+  },
+  {
+    slug: "stickers-muraux-effet-3d",
+    before: null,
+    after: "Stickers muraux effet 3D qui ajoutent de la profondeur aux murs. Ils se posent et se changent facilement, pour les chambres, les salons et les bureaux.",
+  },
+  {
+    slug: "jeu-de-cles-multi-prises",
+    before: null,
+    after: "Le Multi-Grip Wrench Set est un jeu de clés multi-prises dont la taille de la prise se règle pour s'adapter à différents types d'écrous et de vis. Il est conçu pour l'accès aux endroits étroits et pour les travaux de réparation et de maintenance. Le jeu couvre une large gamme de tailles.",
+  },
+  {
+    slug: "cahiers-d-ecriture-magique-reutilisables-pour-enfants",
+    before: null,
+    after: "Cet ensemble réunit quatre cahiers d'entraînement à l'écriture dont les pages comportent des lignes et des sillons pour tracer les lettres, les chiffres, les mathématiques de base et des dessins, avec un stylo à encre spécial, un support de stylo et dix recharges d'encre. L'encre disparaît progressivement après l'écriture, ce qui permet de réutiliser les cahiers plusieurs fois sans gaspiller de papier. Ils conviennent aux enfants à partir de 3 ans, à la maison ou à la maternelle.",
+  },
 ];
