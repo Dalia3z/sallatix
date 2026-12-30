@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CatalogPage from "@/app/(fr)/products/(list)/page";
+import { CatalogPage } from "@/app/_catalog/catalog-page";
 
 export const revalidate = 300;
 
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ArabicCatalog(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  return <CatalogPage locale="ar" searchParams={props.searchParams} />;
+export default function ArabicCatalog() {
+  // No searchParams: the bare Arabic catalogue is prerendered. Anything with a
+  // query string is rewritten to /ar/lister by middleware.
+  return <CatalogPage locale="ar" searchParams={Promise.resolve({})} />;
 }
