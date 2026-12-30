@@ -45,4 +45,8 @@ export const STUDIO_IMAGES: ReadonlyArray<{ slug: string; files: readonly string
   { slug: "ruban-led-rgb-5-m-avec-telecommande", files: ["ruban-led-rgb-5-m-avec-telecommande-1.png", "ruban-led-rgb-5-m-avec-telecommande-2.png", "ruban-led-rgb-5-m-avec-telecommande-3.png", "ruban-led-rgb-5-m-avec-telecommande-4.png"] },
   { slug: "tondeuse-professionnelle-kemei-km-034", files: ["tondeuse-professionnelle-kemei-km-034-1.png", "tondeuse-professionnelle-kemei-km-034-2.png", "tondeuse-professionnelle-kemei-km-034-3.png", "tondeuse-professionnelle-kemei-km-034-4.png"] },
   { slug: "rape-multifonction-en-acier-inoxydable-1-m", files: ["rape-multifonction-en-acier-inoxydable-1-m-1.png", "rape-multifonction-en-acier-inoxydable-1-m-2.png", "rape-multifonction-en-acier-inoxydable-1-m-3.png", "rape-multifonction-en-acier-inoxydable-1-m-4.png"] },
+  { slug: "coffret-secret-en-forme-de-livre", files: ["coffret-secret-en-forme-de-livre-1.png", "coffret-secret-en-forme-de-livre-2.png", "coffret-secret-en-forme-de-livre-3.png", "coffret-secret-en-forme-de-livre-4.png"] },
+  { slug: "anti-peluches-reutilisable", files: ["anti-peluches-reutilisable-1.png", "anti-peluches-reutilisable-2.png", "anti-peluches-reutilisable-3.png", "anti-peluches-reutilisable-4.png"] },
+  { slug: "montre-homme-en-cuir-avec-briquet-integre", files: ["montre-homme-en-cuir-avec-briquet-integre-1.png", "montre-homme-en-cuir-avec-briquet-integre-2.png", "montre-homme-en-cuir-avec-briquet-integre-3.png", "montre-homme-en-cuir-avec-briquet-integre-4.png"] },
+  { slug: "correcteur-de-posture", files: ["correcteur-de-posture-1.png"] },
 ];
