@@ -1,4 +1,5 @@
-import { productDescriptionsAr, productDescriptionsFr } from "@/lib/i18n/product-names-ar";
+import { productDescriptionsFr } from "@/lib/i18n/product-names-ar";
+import { arabicDescription } from "@/lib/i18n/catalog-ar";
 import { SPEC_KEYS, specsFor } from "@/lib/catalog/product-specs";
 
 /**
@@ -54,7 +55,7 @@ export function isIndexable(slug: string, stored: string | null | undefined): bo
  * becomes indexable with no other change the moment that is written.
  */
 export function hasArabicDescription(slug: string): boolean {
-  return (productDescriptionsAr[slug]?.trim().length ?? 0) >= MIN_DESCRIPTION_CHARS;
+  return (arabicDescription(slug)?.trim().length ?? 0) >= MIN_DESCRIPTION_CHARS;
 }
 
 export function isArabicIndexable(slug: string, stored: string | null | undefined): boolean {

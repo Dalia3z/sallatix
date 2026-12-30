@@ -15,8 +15,43 @@ import type { Locale } from "@/lib/i18n";
 import {
   productDescriptionsAr,
   productDescriptionsFr,
+  productKeyBySlug,
   productNamesAr,
 } from "./product-names-ar";
+
+/** A product with the identities the Arabic tables are keyed by. */
+export interface KeyedProduct extends Translatable {
+  id?: string;
+  codSku?: string | null;
+  herodropSku?: string | null;
+}
+
+const COLLISION_SUFFIX = /-[0-9a-f]{6}$/;
+
+/** The part of a slug a re-creation keeps: the slug without its collision suffix. */
+export function slugFamily(slug: string): string {
+  return slug.replace(COLLISION_SUFFIX, "");
+}
+
+/**
+ * The key the Arabic tables hold for a product.
+ *
+ * The database's own answer first, because it was taken from the row itself;
+ * then the supplier SKUs; then the slug family, which is what a re-created
+ * product keeps; then the id; then the raw slug.
+ */
+export function arabicKey(product: KeyedProduct): string {
+  const known = productKeyBySlug[product.slug];
+  if (known) return known;
+  if (product.codSku) return product.codSku;
+  if (product.herodropSku) return product.herodropSku;
+  return slugFamily(product.slug);
+}
+
+/** The same key, from a slug alone. Used where only the slug is at hand. */
+export function arabicKeyForSlug(slug: string): string {
+  return productKeyBySlug[slug] ?? slugFamily(slug);
+}
 
 export interface Translatable {
   slug: string;
@@ -57,8 +92,12 @@ export function categoryDescription(locale: Locale, category: Translatable): str
 }
 
 /** The Arabic name of a product, or the French one when it has none yet. */
-export function productNameAr(product: Translatable): string {
-  return productNamesAr[product.slug] ?? product.name;
+export function productNameAr(product: KeyedProduct): string {
+  return (
+    productNamesAr[arabicKey(product)] ??
+    productNamesAr[slugFamily(product.slug)] ??
+    product.name
+  );
 }
 
 /** The product's name in the page's language. */
@@ -82,7 +121,20 @@ export function productDescriptionFr(slug: string, stored: string | null): strin
 
 /** The Arabic description of a product, or null when there is none. */
 export function productDescriptionAr(slug: string): string | null {
-  return productDescriptionsAr[slug] ?? null;
+  return arabicDescription(slug);
+}
+
+/**
+ * The Arabic description of a product, resolved by its stable key and then by
+ * the slug family, so a product re-created without its supplier SKU still finds
+ * the copy written for it.
+ */
+export function arabicDescription(slug: string): string | null {
+  return (
+    productDescriptionsAr[arabicKeyForSlug(slug)] ??
+    productDescriptionsAr[slugFamily(slug)] ??
+    null
+  );
 }
 
 /** The name of a category in the page's language. */
