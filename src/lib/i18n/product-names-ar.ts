@@ -595,6 +595,16 @@ export const productNamesAr: Record<string, string> = {
   "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام + سروال التعلم",
   "tondeuse-5-en-1-rechargeable": "ماكينة حلاقة 5 في 1 قابلة للشحن",
   "hub-usb-c-8-en-1": "موزع USB-C بثمانية منافذ",
+  "ganoderma-noir-en-gelules": "غانوديرما سوداء في كبسولات",
+  "complement-detox-intime": "مكمل ديتوكس للعناية الحميمة",
+  "complement-detox-metux": "مكمل ديتوكس ميتوكس",
+  "complement-detox-parasites": "مكمل ديتوكس للطفيليات",
+  "complement-thermogenique-brule-graisse": "مكمل حراري لحرق الدهون",
+  "gommes-aux-pheromones-pour-femme": "حلوى مطاطية بالفيرومونات للنساء",
+  "cric-hydraulique-electrique-pour-voiture": "رافعة هيدروليكية كهربائية للسيارة",
+  "parure-collier-geometrique-triangle": "طقم قلادة هندسية بشكل مثلثات",
+  "cle-multifonction-pour-siphon-et-robinet": "مفتاح متعدد الاستخدامات للسيفون والصنابير",
+  "mini-lampe-torche-porte-cles-cob": "مصباح COB صغير بسلسلة مفاتيح",
 };
 
 /** Arabic product descriptions. */
@@ -890,7 +900,6 @@ export const productDescriptionsAr: Record<string, string> = {
   "685EB6F32FE1C": "مرطب هواء بتصميم قنديل البحر وتيتانيك. يعمل على ترطيب الهواء ويوضع في غرف النوم والمكاتب.",
   "690A0A94C1371": "ساعة يد للرجال، يرد هذا المنتج ضمن فئة الإكسسوارات، قسم الرجال. لا تتوفر أي تفاصيل أخرى عن هذا الموديل.",
   "6894BAA6AC6E9": "مرطب هواء مستوحى تصميمه من قنديل البحر وسفينة تيتانيك، يعمل على ترطيب جو المكان. يمكن وضعه في غرفة النوم أو المكتب.",
-  "67589EFFC49E5": "جهاز Jellyfish Humidifier Titanic هو مرطب هواء بتصميم مستوحى من قنديل البحر وسفينة تيتانيك. يقوم بترطيب الهواء ويُستخدم في غرف النوم والمكاتب. يجمع في شكله بين الجانب الجمالي ووظيفة الترطيب.",
   "PROIQWBIQ1BMF": "Masseur de nuque et d'épaules Veaxa هو جهاز لتدليك الرقبة والكتفين. ويُعرض المنتج باسم Veaxa.",
   "6985Q647D1037": "هذا الجهاز مرطب هواء مستوحى تصميمه من قنديل البحر وسفينة تيتانيك. يعمل على ترطيب جو الغرفة ويناسب غرف النوم والمكاتب.",
   "69550300338A1": "هذا المنتج هو مرطب هواء بتصميم مستوحى من قنديل البحر وسفينة تيتانيك. يقوم بترطيب الهواء ويُستعمل في غرف النوم والمكاتب.",
