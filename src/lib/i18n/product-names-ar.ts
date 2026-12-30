@@ -582,6 +582,8 @@ export const productNamesAr: Record<string, string> = {
   "pack-jardin-arroseur-oscillant-4-jets-repartiteur-de-tuyau-718c43": "باقة الحديقة: رشاش 4 اتجاهات + موزع أنبوب",
   "pack-sport-maison-sangle-de-yoga-bandes-de-resistance": "باقة الرياضة فالدار: حزام يوغا + أحزمة مقاومة لتمارين العقلة",
   "pack-apprentissage-bebe-urinoir-mural-culotte-d-apprentissage": "باقة تعلم الطفولة: مبولة الحمام + سروال التعلم",
+  "tondeuse-5-en-1-rechargeable-9c6c1c": "ماكينة حلاقة 5 في 1 قابلة للشحن",
+  "hub-usb-c-8-en-1-5a1fbe": "موزع USB-C بثمانية منافذ",
 };
 
 /**
@@ -1161,6 +1163,8 @@ export const productDescriptionsAr: Record<string, string> = {
   "parure-collier-geometrique-triangle": "قلادة بتعليقات مثلثة متراكبة على سلسلة رفيعة ذهبية. تُرتدى وحدها أو فوق بعضها مع غيرها.",
   "cle-multifonction-pour-siphon-et-robinet": "مفتاح متعدد الاستخدامات برؤوس بأحجام مختلفة لفكّ السيفونات والصنابير والصواميل الصعبة الوصول.",
   "mini-lampe-torche-porte-cles-cob": "مصباح COB صغير قابل لإعادة الشحن عبر USB يُعلَّق على سلسلة المفاتيح، مع فتاحة قناني وقاعدة مغناطيسية.",
+  "tondeuse-5-en-1-rechargeable-9c6c1c": "ماكينة حلاقة كهربائية لاسلكية بخمسة ملحقات قابلة للتبديل، للحية والشعر والأنف والأذنين. تأتي في علبة، وتُستعمل في البيت كما في السفر. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
+  "hub-usb-c-8-en-1-5a1fbe": "موزع USB-C بثمانية منافذ يحوّل منفذاً واحداً إلى عدة منافذ لتوصيل شاشة HDMI وذاكرة USB وبطاقة ذاكرة وكابل شحن حاسوب محمول. هيكل من الألمنيوم مع كابل مدمج. التوصيل مشمول إلى جميع أنحاء المغرب، والدفع عند التسليم.",
 };
 
 /**
