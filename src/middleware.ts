@@ -35,18 +35,6 @@ export function middleware(request: NextRequest): NextResponse {
     }
   }
 
-  // A catalogue URL carrying a query is a filtered view: hand it to the dynamic
-  // route, keeping the address the visitor followed. The bare catalogue stays on
-  // its prerendered page, which is what makes it cacheable at the edge.
-  if (search) {
-    const listing = pathname.match(/^\/(ar\/)?products\/?$/);
-    if (listing) {
-      const url = request.nextUrl.clone();
-      url.pathname = listing[1] ? "/ar/lister" : "/lister";
-      return NextResponse.rewrite(url);
-    }
-  }
-
   // Keep the query string on the way through, so a filtered listing survives.
   if (search && pathname === "/ar") {
     const url = request.nextUrl.clone();
@@ -58,5 +46,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/", "/products", "/ar/products", "/categories/:path*", "/ar/categories/:path*"],
+  matcher: ["/", "/categories/:path*", "/ar/categories/:path*"],
 };
