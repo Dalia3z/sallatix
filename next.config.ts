@@ -206,29 +206,13 @@ const nextConfig: NextConfig = {
         ],
       })),
       /**
-       * The catalogue listing and the two home pages, at the edge.
+       * The two home pages, in the browser cache.
        *
-       * /products reads its filters from the query string, and that is what
-       * makes Next render it per request and mark it `private, no-store`: no
-       * edge cache at all, so the first visitor after a quiet spell paid the
-       * whole render for a page that is identical for everybody (2.9s
-       * measured). Nothing in that HTML is per-user: the cart count and the
-       * account link come from /api/session in the browser, which is why the
-       * shell could be made session-free in the first place.
-       *
-       * A minute at the edge, refreshed behind the visitor for an hour after
-       * that, so an idle catalogue is served from cache while it rebuilds
-       * rather than making the next visitor wait for the rebuild.
+       * They are prerendered and the CDN already holds them, but Next marks them
+       * `max-age=0, must-revalidate`, so a returning visitor still spent a round
+       * trip revalidating a page they already had. A minute of browser cache,
+       * refreshed in the background, costs nothing and removes that wait.
        */
-      ...["/products", "/ar/products"].map((source) => ({
-        source,
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=30, s-maxage=60, stale-while-revalidate=3600",
-          },
-        ],
-      })),
       ...["/", "/ar"].map((source) => ({
         source,
         headers: [
