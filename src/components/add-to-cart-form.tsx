@@ -73,7 +73,7 @@ export function AddToCartForm({
         <button
           type="submit"
           disabled={pending || soldOut}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-sm border border-ink/15 px-4 text-body font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-out-quad hover:border-ink/30 hover:bg-sand-100 active:translate-y-px disabled:opacity-60"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-sm border border-ink/15 px-4 text-body font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-out-quad hover:border-ink/30 hover:bg-sand-100 active:scale-[0.985] active:border-ink/40 active:bg-sand-200 active:duration-0 disabled:opacity-60"
         >
           {pending ? (
             <>

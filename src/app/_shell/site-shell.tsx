@@ -125,6 +125,13 @@ export async function SiteShell({
       }
     >
       <body className="flex min-h-screen flex-col antialiased">
+        {/* Without JavaScript, a streamed route stays exactly as the server sent
+            it: the real page inside a hidden boundary, the loader on screen
+            forever. These two rules are the whole fallback - they cost nothing
+            when scripting is on, because a browser with it never applies them. */}
+        <noscript>
+          <style>{`[id^="S:"][hidden]{display:block!important}[data-page-loader]{display:none!important}`}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

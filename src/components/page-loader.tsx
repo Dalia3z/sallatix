@@ -14,6 +14,7 @@ export function PageLoader({ label = "Chargement…" }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
+      data-page-loader=""
       className="flex min-h-[55vh] items-center justify-center px-4 py-24"
     >
       <BrandLoader className="h-9 w-9 text-brand-600" />

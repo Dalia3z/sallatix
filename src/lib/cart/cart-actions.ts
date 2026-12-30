@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { isAdminRole } from "@/lib/auth/permissions";
@@ -61,7 +63,8 @@ export async function addToCartAction(
   _prev: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
-  const t = getT(await requestLocale());
+  const locale = await requestLocale();
+  const t = getT(locale);
   const parsed = addSchema.safeParse({
     productId: formData.get("productId"),
     variantId: formData.get("variantId") || undefined,
@@ -82,6 +85,17 @@ export async function addToCartAction(
 
   revalidatePath("/cart");
   revalidatePath("/", "layout");
+
+  // A visitor whose JavaScript has not arrived yet submits this form the plain
+  // way: the browser posts the whole form and waits for a whole page back, with
+  // no pending state on screen to look at. Send that submit to the cart instead,
+  // so the wait ends somewhere useful and the browser's own progress indicator
+  // covers it. A hydrated submit carries Next-Action and keeps its in-place
+  // "Ajouté", which is why the check is the header and not the form data.
+  if (!(await headers()).has("next-action")) {
+    redirect(locale === "ar" ? "/ar/cart" : "/cart");
+  }
+
   return { ok: true };
 }
 
