@@ -89,7 +89,7 @@ function pageHref(page: number, queryString: string): string {
   return `/products?${params.toString()}`;
 }
 
-export async function CatalogPage({
+export default async function CatalogPage({
   locale = "fr",
   searchParams,
 }: {
@@ -251,5 +251,3 @@ export async function CatalogPage({
     </main>
   );
 }
-
-export default CatalogPage;
