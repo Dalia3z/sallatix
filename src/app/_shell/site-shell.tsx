@@ -130,7 +130,7 @@ export async function SiteShell({
             forever. These two rules are the whole fallback - they cost nothing
             when scripting is on, because a browser with it never applies them. */}
         <noscript>
-          <style>{`body>div[hidden],div[id^="S:"][hidden]{display:block!important}[data-page-loader]{display:none!important}`}</style>
+          <style>{`@layer base{div[id^="S:"][hidden],div[hidden]:has(> [id^="S:"]){display:block!important}[data-page-loader]{display:none!important}}`}</style>
         </noscript>
         <script
           type="application/ld+json"
