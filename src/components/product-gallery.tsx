@@ -393,7 +393,6 @@ export function ProductGallery({
           alt={locale === "ar" ? name : (current.altText ?? name)}
           fill
           sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 600px"
-          quality={90}
           priority
           className="object-cover"
         />

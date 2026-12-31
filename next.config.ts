@@ -154,31 +154,35 @@ const nextConfig: NextConfig = {
     ],
   },
   images: {
-    // Hero photos are photographic backgrounds behind a scrim; 60 is
-    // indistinguishable from 75 at those sizes and about a third lighter.
-    // Next only serves a quality that is listed here. 90 was listed and never
-    // requested, and every quality multiplies the transformation count.
-    // 90 is the gallery: the product photo is the thing a buyer zooms into, and
-    // at full screen the difference between 75 and 90 is visible on a matte
-    // black box and on brushed metal. Cards and heroes stay at 60/75.
-    qualities: [60, 75, 90],
-    // Vercel's Hobby plan includes 5,000 image transformations a month, and
-    // every distinct (source, width, quality, format) is one of them. The
-    // defaults offer sixteen widths; the layout uses six. These are the widths
-    // the markup actually asks for: the hero at 640 on a phone and 1920 on a
-    // desktop, product cards at 64, 128, 256 and 384.
-    deviceSizes: [640, 1080, 1920],
-    imageSizes: [64, 128, 256, 384],
+    // One quality for the whole shop. A transformation is billed per
+    // (source, width, quality, format) combination, so every quality in this
+    // list is a second copy of every photo. 75 is the default Next asks for
+    // and it is what the cards, the gallery and the shelves all request now:
+    // the gallery used to ask for 90, which doubled its variants for a
+    // difference nobody could see at the 600px the photo is shown at.
+    qualities: [75],
+    // Vercel's Hobby plan includes 5,000 image transformations a rolling 30
+    // days, and the catalogue is 571 products and 1,092 photos: the widths a
+    // page lists in its srcset are not free, because a real mix of phones,
+    // tablets and desktops ends up asking for most of them. The defaults offer
+    // sixteen; seven were listed here. These three are the ones the layout
+    // actually needs: 384 for a card on a phone (45vw of a 390px screen at 2x),
+    // 640 for a card on a phone at 3x and on a tablet, 1080 for the product
+    // gallery and the wide crop on the product page. The hero used to pull a
+    // 1920; it is a file in `public/hero` now, so 1920 is gone.
+    deviceSizes: [640, 1080],
+    imageSizes: [384],
     // A transformed variant stays valid as long as its source does, and a new
     // upload always gets a new key in R2, so a year is safe and stops the
     // optimizer re-doing the same work every few hours.
     minimumCacheTTL: 31536000,
-    // AVIF first, WebP as the fallback. The browser's Accept header decides,
-    // so a client that cannot read AVIF still gets the WebP it got before. A
-    // photographic hero is where AVIF earns its keep: roughly half the bytes of
-    // the same WebP at the same visual quality, which is the LCP byte cost of
-    // the uncropped phone hero.
-    formats: ["image/avif", "image/webp"],
+    // WebP only. AVIF is smaller per file, but it is a second cache entry for
+    // every photo, and the transformation budget is the thing that ran out: at
+    // three widths the whole catalogue is 3,276 variants in WebP against 6,552
+    // in both formats. A card is 21KB as WebP and the gallery photo 62KB, and
+    // the one image where the last byte matters - the hero - is served as AVIF
+    // from `public/hero`, outside the optimizer entirely.
+    formats: ["image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
       ...r2RemotePatterns(),

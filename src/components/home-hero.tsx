@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Link } from "@/components/locale-link";
 import { useEffect, useState } from "react";
 import { IconArrowRight, IconCash, IconReturn, IconTruck } from "@/components/icons";
@@ -27,10 +26,56 @@ import { useLocale, useT } from "@/components/locale-provider";
  *  - the phone photo is in flow at a fixed 4:5 ratio and the desktop photo is
  *    absolutely positioned, so nothing moves when they load: CLS 0.
  */
-const IMG_BASE = "https://pub-d1b8352f0d05427888cd891ad28745e4.r2.dev/hero";
-const HERO_QUALITY = 60;
+const HERO_BASE = "/hero";
 const ROTATE_MS = 6500;
 const WARM_DELAY_MS = 2500;
+
+/**
+ * One hero photo, served as two files from `public/hero` instead of through the
+ * image optimizer.
+ *
+ * The optimizer was the only thing on this page that could run out. It builds a
+ * variant per (source, width, quality, format), and the Hobby plan includes
+ * 5,000 of them a rolling 30 days for the whole catalogue; a hero is also the
+ * one photo where the browser asks for the largest width, which is why 1920 had
+ * to stay in the ladder for every product photo too. These six files are cut
+ * once from the originals in R2 - 800x1000 for the phone, 1920x800 for the
+ * desktop - and committed, so the largest thing on the page costs no
+ * transformation, cannot come back as a 402, and stays sharp on a retina
+ * desktop. Replacing a hero photo now means replacing these files.
+ *
+ * AVIF first, WebP for the browsers that cannot read it (iOS 16.3 and older).
+ * `contents` keeps the wrapper out of the layout, so the <img> is positioned by
+ * the frame around it exactly as the Next image was.
+ */
+function HeroPhoto({
+  slug,
+  crop,
+  className,
+  eager = false,
+}: {
+  slug: string;
+  crop: "mobile" | "desktop";
+  className: string;
+  eager?: boolean;
+}) {
+  return (
+    <picture className="contents">
+      <source srcSet={`${HERO_BASE}/${slug}-${crop}.avif`} type="image/avif" />
+      <source srcSet={`${HERO_BASE}/${slug}-${crop}.webp`} type="image/webp" />
+      <img
+        src={`${HERO_BASE}/${slug}-${crop}.webp`}
+        alt=""
+        width={crop === "mobile" ? 800 : 1920}
+        height={crop === "mobile" ? 1000 : 800}
+        className={className}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        decoding="async"
+      />
+    </picture>
+  );
+}
 
 export function HomeHero() {
   const t = useT();
@@ -88,16 +133,24 @@ export function HomeHero() {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* The desktop crop is lazy so a phone never downloads it, but that also
-          means the first desktop paint waits for the image optimiser to build
-          it. This preload is scoped to the desktop breakpoint, so each viewport
-          asks for exactly one hero photo, and it starts before the carousel's
-          own script runs. */}
+      {/* The phone photo is the LCP element there, and the desktop crop is the
+          LCP on a wide screen. Both are files now, so each viewport preloads
+          exactly one of them and neither waits on the optimizer. The AVIF type
+          means a browser that cannot read it ignores the preload instead of
+          fetching a file it will not use. */}
+      <link
+        rel="preload"
+        as="image"
+        media="(max-width: 767px)"
+        type="image/avif"
+        href={`${HERO_BASE}/${SLIDES[0].slug}-mobile.avif`}
+      />
       <link
         rel="preload"
         as="image"
         media="(min-width: 768px)"
-        href={`/_next/image?url=${encodeURIComponent(`${IMG_BASE}/${SLIDES[0].slug}-desktop.png`)}&w=1080&q=${HERO_QUALITY}`}
+        type="image/avif"
+        href={`${HERO_BASE}/${SLIDES[0].slug}-desktop.avif`}
       />
 
       {/* ---- the photo ---- */}
@@ -108,28 +161,18 @@ export function HomeHero() {
         {/* Phone: one 4:5 frame, the rest cross-fade inside it. */}
         <div className="relative md:hidden">
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
-            <Image
-              src={`${IMG_BASE}/${SLIDES[0].slug}-mobile.png`}
-              alt=""
-              width={800}
-              height={1000}
-              sizes="100vw"
-              quality={HERO_QUALITY}
-              priority
-              fetchPriority="high"
+            <HeroPhoto
+              slug={SLIDES[0].slug}
+              crop="mobile"
+              eager
               className="h-full w-full object-cover"
             />
             {SLIDES.map((slide, i) =>
               i === 0 || !warm ? null : (
-                <Image
+                <HeroPhoto
                   key={slide.slug}
-                  src={`${IMG_BASE}/${slide.slug}-mobile.png`}
-                  alt=""
-                  width={800}
-                  height={1000}
-                  sizes="100vw"
-                  quality={HERO_QUALITY}
-                  loading="lazy"
+                  slug={slide.slug}
+                  crop="mobile"
                   className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out-soft ${
                     i === index ? "opacity-100" : "opacity-0"
                   }`}
@@ -141,26 +184,18 @@ export function HomeHero() {
 
         {/* Desktop: the wide crop, bled to the right edge of the window. */}
         <div className="relative hidden h-full overflow-hidden bg-surface md:block md:rounded-s-lg">
-          <Image
-            src={`${IMG_BASE}/${SLIDES[0].slug}-desktop.png`}
-            alt=""
-            fill
-            sizes="(min-width: 768px) 54vw, 100vw"
-            quality={HERO_QUALITY}
-            loading="lazy"
-            className="object-cover"
+          <HeroPhoto
+            slug={SLIDES[0].slug}
+            crop="desktop"
+            className="absolute inset-0 h-full w-full object-cover"
           />
           {SLIDES.map((slide, i) =>
             i === 0 || !warm ? null : (
-              <Image
+              <HeroPhoto
                 key={slide.slug}
-                src={`${IMG_BASE}/${slide.slug}-desktop.png`}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 54vw, 100vw"
-                quality={HERO_QUALITY}
-                loading="lazy"
-                className={`object-cover transition-opacity duration-700 ease-out-soft ${
+                slug={slide.slug}
+                crop="desktop"
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out-soft ${
                   i === index ? "opacity-100" : "opacity-0"
                 }`}
               />

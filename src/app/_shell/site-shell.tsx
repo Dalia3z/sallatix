@@ -125,6 +125,25 @@ export async function SiteShell({
       }
     >
       <body className="flex min-h-screen flex-col antialiased">
+        {/* When the image optimizer's monthly allowance is gone, Vercel answers
+            a variant it has not cached with a 402 instead of a picture, and the
+            browser paints the alt text: on a shop that is a product with no
+            photo. The allowance is a rolling 30 days, so it can come back in
+            the middle of a busy week even with the widths and formats in
+            next.config.ts cut to the bone.
+
+            This listener is the whole safety net: when an optimizer URL fails,
+            it puts the original file back in the same <img>. The photo a buyer
+            sees is then the full-size original from R2 rather than nothing -
+            heavier than a variant, which is the right trade for a shop. It is
+            capture-phase because image errors do not bubble, and it runs before
+            any image in the page can load because it is the first thing in the
+            body. One listener for the whole site, no component changed. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG"||t.dataset.rawFallback)return;var s=t.currentSrc||t.src||"";var m=/[?&]url=([^&]+)/.exec(s);if(!m)return;t.dataset.rawFallback="1";try{var u=decodeURIComponent(m[1]);t.removeAttribute("srcset");t.removeAttribute("sizes");t.src=u;}catch(_){}},true);})();`,
+          }}
+        />
         {/* Without JavaScript, a streamed route stays exactly as the server sent
             it: the real page inside a hidden boundary, the loader on screen
             forever. These two rules are the whole fallback - they cost nothing
