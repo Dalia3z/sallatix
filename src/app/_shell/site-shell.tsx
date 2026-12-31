@@ -4,6 +4,7 @@ import { LocaleProvider } from "@/components/locale-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { SiteChrome } from "@/components/site-chrome";
+import { GoogleAnalytics } from "@/components/google-analytics";
 import { TopProgressBar } from "@/components/top-progress-bar";
 import { listNavCategories } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/i18n/catalog-ar";
@@ -174,6 +175,10 @@ export async function SiteShell({
           <div>{children}</div>
           <SiteFooter locale={locale} />
           <WhatsAppFloat />
+          {/* One tag for both languages: the French and Arabic trees share this
+              document, so a page is measured whichever door the visitor used.
+              It loads after the page is interactive and never blocks the paint. */}
+          <GoogleAnalytics />
         </LocaleProvider>
       </body>
     </html>
