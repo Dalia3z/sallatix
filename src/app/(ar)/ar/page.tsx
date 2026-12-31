@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Home from "@/app/(fr)/page";
+import { siteSocial } from "@/lib/seo/social";
 
 // Same caching as the French home: built once, rebuilt in the background.
 export const revalidate = 300;
@@ -20,7 +21,9 @@ export const metadata: Metadata = {
     description:
       "صحة، منزل، هواتف ورياضة بأسعار بالدرهم. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
     url: "/ar",
+    images: siteSocial().images,
   },
+  twitter: siteSocial().twitter,
 };
 
 export default function ArabicHome() {

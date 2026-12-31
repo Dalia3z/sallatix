@@ -6,6 +6,7 @@ import {
 import { getActiveCategoryBySlug } from "@/lib/catalog/queries";
 import { categoryNameAr } from "@/lib/i18n/catalog-ar";
 import { notFound } from "next/navigation";
+import { siteSocial } from "@/lib/seo/social";
 
 /** The Arabic mirror of a category's later pages. */
 export const revalidate = 300;
@@ -49,7 +50,9 @@ export async function generateMetadata({
       title,
       description,
       url: `/ar/categories/${category.slug}/page/${n}`,
-    },
+    images: siteSocial().images,
+  },
+  twitter: siteSocial().twitter,
   };
 }
 

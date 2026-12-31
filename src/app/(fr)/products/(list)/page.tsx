@@ -11,6 +11,7 @@ import { ProductFilters, type FilterParams } from "../_components/filters";
 import { FiltersDrawer } from "../_components/filters-drawer";
 import { InfiniteProducts } from "../_components/infinite-products";
 import { SortControl } from "../_components/sort-control";
+import { siteSocial } from "@/lib/seo/social";
 
 export async function generateMetadata({
   searchParams,
@@ -74,7 +75,9 @@ export async function generateMetadata({
       description:
         "Tout le catalogue Sallatix à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.",
       url: "/products",
-    },
+    images: siteSocial().images,
+  },
+  twitter: siteSocial().twitter,
   };
 }
 

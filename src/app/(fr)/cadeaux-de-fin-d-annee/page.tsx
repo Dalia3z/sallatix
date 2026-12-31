@@ -4,6 +4,7 @@ import { ProductTile } from "@/components/product-tile";
 import { getProductsBySlugs } from "@/lib/catalog/queries";
 import { GIFT_COLLECTION } from "@/lib/catalog/gift-collection";
 import { getT, type Locale } from "@/lib/i18n";
+import { siteSocial } from "@/lib/seo/social";
 
 /**
  * The end-of-year gift collection.
@@ -35,7 +36,9 @@ export const metadata: Metadata = {
     title: `${GIFT_COLLECTION.fr.name} au Maroc`,
     description: GIFT_COLLECTION.fr.description,
     url: PATH,
+    images: siteSocial().images,
   },
+  twitter: siteSocial().twitter,
   // Same treatment as an indexable product page: said out loud, not left to the
   // crawler's default.
   robots: { index: true, follow: true },

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CategoryView } from "@/app/(fr)/categories/[slug]/page";
 import { getActiveCategoryBySlug, listActiveCategories } from "@/lib/catalog/queries";
 import { categoryNameAr } from "@/lib/i18n/catalog-ar";
+import { siteSocial } from "@/lib/seo/social";
 
 export const revalidate = 300;
 
@@ -44,7 +45,9 @@ export async function generateMetadata({
       title,
       description,
       url: `/ar/categories/${category.slug}`,
-    },
+    images: siteSocial().images,
+  },
+  twitter: siteSocial().twitter,
   };
 }
 

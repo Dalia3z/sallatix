@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CatalogPage from "@/app/(fr)/products/(list)/page";
+import { siteSocial } from "@/lib/seo/social";
 
 export const revalidate = 300;
 
@@ -23,7 +24,9 @@ export const metadata: Metadata = {
     description:
       "كل منتجات Sallatix بأسعار بالدرهم. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
     url: "/ar/products",
+    images: siteSocial().images,
   },
+  twitter: siteSocial().twitter,
 };
 
 export default function ArabicCatalog(props: {

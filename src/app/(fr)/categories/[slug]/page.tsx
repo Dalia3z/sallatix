@@ -11,6 +11,7 @@ import { getT, type Locale } from "@/lib/i18n";
 import { categoryName, localizedProductName } from "@/lib/i18n/catalog-ar";
 import { TrackCategory } from "@/components/track-view";
 import {
+import { siteSocial } from "@/lib/seo/social";
   breadcrumbJsonLd,
   itemListJsonLd,
   serializeJsonLd,
@@ -92,7 +93,9 @@ export async function categoryMetadata(slug: string, page = 1): Promise<Metadata
       title,
       description,
       url: canonical,
-    },
+    images: siteSocial().images,
+  },
+  twitter: siteSocial().twitter,
   };
 }
 
