@@ -87,16 +87,24 @@ export async function pushOrderToHerodrop(orderId: string): Promise<HerodropPush
   });
 
   const city = await canonicalCity(address.city);
+  // When the town is not in their table, their API keeps our text only as a
+  // note and sends the parcel to its default city. Putting the buyer's own
+  // words in the address as well is what the courier reads, so the parcel still
+  // goes where the buyer lives.
+  const street = [address.line1, address.line2, address.region].filter(Boolean).join(", ");
   if (!city.matched) {
     console.warn(`[herodrop] city "${address.city}" is not in their city table; sending the buyer's text`);
   }
+  const customerAddress = city.matched
+    ? street
+    : [street, address.city.trim()].filter(Boolean).join(", ");
 
   try {
     const answer = await createOrder({
       customer_name: address.recipientName?.trim() || "Client Sallatix",
       customer_phone: localMoroccanPhone(address.phone ?? ""),
       city: city.sent,
-      customer_address: [address.line1, address.line2, address.region].filter(Boolean).join(", "),
+      customer_address: customerAddress,
       total_amount: money(order.totalMinor),
       notes: `Sallatix ${order.reference}`,
       // Their dedupe key: the same reference can never become two orders.

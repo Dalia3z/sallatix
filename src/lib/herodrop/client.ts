@@ -265,18 +265,55 @@ export function normalizeCityName(raw: string): string {
 }
 
 /**
+ * The same town written two ways. Buyers type "Sidi Yahia du Gharb"; HeroDrop's
+ * table says "Sidi Yahya El Gharb". The pair is the whole difference, and an
+ * unmatched city is not harmless: their API falls back to its default city
+ * (Rabat), which changes the delivery fee and the courier's destination.
+ */
+const CITY_WORD_ALIASES: Record<string, string> = {
+  yahia: "yahya",
+  casa: "casablanca",
+};
+
+/** Joining words that carry no town: "du", "el", "de", "al"... */
+const CITY_CONNECTORS = new Set(["du", "de", "des", "el", "la", "le", "les", "al", "a", "d", "l"]);
+
+function cityWords(raw: string): string[] {
+  return normalizeCityName(raw)
+    .split(" ")
+    .filter((word) => word.length > 0 && !CITY_CONNECTORS.has(word))
+    .map((word) => CITY_WORD_ALIASES[word] ?? word)
+    .sort();
+}
+
+/** Same set of words, order and connectors aside. "sidi yahia du gharb" = "Sidi Yahya El Gharb". */
+function sameCityWords(a: string, b: string): boolean {
+  const left = cityWords(a);
+  const right = cityWords(b);
+  return left.length > 0 && left.length === right.length && left.every((word, index) => word === right[index]);
+}
+
+/**
  * The city as HeroDrop spells it. Their list is the authority on which towns
  * they deliver to; when the buyer's text is not in it, their own text is sent
  * unchanged rather than a guess - the order is then still visible to the seller
  * with a city they can correct in the dashboard.
+ *
+ * Matching is exact first, then word-for-word with connectors and the known
+ * spelling pairs ignored. That second pass is deliberately narrow: every word
+ * has to line up, so "sidi yahya zaer" can never be taken for "Sidi Yahya El
+ * Gharb", and two towns that answer to the same words are left unmatched
+ * rather than guessed between.
  */
 export async function canonicalCity(raw: string): Promise<{ matched: boolean; sent: string }> {
   const wanted = normalizeCityName(raw);
   if (!wanted) return { matched: false, sent: raw.trim() };
   try {
     const cities = await listCities();
-    const match = cities.find((city) => normalizeCityName(city.name) === wanted);
-    if (match) return { matched: true, sent: match.name };
+    const exact = cities.find((city) => normalizeCityName(city.name) === wanted);
+    if (exact) return { matched: true, sent: exact.name };
+    const candidates = cities.filter((city) => sameCityWords(city.name, raw));
+    if (candidates.length === 1) return { matched: true, sent: candidates[0]!.name };
   } catch {
     // Their city list being down must not stop a confirmed order from leaving.
   }
