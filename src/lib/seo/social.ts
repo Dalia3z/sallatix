@@ -4,15 +4,17 @@ import { absoluteUrl } from "@/lib/site-url";
  * The card image for pages that have no picture of their own: the home, the
  * category indexes, the editorial pages.
  *
- * The 1920x800 desktop hero, committed under /hero, so it is on our own domain
- * and cannot depend on an image host a crawler may not reach. Real dimensions
- * are declared, because an unfurler lays the card out before it downloads the
- * file.
+ * A 1200x630 JPEG cut from the desktop hero, committed under /hero, so it is on
+ * our own domain and cannot depend on an image host a crawler may not reach.
+ * JPEG on purpose: WhatsApp drops WebP previews often enough that a shared site
+ * link can arrive with no picture at all, and this is the image most of his
+ * links carry. The page itself keeps the WebP hero. Real dimensions are
+ * declared, because an unfurler lays the card out before it downloads the file.
  */
 export const SITE_SOCIAL_IMAGE = {
-  url: absoluteUrl("/hero/moroccan-marketplace-desktop.webp"),
-  width: 1920,
-  height: 800,
+  url: absoluteUrl("/hero/social-card.jpg"),
+  width: 1200,
+  height: 630,
   alt: "Sallatix – boutique en ligne au Maroc",
 } as const;
 
