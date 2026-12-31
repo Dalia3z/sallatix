@@ -82,7 +82,8 @@ export async function generateMetadata({
     ? [
         {
           url: coverUrl,
-          alt: cover?.altText ?? name,
+          // The page's own language: the stored alt text is French.
+          alt: name,
           ...(coverSize ? { width: coverSize.width, height: coverSize.height } : {}),
         },
       ]
