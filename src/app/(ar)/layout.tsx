@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteShell } from "@/app/_shell/site-shell";
 import { appBaseUrl } from "@/lib/site-url";
+import { siteSocial } from "@/lib/seo/social";
 
 /**
  * The Arabic store.
@@ -27,7 +28,9 @@ export const metadata: Metadata = {
     title: "Sallatix – متجر إلكتروني في المغرب، الدفع عند التسليم",
     description:
       "صحة، منزل، هواتف ورياضة بأسعار بالدرهم. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
+    images: siteSocial().images,
   },
+  twitter: siteSocial().twitter,
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

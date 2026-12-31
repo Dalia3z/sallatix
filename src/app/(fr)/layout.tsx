@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteShell } from "@/app/_shell/site-shell";
 import { appBaseUrl } from "@/lib/site-url";
+import { siteSocial } from "@/lib/seo/social";
 
 export const metadata: Metadata = {
   // Absolute URLs for canonical links and link previews. Without it Next warns
@@ -20,7 +21,9 @@ export const metadata: Metadata = {
     title: "Sallatix – Boutique en ligne au Maroc, paiement à la livraison",
     description:
       "Santé, maison, téléphonie et sport à prix en dirhams. Livraison partout au Maroc, paiement à la livraison.",
+    images: siteSocial().images,
   },
+  twitter: siteSocial().twitter,
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

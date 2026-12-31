@@ -5,7 +5,7 @@ import { getArchivedProductBySlug, getPublicProductBySlug } from "@/lib/catalog/
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { productDescriptionAr, productNameAr } from "@/lib/i18n/catalog-ar";
-import { productMetaDescription } from "@/lib/seo/product-seo";
+import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
 import { isArabicIndexable } from "@/lib/seo/indexability";
 
 export const revalidate = 300;
@@ -75,6 +75,19 @@ export async function generateMetadata({
     150,
   );
 
+  const cover = product.images[0] ?? null;
+  const coverUrl = cover ? productImageUrl(cover.objectKey) : null;
+  const coverSize = coverUrl ? await probeImageSize(coverUrl) : null;
+  const images = coverUrl
+    ? [
+        {
+          url: coverUrl,
+          alt: cover?.altText ?? name,
+          ...(coverSize ? { width: coverSize.width, height: coverSize.height } : {}),
+        },
+      ]
+    : undefined;
+
   return {
     title: `${name} – ${price}`,
     description,
@@ -97,6 +110,16 @@ export async function generateMetadata({
       title: name,
       description,
       url: `/ar/products/${product.slug}`,
+      // The product's own first photo, at its real pixel size: without this the
+      // Arabic link unfurled as the shop logo, which is what a buyer saw when he
+      // shared one in a group.
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: name,
+      description,
+      images: coverUrl ? [coverUrl] : undefined,
     },
   };
 }
