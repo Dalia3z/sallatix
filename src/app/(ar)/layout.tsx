@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   description:
     "متجر إلكتروني مغربي: صحة، منزل، هواتف ورياضة بأسعار بالدرهم. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.",
   applicationName: "Sallatix",
+  // Bing Webmaster Tools, proven by a meta tag rather than a DNS record: the
+  // zone's A and CNAME entries point the shop at Vercel and must not be touched
+  // for a verification. Bing asks for the tag to stay in place to keep the site
+  // verified.
+  verification: { other: { "msvalidate.01": "7B71080EC26E44837D82985D96F147EA" } },
   openGraph: {
     type: "website",
     siteName: "Sallatix",
