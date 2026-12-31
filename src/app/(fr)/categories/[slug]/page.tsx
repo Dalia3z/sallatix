@@ -16,7 +16,6 @@ import {
   serializeJsonLd,
 } from "@/lib/seo/structured-data";
 import { siteSocial } from "@/lib/seo/social";
-import { probeImageSize, productImageUrl } from "@/lib/seo/product-seo";
 
 /**
  * A category page that can rank.
@@ -74,21 +73,6 @@ export async function categoryMetadata(slug: string, page = 1): Promise<Metadata
       ? `${category.productCount} produits ${category.name} à prix en dirhams chez Sallatix. Livraison partout au Maroc, paiement à la livraison.`
       : `${category.name} chez Sallatix : livraison partout au Maroc, paiement à la livraison.`;
 
-  // The category's own first product photo, so a shared link shows what is
-  // actually in the rayon rather than the shop's hero.
-  const firstPage = await listPublicProducts(1, 1, { categorySlug: category.slug });
-  const cover = firstPage.ok ? firstPage.data.items[0]?.images[0] ?? null : null;
-  const coverUrl = cover ? productImageUrl(cover.objectKey) : null;
-  const coverSize = coverUrl ? await probeImageSize(coverUrl) : null;
-  const cardImages = coverUrl
-    ? [
-        {
-          url: coverUrl,
-          alt: cover?.altText ?? category.name,
-          ...(coverSize ? { width: coverSize.width, height: coverSize.height } : {}),
-        },
-      ]
-    : siteSocial().images;
 
   return {
     title,
@@ -110,7 +94,9 @@ export async function categoryMetadata(slug: string, page = 1): Promise<Metadata
       title,
       description,
       url: canonical,
-    images: cardImages,
+    // The same 1200x630 JPEG as the home: a category card shared into WhatsApp
+    // must not arrive as a WebP or as a portrait product shot.
+    images: siteSocial().images,
   },
   twitter: siteSocial().twitter,
   };
