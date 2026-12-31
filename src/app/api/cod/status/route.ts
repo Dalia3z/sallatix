@@ -5,7 +5,11 @@ import { CodApiError, getOrder, listOrders, readOrderStatus, type CodOrder } fro
 /**
  * Refresh the COD status of orders we already pushed.
  *
- * Called by a scheduler (Vercel cron or anything that can send the header).
+ * Runs on a schedule: Vercel Cron calls it once a day (see the `crons` entry in
+ * vercel.json). Nothing on COD's side is needed for this - their key carries no
+ * webhook URL, and this route asks them for the state instead of waiting to be
+ * told. A manual run with the `x-cod-cron-secret` header still works.
+ *
  * Their API allows 60 requests a minute, so one run reads at most 50 orders and
  * stops on the first rate-limit answer instead of hammering.
  *
@@ -18,12 +22,30 @@ import { CodApiError, getOrder, listOrders, readOrderStatus, type CodOrder } fro
  */
 export const dynamic = "force-dynamic";
 
+/**
+ * Two ways in, and no third: the header a manual run sends, and the bearer token
+ * Vercel attaches to a scheduled run. Neither secret configured means the route
+ * stays shut, so a deployment that was never set up answers 503 rather than
+ * running open.
+ */
+function authorised(request: Request): boolean {
+  const manual = process.env.COD_CRON_SECRET;
+  if (manual && request.headers.get("x-cod-cron-secret") === manual) return true;
+  // Vercel Cron adds "Authorization: Bearer <CRON_SECRET>" to every scheduled
+  // call once CRON_SECRET is set on the project.
+  const cron = process.env.CRON_SECRET;
+  if (cron && request.headers.get("authorization") === `Bearer ${cron}`) return true;
+  return false;
+}
+
 export async function GET(request: Request) {
-  const secret = process.env.COD_CRON_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "COD_CRON_SECRET is not configured." }, { status: 503 });
+  if (!process.env.COD_CRON_SECRET && !process.env.CRON_SECRET) {
+    return NextResponse.json(
+      { error: "Neither COD_CRON_SECRET nor CRON_SECRET is configured." },
+      { status: 503 },
+    );
   }
-  if (request.headers.get("x-cod-cron-secret") !== secret) {
+  if (!authorised(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 

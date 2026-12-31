@@ -36,6 +36,8 @@ migrations only), `SESSION_SECRET` (required, ≥ 32 characters).
 | `PAYMENT_PROVIDER` / `PAYMENT_API_KEY` / `PAYMENT_WEBHOOK_SECRET` | no | — | Payment provider. No provider is configured for MVP. |
 | `ANALYTICS_ENABLED` | no | `false` | Consent-aware analytics toggle. |
 | `ALLOWED_ORIGINS` | no | — | Comma-separated allowed CORS origins. |
+| `COD_CRON_SECRET` | no | — | Guards the maintenance routes by the `x-cod-cron-secret` header (`/api/cod/status`, `/api/cod/map-skus`), for a manual run. |
+| `CRON_SECRET` | no | — | Vercel Cron bearer token. With it set on the project, Vercel sends `Authorization: Bearer <CRON_SECRET>` on every scheduled call, which is how the daily COD status refresh declared in `vercel.json` reaches `/api/cod/status`. |
 
 ## Notes
 
