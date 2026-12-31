@@ -11,13 +11,12 @@ import { getT, type Locale } from "@/lib/i18n";
 import { categoryName, localizedProductName } from "@/lib/i18n/catalog-ar";
 import { TrackCategory } from "@/components/track-view";
 import {
-import { siteSocial } from "@/lib/seo/social";
-import { probeImageSize, productImageUrl } from "@/lib/seo/product-seo";
-import { listPublicProducts } from "@/lib/catalog/queries";
   breadcrumbJsonLd,
   itemListJsonLd,
   serializeJsonLd,
 } from "@/lib/seo/structured-data";
+import { siteSocial } from "@/lib/seo/social";
+import { probeImageSize, productImageUrl } from "@/lib/seo/product-seo";
 
 /**
  * A category page that can rank.
