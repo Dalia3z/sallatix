@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryView } from "@/app/(fr)/categories/[slug]/page";
-import { getActiveCategoryBySlug, listActiveCategories } from "@/lib/catalog/queries";
+import { getActiveCategoryBySlug, listActiveCategories, listPublicProducts } from "@/lib/catalog/queries";
 import { categoryNameAr } from "@/lib/i18n/catalog-ar";
 import { siteSocial } from "@/lib/seo/social";
+import { probeImageSize, productImageUrl } from "@/lib/seo/product-seo";
 
 export const revalidate = 300;
 
@@ -27,6 +28,22 @@ export async function generateMetadata({
       ? `${category.productCount} منتجات ${name} بأسعار بالدرهم في Sallatix. التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.`
       : `${name} في Sallatix: التوصيل إلى جميع أنحاء المغرب، والدفع عند التسليم.`;
 
+  // The category's own first product photo, so a shared link shows what is
+  // actually in the rayon rather than the shop's hero.
+  const firstPage = await listPublicProducts(1, 1, { categorySlug: category.slug });
+  const cover = firstPage.ok ? firstPage.data.items[0]?.images[0] ?? null : null;
+  const coverUrl = cover ? productImageUrl(cover.objectKey) : null;
+  const coverSize = coverUrl ? await probeImageSize(coverUrl) : null;
+  const cardImages = coverUrl
+    ? [
+        {
+          url: coverUrl,
+          alt: cover?.altText ?? category.name,
+          ...(coverSize ? { width: coverSize.width, height: coverSize.height } : {}),
+        },
+      ]
+    : siteSocial().images;
+
   return {
     title,
     description,
@@ -45,7 +62,7 @@ export async function generateMetadata({
       title,
       description,
       url: `/ar/categories/${category.slug}`,
-    images: siteSocial().images,
+    images: cardImages,
   },
   twitter: siteSocial().twitter,
   };
