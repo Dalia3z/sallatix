@@ -5,12 +5,12 @@ import { listBuyerOrders } from "@/lib/commerce/order-queries";
 import { formatMinorUnits } from "@/lib/domain/money";
 import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
-import { getT } from "@/lib/i18n";
+import { getT, localePath, type Locale } from "@/lib/i18n";
 
-export default async function BuyerOrdersPage() {
-  const t = getT();
+export default async function BuyerOrdersPage({ locale = "fr" }: { locale?: Locale } = {}) {
+  const t = getT(locale);
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/login");
+  if (!ctx) redirect(localePath(locale, "/login"));
 
   const result = await listBuyerOrders(ctx.userId);
   const orders = result.ok ? result.data : [];
@@ -37,7 +37,7 @@ export default async function BuyerOrdersPage() {
           <div className="rounded-md border border-sand-200 bg-surface px-6 py-12 text-center">
             <p className="text-body text-sand-700">{t.account.noOrders}</p>
             <Link
-              href="/products"
+              href={localePath(locale, "/products")}
               className="mt-5 inline-flex h-11 items-center rounded-sm border border-sand-300 px-5 text-body font-medium text-ink transition-colors duration-150 hover:border-brand-600 hover:text-brand-700"
             >
               {t.account.viewProducts}
@@ -60,7 +60,7 @@ export default async function BuyerOrdersPage() {
                   <tr key={o.id}>
                     <td className="px-4 py-3 align-top">
                       <Link
-                        href={`/account/orders/${o.id}`}
+                        href={`${localePath(locale, "/account/orders")}/${o.id}`}
                         className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600"
                       >
                         {o.reference}

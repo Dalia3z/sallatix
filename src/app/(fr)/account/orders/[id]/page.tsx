@@ -6,19 +6,21 @@ import { formatMinorUnits } from "@/lib/domain/money";
 import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge, orderStateLabel } from "@/components/order-status";
 import { CancelOrderButton } from "./cancel-button";
-import { getT } from "@/lib/i18n";
+import { getT, localePath, type Locale } from "@/lib/i18n";
 
 const CANCELLABLE = ["PENDING_CONFIRMATION", "CONFIRMED", "AWAITING_SHIPMENT_PREPARATION"];
 
 export default async function BuyerOrderDetailPage({
   params,
+  locale = "fr",
 }: {
   params: Promise<{ id: string }>;
+  locale?: Locale;
 }) {
-  const t = getT();
+  const t = getT(locale);
   const { id } = await params;
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/login");
+  if (!ctx) redirect(localePath(locale, "/login"));
 
   const result = await getBuyerOrder(ctx.userId, id);
 
@@ -35,7 +37,7 @@ export default async function BuyerOrderDetailPage({
   return (
     <div>
       <Link
-        href="/account/orders"
+        href={localePath(locale, "/account/orders")}
         className="text-meta text-sand-600 underline decoration-sand-300 underline-offset-4 hover:text-ink"
       >
         {t.account.myOrders}

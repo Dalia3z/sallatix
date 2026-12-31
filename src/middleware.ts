@@ -35,6 +35,16 @@ export function middleware(request: NextRequest): NextResponse {
     }
   }
 
+  // `/index` is a habit, not a page. The French store answered it with the home
+  // page while the Arabic one answered 404, so the same address behaved
+  // differently in the two languages. Both now land on their own home page.
+  if (pathname === "/index" || pathname === "/ar/index") {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === "/index" ? "/" : "/ar";
+    url.search = "";
+    return NextResponse.redirect(url, 308);
+  }
+
   // Keep the query string on the way through, so a filtered listing survives.
   if (search && pathname === "/ar") {
     const url = request.nextUrl.clone();
@@ -46,5 +56,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/", "/categories/:path*", "/ar/categories/:path*"],
+  matcher: ["/", "/index", "/ar/index", "/categories/:path*", "/ar/categories/:path*"],
 };
