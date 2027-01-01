@@ -68,3 +68,33 @@ exactly the gap that let the first version through.
 - Builds on this project took 6-9 minutes during that night, queue included.
 - Prerendering the catalogue in both languages is ~1100 pages and about 90s of
   build.
+
+## A price change purges every page that shows a price
+
+Added 1 Jan 2027, after the store quoted two prices for the same article at
+once: the baby swing read 265 DH in the home page's Enfants row and 295 DH on
+its own product page.
+
+A prerendered page holds the price it was built with. Nothing was telling the
+home pages, the rayons, the listing or the gift collection that a price had
+changed, so each of them kept its own copy until its revalidate window ran out.
+A seller's save refreshed only the product page; the repricing and promo routes
+refreshed everything in one `revalidatePath("/", "layout")` and left the rest to
+chance. During a bulk run, 217 of 551 articles were quoted at their old price on
+at least one surface.
+
+The rule now: every write that changes a price or what is on sale calls
+`revalidateCatalogue()` from `src/lib/catalog/revalidate.ts`, which
+
+- clears the in-process listing cache, so a page that regenerates during the
+  purge does not rebuild itself from a list that still holds the old price;
+- revalidates both home pages, both listings, both category indexes, every
+  rayon and every rayon page (`/categories/[slug]`, with the `page` type, which
+  covers the dynamic segment), the gift collection and the sitemap;
+- revalidates the product page of each slug the write touched, in both
+  languages.
+
+The revalidate window on those pages is 60s rather than 300s. That is the
+backstop, not the mechanism: a write that goes through the application is
+consistent at once, and a write that lands in the database some other way (a
+script, a direct edit) is visible within a minute instead of five.

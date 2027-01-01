@@ -8,7 +8,7 @@ import { productDescriptionAr, productNameAr } from "@/lib/i18n/catalog-ar";
 import { probeImageSize, productImageUrl, productMetaDescription } from "@/lib/seo/product-seo";
 import { isArabicIndexable } from "@/lib/seo/indexability";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 /**
  * The Arabic catalogue is prerendered page by page, exactly like the French one.

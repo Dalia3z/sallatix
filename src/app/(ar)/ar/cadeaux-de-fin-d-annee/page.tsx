@@ -6,7 +6,7 @@ import { siteSocial } from "@/lib/seo/social";
 /**
  * The gift collection, in Arabic: same products, same prices, its own copy.
  */
-export const revalidate = 300;
+export const revalidate = 60;
 
 const PATH = `/${GIFT_COLLECTION.slug}`;
 

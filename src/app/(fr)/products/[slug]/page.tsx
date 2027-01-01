@@ -47,7 +47,7 @@ const getProduct = cache((slug: string) => getPublicProductBySlug(slug));
 // The export sits after the imports on purpose: the two pages that cached on the
 // first try both declare it that way, and this file did not cache while it was
 // interleaved with them.
-export const revalidate = 300;
+export const revalidate = 60;
 
 // Prerender the whole catalogue at build time so a product page is served from
 // the edge on its very first visit instead of being rendered for that visitor.

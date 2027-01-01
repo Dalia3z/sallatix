@@ -26,7 +26,7 @@ import { getT, type Locale } from "@/lib/i18n";
 // Catalogue pages are cached at the edge and rebuilt in the background. The
 // layout no longer reads the session, so this is safe: nothing on the page
 // differs per visitor. Cart, checkout, account, order and admin stay dynamic.
-export const revalidate = 300;
+export const revalidate = 60;
 
 /** Articles in one home-page row, and the row count. */
 const ROW_SIZE = 6;

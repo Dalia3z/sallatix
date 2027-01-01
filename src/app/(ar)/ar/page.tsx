@@ -3,7 +3,7 @@ import Home from "@/app/(fr)/page";
 import { siteSocial } from "@/lib/seo/social";
 
 // Same caching as the French home: built once, rebuilt in the background.
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "متجر إلكتروني في المغرب، الدفع عند التسليم",

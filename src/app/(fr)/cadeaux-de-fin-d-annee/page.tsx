@@ -15,7 +15,7 @@ import { siteSocial } from "@/lib/seo/social";
  * languages, a canonical, the hreflang pair, an entry in the sitemap - so it can
  * be found on its own without competing with the product pages it lists.
  */
-export const revalidate = 300;
+export const revalidate = 60;
 
 const PATH = `/${GIFT_COLLECTION.slug}`;
 

@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { siteSocial } from "@/lib/seo/social";
 
 /** The Arabic mirror of a category's later pages. */
-export const revalidate = 300;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,

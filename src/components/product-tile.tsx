@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { PublicProduct } from "@/lib/catalog/queries";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { formatMoney } from "@/lib/domain/money";
 import { getT, localePath, type Locale } from "@/lib/i18n";
@@ -60,10 +61,8 @@ export function ProductTile({
   const t = getT(locale);
   const name = localizedProductName(locale, product);
   const discount = discountPercent(product.priceMinor, product.salePriceMinor);
-  const effectivePrice =
-    product.salePriceMinor && product.salePriceMinor < product.priceMinor
-      ? product.salePriceMinor
-      : product.priceMinor;
+  // The product page's rule, called rather than copied: one price, one place.
+  const effectivePrice = resolveUnitPriceMinor(product);
   const image = product.images[0];
 
   return (

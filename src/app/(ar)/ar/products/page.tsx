@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CatalogPage from "@/app/(fr)/products/(list)/page";
 import { siteSocial } from "@/lib/seo/social";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "كل المنتجات",

@@ -60,6 +60,20 @@ const LIST_TTL_MS = 60_000;
 const LIST_CACHE_MAX = 60;
 const listPageCache = new Map<string, { at: number; data: Paginated<PublicProduct> }>();
 
+/**
+ * Drop the in-process listing cache.
+ *
+ * The cache exists so the first page of the listing costs nothing, and it is
+ * held for a minute. That minute is fine while nothing changes and wrong the
+ * moment a price does: the page that regenerates right after a price change
+ * would be built from a list that still carries the old price, and would then
+ * be served for its whole revalidate window. Every write that changes what a
+ * listing shows clears it, so the page that regenerates reads the catalogue.
+ */
+export function clearPublicProductListCache(): void {
+  listPageCache.clear();
+}
+
 export function listPublicProducts(
   page = 1,
   pageSize = 12,

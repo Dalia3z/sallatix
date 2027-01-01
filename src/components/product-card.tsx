@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { StarRating } from "@/components/star-rating";
 import type { PublicProduct } from "@/lib/catalog/queries";
+import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { deliveryCopy } from "@/lib/commerce/delivery";
 import { formatMoney } from "@/lib/domain/money";
 import { getT, localePath, type Locale } from "@/lib/i18n";
@@ -44,10 +45,10 @@ export function ProductCard({
     REFURBISHED: t.card.conditionRefurbished,
   };
   const discount = discountPercent(product.priceMinor, product.salePriceMinor);
-  const effectivePrice =
-    product.salePriceMinor && product.salePriceMinor < product.priceMinor
-      ? product.salePriceMinor
-      : product.priceMinor;
+  // The same rule the product page, the checkout and the cart charge by. A card
+  // that decided this itself is how a grid can advertise a price the product
+  // page does not show.
+  const effectivePrice = resolveUnitPriceMinor(product);
   const condition = CONDITION_LABEL[product.condition] ?? product.condition;
   const reviewCount = product.reviewCount ?? product.reviews.length;
   const averageRating =

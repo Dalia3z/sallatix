@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CategoriesPage from "@/app/(fr)/categories/page";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "كل الأقسام",

@@ -13,7 +13,7 @@ import {
  * request and is served from the cache, while this route is the only one that
  * varies. Old `?page=2` links are redirected here by the middleware.
  */
-export const revalidate = 300;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,

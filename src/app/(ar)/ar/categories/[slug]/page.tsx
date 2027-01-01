@@ -5,7 +5,7 @@ import { getActiveCategoryBySlug, listActiveCategories, listPublicProducts } fro
 import { categoryNameAr } from "@/lib/i18n/catalog-ar";
 import { siteSocial } from "@/lib/seo/social";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,

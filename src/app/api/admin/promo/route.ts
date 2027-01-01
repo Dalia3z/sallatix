@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidateCatalogue } from "@/lib/catalog/revalidate";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { PROMO_FLOOR_MINOR, PROMO_PLAN } from "@/lib/admin/promo-plan";
@@ -141,7 +141,13 @@ export async function POST(request: Request) {
   }
 
   if (apply && written > 0) {
-    revalidatePath("/", "layout");
+    // A sale price is a price: the struck-through price and the discounted one
+    // have to change together on every surface that shows either.
+    revalidateCatalogue(
+      rows
+        .filter((row) => row.result === "discounted" || row.result === "sale price cleared")
+        .map((row) => row.slug),
+    );
   }
 
   const counts = rows.reduce<Record<string, number>>((acc, row) => {

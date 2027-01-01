@@ -9,7 +9,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdminPermission } from "@/lib/auth/authorize";
+import { prisma } from "@/lib/db";
 import { moderateProduct, type ModerationAction } from "./moderation-service";
+import { revalidateCatalogue } from "./revalidate";
 
 export interface ModerationState {
   error?: string;
@@ -30,6 +32,14 @@ async function run(
   if (result.error) return result;
 
   revalidatePath("/admin/catalog");
+  // Approving puts the product in the rayons, the listing and its own page;
+  // suspending takes it out of them. Rebuild those pages now rather than when
+  // each one's own timer next fires.
+  const moderated = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { slug: true },
+  });
+  revalidateCatalogue(moderated?.slug ?? null);
   return {};
 }
 

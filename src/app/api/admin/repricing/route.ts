@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidateCatalogue } from "@/lib/catalog/revalidate";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { REPRICING_PLAN } from "@/lib/admin/repricing-plan";
@@ -120,7 +120,15 @@ export async function POST(request: Request) {
   }
 
   if (apply && written > 0) {
-    revalidatePath("/", "layout");
+    // Every row this run wrote, so the page of each repriced article is rebuilt
+    // along with the home pages, the rayons and the listing. One purge for the
+    // whole run: 200 pages rebuilt one by one is what left the shop quoting two
+    // prices for the same article while the run was being read.
+    revalidateCatalogue(
+      rows
+        .filter((row) => row.result === "raised" || row.result === "reverted" || row.result === "archived")
+        .map((row) => row.slug),
+    );
   }
 
   const counts = rows.reduce<Record<string, number>>((acc, row) => {

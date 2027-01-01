@@ -9,6 +9,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { revalidateCatalogue } from "./revalidate";
 import { prisma } from "@/lib/db";
 import { getAuthContext } from "@/lib/auth/authorize";
 import { getSellerMerchant } from "@/lib/auth/seller";
@@ -229,6 +230,9 @@ export async function createProductAction(
     return { error: "Could not save the product. Please try again." };
   }
 
+  // A product that just went live carries a price into the home pages, the
+  // rayons and the listing, not only into its own page.
+  revalidateCatalogue(slug);
   revalidatePath("/dashboard/products");
   redirect("/dashboard/products");
 }
@@ -374,12 +378,13 @@ export async function updateProductAction(
     metadata: { slug: existing.slug, merchantId: merchant.id, status },
   });
 
+  // A save can change the price, so it refreshes every surface that shows one:
+  // the product's own page in both languages, the two home pages, the rayons,
+  // the listing and the sitemap. Refreshing only the product page is what left
+  // the home page advertising the old price for up to five minutes after a
+  // seller changed it.
+  revalidateCatalogue(existing.slug);
   revalidatePath("/dashboard/products");
-  // The same product is reachable in both languages, so a save that renames it
-  // or changes its gallery has to refresh both pages, not only the French one.
-  revalidatePath(`/products/${existing.slug}`);
-  revalidatePath(`/ar/products/${existing.slug}`);
-  revalidatePath("/sitemap.xml");
   redirect("/dashboard/products");
 }
 
@@ -433,12 +438,7 @@ export async function archiveProductAction(
   // languages: the homepages, the listings, its own page and the sitemap. Doing
   // only the French path left the Arabic homepage showing the archived card and
   // the sitemap listing a URL that no longer exists.
-  revalidatePath("/", "layout");
+  revalidateCatalogue(product.slug);
   revalidatePath("/dashboard/products");
-  revalidatePath("/products");
-  revalidatePath("/ar/products");
-  revalidatePath(`/products/${product.slug}`);
-  revalidatePath(`/ar/products/${product.slug}`);
-  revalidatePath("/sitemap.xml");
   redirect("/dashboard/products");
 }
