@@ -5,9 +5,17 @@ ALTER TYPE "CodPushState" ADD VALUE IF NOT EXISTS 'WAITING_ACCEPTANCE';
 
 -- The SKUs COD refused for lack of an accepted offer, so the request can be
 -- filed without reading the supplier dashboard by hand first.
-CREATE TYPE "CodSkuRequestState" AS ENUM ('PENDING', 'ACCEPTED', 'REFUSED');
+--
+-- Written to be safe to re-run: the type and the table are also created by the
+-- operator when a build has to be unblocked by hand, and a second attempt must
+-- not fail on objects that already exist.
+DO $$ BEGIN
+    CREATE TYPE "CodSkuRequestState" AS ENUM ('PENDING', 'ACCEPTED', 'REFUSED');
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
 
-CREATE TABLE "cod_sku_requests" (
+CREATE TABLE IF NOT EXISTS "cod_sku_requests" (
     "id" TEXT NOT NULL,
     "sku" TEXT NOT NULL,
     "productId" TEXT,
@@ -22,5 +30,5 @@ CREATE TABLE "cod_sku_requests" (
     CONSTRAINT "cod_sku_requests_pkey" PRIMARY KEY ("id")
 );
 
-CREATE UNIQUE INDEX "cod_sku_requests_sku_key" ON "cod_sku_requests"("sku");
-CREATE INDEX "cod_sku_requests_state_idx" ON "cod_sku_requests"("state");
+CREATE UNIQUE INDEX IF NOT EXISTS "cod_sku_requests_sku_key" ON "cod_sku_requests"("sku");
+CREATE INDEX IF NOT EXISTS "cod_sku_requests_state_idx" ON "cod_sku_requests"("state");
