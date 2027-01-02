@@ -101,6 +101,9 @@ export function SiteFooter({ locale = "fr" }: { locale?: Locale } = {}) {
                     <li key={link.href}>
                       <Link
                         href={link.href}
+                        // Same rule as the shelf: a filtered listing is rendered
+                        // per request, so it is fetched on the click, not before.
+                        prefetch={!link.href.includes("?")}
                         className="inline-block py-0.5 text-body text-ink transition-colors duration-150 hover:text-brand-700"
                       >
                         {link.label}

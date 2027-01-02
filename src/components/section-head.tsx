@@ -34,6 +34,10 @@ export function SectionHead({
         {meta ? <p className="mt-1 text-meta text-sand-600">{meta}</p> : null}
       </div>
       <Link
+        // A listing URL with a query is rendered per request; prefetching it
+        // would fill the router cache with the unfiltered page under a filtered
+        // address, and the click would then paint the wrong products.
+        prefetch={!href.includes("?")}
         href={localePath(locale, href)}
         className="group inline-flex min-h-8 shrink-0 items-center gap-1 py-1.5 text-body font-medium text-brand-700 transition-colors duration-150 hover:text-brand-800"
       >
