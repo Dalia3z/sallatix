@@ -1,7 +1,17 @@
-import { Link } from "@/components/locale-link";
-import { getT, type Locale } from "@/lib/i18n";
+import { getT, localePath, type Locale } from "@/lib/i18n";
 import { categoryName } from "@/lib/i18n/catalog-ar";
 
+/**
+ * Filters are plain links, not router links.
+ *
+ * A filtered listing is the same path with a different query string, so the
+ * router keeps the page it already has in its client cache and only swaps the
+ * address bar: measured on the live store, clicking a category changed the URL
+ * to `?category=maison` and left the 551-product page on screen. A plain anchor
+ * asks the server for the address it names, which the middleware rewrites onto
+ * the filtered route, and the buyer gets the products they asked for. The
+ * price/rating form below has always worked this way.
+ */
 export interface FilterParams {
   q?: string;
   category?: string;
@@ -61,12 +71,12 @@ export function ProductFilters({
           {t.listing.filters}
         </h2>
         {activeCount > 0 ? (
-          <Link
-            href="/products"
+          <a
+            href={localePath(locale, "/products")}
             className="text-meta font-medium text-brand-700 hover:text-brand-800"
           >
             {t.listing.clearAll}
-          </Link>
+          </a>
         ) : null}
       </div>
 
@@ -75,8 +85,8 @@ export function ProductFilters({
         <h3 className={labelClass}>{t.listing.category}</h3>
         <ul className="mt-2 space-y-0.5 text-body">
           <li>
-            <Link
-              href={buildHref(params, { category: undefined })}
+            <a
+              href={localePath(locale, buildHref(params, { category: undefined }))}
               className={`block rounded-sm px-3 py-2 transition-colors duration-150 ${
                 !params.category
                   ? "bg-brand-50 font-medium text-brand-700"
@@ -84,12 +94,12 @@ export function ProductFilters({
               }`}
             >
               {t.listing.allCategories}
-            </Link>
+            </a>
           </li>
           {categories.map((c) => (
             <li key={c.id}>
-              <Link
-                href={buildHref(params, { category: c.slug })}
+              <a
+                href={localePath(locale, buildHref(params, { category: c.slug }))}
                 className={`block rounded-sm px-3 py-2 transition-colors duration-150 ${
                   params.category === c.slug
                     ? "bg-brand-50 font-medium text-brand-700"
@@ -97,7 +107,7 @@ export function ProductFilters({
                 }`}
               >
                 {categoryName(locale, c)}
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
