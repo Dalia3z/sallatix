@@ -709,27 +709,21 @@ model CodOrder {
 /// One row per SKU, whatever number of orders hit it: the request is a catalogue
 /// action, not an order action.
 model CodSkuRequest {
-  id             String             @id @default(cuid())
-  sku            String             @unique
+  id             String   @id @default(cuid())
+  sku            String   @unique
   productId      String?
   productName    String
-  state          CodSkuRequestState @default(PENDING)
+  /// PENDING, ACCEPTED or REFUSED - the state of the request at COD.
+  state          String   @default("PENDING")
   /// The most recent order that could not go through without it.
   orderId        String?
   orderReference String?
   note           String?
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([state])
   @@map("cod_sku_requests")
-}
-
-/// Where a request for a COD catalogue product stands.
-enum CodSkuRequestState {
-  PENDING
-  ACCEPTED
-  REFUSED
 }
 
 // ---------------------------------------------------------------------------
