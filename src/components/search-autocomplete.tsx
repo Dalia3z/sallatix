@@ -247,6 +247,8 @@ export function SearchAutocomplete({
           {query.trim().length >= 2 ? (
             <Link
               href={`/products?q=${encodeURIComponent(query.trim())}`}
+              // Rendered per request: fetched on the click, never prefetched.
+              prefetch={false}
               onClick={() => {
                 setOpen(false);
                 setQuery("");
