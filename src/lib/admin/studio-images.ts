@@ -49,4 +49,6 @@ export const STUDIO_IMAGES: ReadonlyArray<{ slug: string; files: readonly string
   { slug: "anti-peluches-reutilisable", files: ["anti-peluches-reutilisable-1.png", "anti-peluches-reutilisable-2.png", "anti-peluches-reutilisable-3.png", "anti-peluches-reutilisable-4.png"] },
   { slug: "montre-homme-en-cuir-avec-briquet-integre", files: ["montre-homme-en-cuir-avec-briquet-integre-1.png", "montre-homme-en-cuir-avec-briquet-integre-2.png", "montre-homme-en-cuir-avec-briquet-integre-3.png", "montre-homme-en-cuir-avec-briquet-integre-4.png"] },
   { slug: "correcteur-de-posture", files: ["correcteur-de-posture-1.png"] },
+  { slug: "mini-tronconneuse-sans-fil", files: ["mini-tronconneuse-sans-fil-1.png", "mini-tronconneuse-sans-fil-2.png", "mini-tronconneuse-sans-fil-3.png", "mini-tronconneuse-sans-fil-4.png"] },
+  { slug: "balancelle-pour-bebe", files: ["balancelle-pour-bebe-1.png", "balancelle-pour-bebe-2.png", "balancelle-pour-bebe-3.png", "balancelle-pour-bebe-4.png"] },
 ];
