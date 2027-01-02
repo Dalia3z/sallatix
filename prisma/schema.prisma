@@ -624,6 +624,24 @@ model Order {
   billingAddress    Address?      @relation("BillingAddress", fields: [billingAddressId], references: [id], onDelete: SetNull)
   buyerNote         String?
   idempotencyKey    String?       @unique
+  // Where the buyer came from, copied from the visit's first-touch cookie when
+  // the order is placed. Kept on the order itself rather than read back from a
+  // cookie or a session, because a guest checkout has neither afterwards, and
+  // because the channel a buyer used is a property of that order forever.
+  // `attributionSource` is `utm_source`, else the referring host, else
+  // "direct"; the rest are only filled when the visit actually carried them.
+  attributionSource    String?
+  attributionMedium    String?
+  attributionCampaign  String?
+  attributionReferrer  String?
+  attributionLandingPath String?
+  attributionFirstVisitAt DateTime?
+  // The Google Analytics client id of the browser that placed the order, from
+  // its `_ga` cookie, so the order and the visit Analytics saw can be matched.
+  attributionClientId  String?
+  // Set the first time the purchase event for this order is claimed, so the
+  // same order can never be reported to Analytics twice.
+  purchaseEventSentAt DateTime?
   groupId           String?
   group             OrderGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   createdAt         DateTime      @default(now())
@@ -643,6 +661,7 @@ model Order {
   @@index([merchantId])
   @@index([status])
   @@index([groupId])
+  @@index([attributionSource])
   @@map("orders")
 }
 

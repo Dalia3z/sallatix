@@ -215,6 +215,13 @@ export function listRecentOrders(limit = 50) {
         merchantId: true,
         buyerId: true,
         createdAt: true,
+        // Where the buyer came from. Shown next to the order so the channel that
+        // produced it is visible without opening Analytics.
+        attributionSource: true,
+        attributionMedium: true,
+        attributionCampaign: true,
+        attributionLandingPath: true,
+        attributionFirstVisitAt: true,
       },
     }),
   );

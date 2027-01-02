@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { Attribution } from "@/lib/attribution";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
 import { resolveOrderTotals } from "./delivery";
 import { prisma } from "@/lib/db";
@@ -33,6 +34,43 @@ function generateOrderReference(): string {
   return `ORD-${randomBytes(4).toString("hex").toUpperCase()}`;
 }
 
+/**
+ * The attribution columns an order records.
+ *
+ * A visit that left a first-touch record always has at least `direct`, so an
+ * order from a normal visit never reads as unknown. A checkout with no record at
+ * all - the cookie was cleared, or the visit predates the record - writes nulls:
+ * saying `direct` there would be inventing a channel, and a report built on
+ * invented rows is worse than one with a visible gap.
+ */
+export function orderAttributionColumns(
+  attribution: Attribution | null | undefined,
+  clientId: string | null | undefined,
+) {
+  const analyticsClientId = clientId?.trim() || null;
+  if (!attribution) {
+    return {
+      attributionSource: null,
+      attributionMedium: null,
+      attributionCampaign: null,
+      attributionReferrer: null,
+      attributionLandingPath: null,
+      attributionFirstVisitAt: null,
+      attributionClientId: analyticsClientId,
+    };
+  }
+  const firstVisitAt = new Date(attribution.firstVisitAt);
+  return {
+    attributionSource: attribution.source,
+    attributionMedium: attribution.medium,
+    attributionCampaign: attribution.campaign,
+    attributionReferrer: attribution.referrer,
+    attributionLandingPath: attribution.landingPath,
+    attributionFirstVisitAt: Number.isNaN(firstVisitAt.getTime()) ? null : firstVisitAt,
+    attributionClientId: analyticsClientId,
+  };
+}
+
 interface CheckoutLine {
   productId: string;
   variantId: string | null;
@@ -64,8 +102,15 @@ export async function createCheckout(input: {
   cartId: string;
   shipping: CheckoutShipping;
   idempotencyKey?: string;
+  /** Where this buyer came from, read from the first-touch cookie at checkout. */
+  attribution?: Attribution | null;
+  /** The browser's Google Analytics client id, when it had one. */
+  clientId?: string | null;
 }): Promise<CheckoutResult> {
   const { buyerId, cartId, shipping, idempotencyKey } = input;
+  // One row per seller shipment, so the same source is written on every order
+  // the checkout produces: a cart split between two suppliers is still one visit.
+  const attributionColumns = orderAttributionColumns(input.attribution, input.clientId);
 
   if (idempotencyKey) {
     const existing = await prisma.orderGroup.findUnique({
@@ -234,6 +279,7 @@ export async function createCheckout(input: {
               totalMinor: group.totalMinor,
               shippingAddressId: address.id,
               groupId: orderGroup.id,
+              ...attributionColumns,
             },
           });
 

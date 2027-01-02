@@ -8,7 +8,13 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import {
+  ATTRIBUTION_COOKIE,
+  decodeAttribution,
+  readGaClientId,
+} from "@/lib/attribution";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@/generated/prisma/client";
 import { resolveUnitPriceMinor } from "@/lib/catalog/price";
@@ -18,6 +24,7 @@ import { getSellerMerchant } from "@/lib/auth/seller";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { multiplyByQuantity } from "@/lib/domain/money";
 import { resolveOrderTotals } from "./delivery";
+import { orderAttributionColumns } from "./checkout-service";
 import { canTransition, type OrderState } from "@/lib/domain/order-state";
 import { recordCodSettlement } from "./cod-settlement";
 import { nextSellerFulfilmentStep } from "./fulfillment";
@@ -106,6 +113,12 @@ export async function createOrderAction(
 
   const reference = generateOrderReference();
 
+  // Same record as the cart checkout: buy-now is one page, but the visit that
+  // reached it is the same visit, and the order has to say where it came from.
+  const store = await cookies();
+  const attribution = decodeAttribution(store.get(ATTRIBUTION_COOKIE)?.value);
+  const clientId = readGaClientId(store.get("_ga")?.value);
+
   let orderId: string;
   try {
     orderId = await prisma.$transaction(async (tx) => {
@@ -192,6 +205,7 @@ export async function createOrderAction(
           totalMinor,
           shippingAddressId: address.id,
           idempotencyKey,
+          ...orderAttributionColumns(attribution, clientId),
         },
       });
 

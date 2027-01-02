@@ -21,6 +21,12 @@ const baseColumns: TableColumn[] = [
   { key: "paymentState", header: "Payment" },
   { key: "method", header: "Method" },
   { key: "total", header: "Total" },
+  // Where the buyer came from, recorded on the order at checkout. "no record"
+  // is a checkout that carried no first-touch cookie at all - an older order, or
+  // a browser that cleared it - and is deliberately not shown as direct.
+  { key: "source", header: "Source" },
+  { key: "campaign", header: "Campaign" },
+  { key: "landing", header: "Landing" },
   { key: "created", header: "Created" },
 ];
 
@@ -50,7 +56,7 @@ export default async function AdminOrdersPage() {
     <div>
       <PageHeader
         title="Orders"
-        description="Order and order-event inspection. Payment, fulfillment and settlement states are tracked separately."
+        description="Order and order-event inspection. Payment, fulfillment and settlement states are tracked separately. Source is where the buyer came from, recorded on the order at checkout."
       />
       {canDelete ? (
         <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
@@ -73,6 +79,13 @@ export default async function AdminOrdersPage() {
               ),
               method: o.paymentMethod,
               total: formatMinorUnits(o.totalMinor, o.currency),
+              source: o.attributionSource
+                ? o.attributionMedium
+                  ? `${o.attributionSource} / ${o.attributionMedium}`
+                  : o.attributionSource
+                : "no record",
+              campaign: o.attributionCampaign ?? "—",
+              landing: o.attributionLandingPath ?? "—",
               created: formatDateTime(o.createdAt),
             }))}
           />

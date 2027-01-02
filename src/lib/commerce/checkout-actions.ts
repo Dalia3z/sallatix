@@ -1,7 +1,13 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  ATTRIBUTION_COOKIE,
+  decodeAttribution,
+  readGaClientId,
+} from "@/lib/attribution";
 import { getAuthContext } from "@/lib/auth/authorize";
 import {
   consumeRateLimit,
@@ -80,11 +86,20 @@ export async function createCheckoutAction(
   );
   if (blocked) return { error: t.checkout.errorRateLimited(retryMinutes(blocked)) };
 
+  // Where this buyer came from. The first-touch cookie was written by the
+  // middleware on the visit's first page view; it is read here, on the server,
+  // so the order records the source whether or not the buyer has an account.
+  const store = await cookies();
+  const attribution = decodeAttribution(store.get(ATTRIBUTION_COOKIE)?.value);
+  const clientId = readGaClientId(store.get("_ga")?.value);
+
   const result = await createCheckout({
     buyerId: ctx?.userId ?? null,
     cartId,
     shipping: { recipientName, phone, email, line1, line2, city },
     idempotencyKey,
+    attribution,
+    clientId,
   });
 
   if (!result.ok) return { error: result.error };

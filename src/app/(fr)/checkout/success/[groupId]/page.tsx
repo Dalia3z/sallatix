@@ -5,6 +5,7 @@ import { getAuthContext } from "@/lib/auth/authorize";
 import { localizedProductName } from "@/lib/i18n/catalog-ar";
 import { formatMoney } from "@/lib/domain/money";
 import { IconCheck } from "@/components/icons";
+import { PurchaseEvent } from "@/components/purchase-event";
 import { getT, type Locale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,9 @@ export default async function CheckoutSuccessPage({
 
   return (
     <main className="mx-auto max-w-[680px] px-4 py-12 md:py-16">
+      {/* One purchase event per order, guarded on the server: a reload or a
+          second visit to this page reports nothing. */}
+      <PurchaseEvent references={group.orders.map((order) => order.reference)} />
       <div className="text-center">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
           <IconCheck className="h-6 w-6" />

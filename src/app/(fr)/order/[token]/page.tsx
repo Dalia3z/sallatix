@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/domain/money";
 import { verifyOrderLinkToken } from "@/lib/order-link";
 import { formatDateTime } from "@/app/(fr)/admin/_components/ui";
 import { OrderStateBadge } from "@/components/order-status";
+import { PurchaseEvent } from "@/components/purchase-event";
 import { IconCheck } from "@/components/icons";
 import { getT, type Locale } from "@/lib/i18n";
 import { localizedProductName } from "@/lib/i18n/catalog-ar";
@@ -98,6 +99,11 @@ export default async function OrderLinkPage({
 
     return (
       <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
+      {/* The order is placed and this browser is holding the confirmation: the
+          one moment Analytics can be told about the sale. */}
+      {confirmation ? (
+        <PurchaseEvent references={group.orders.map((order) => order.reference)} />
+      ) : null}
       {confirmation ? (
         <div className="mb-6 rounded-md border border-brand-200 bg-brand-50 p-5 text-center">
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-surface text-brand-700">
@@ -186,6 +192,7 @@ export default async function OrderLinkPage({
 
   return (
     <main className="mx-auto max-w-[680px] px-4 py-10 md:py-14">
+      {confirmation ? <PurchaseEvent references={[order.reference]} /> : null}
       <h1 className="border-b border-sand-200 pb-4 font-display text-title font-semibold tracking-tight text-ink">
         {t.order.title} {order.reference}
       </h1>
