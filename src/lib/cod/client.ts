@@ -28,9 +28,44 @@ export class CodApiError extends Error {
     readonly code: CodErrorCode,
     message: string,
     readonly retryAfterSeconds?: number,
+    /** COD's own sentence from the response body, when it sent a readable one. */
+    readonly codMessage?: string,
   ) {
     super(message);
     this.name = "CodApiError";
+  }
+}
+
+/**
+ * True when COD refused an order because a product on it is not an accepted
+ * offer on the seller account. That refusal is a wait, not a failure: the order
+ * goes through as soon as the product is accepted in their dashboard.
+ */
+export function isProductsNotAccepted(error: unknown): boolean {
+  if (!(error instanceof CodApiError) || error.status !== 422) return false;
+  const text = `${error.codMessage ?? ""} ${error.message}`.toLowerCase();
+  return text.includes("not accepted offers") || text.includes("do not belong to the authenticated seller");
+}
+
+/**
+ * COD's own validation sentence from a 422 body.
+ *
+ * Only their `message` field is read, never the rest: their debug mode is on in
+ * production and the body of a server error carries stack traces and server
+ * paths. A 422 is different - the message there is the reason the order was
+ * refused, and dropping it is what made "refused the request as invalid" hide a
+ * week of refused orders.
+ */
+async function validationMessage(response: Response): Promise<string | null> {
+  try {
+    const text = await response.text();
+    if (!text) return null;
+    const body = JSON.parse(text) as { message?: unknown };
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+    if (!message) return null;
+    return message.length > 300 ? `${message.slice(0, 300)}...` : message;
+  } catch {
+    return null;
   }
 }
 
@@ -127,7 +162,14 @@ async function request<T>(path: string, init: RequestInit = {}, canRetry = false
     throw new CodApiError(404, "not_found", "Not found at COD Solutions.");
   }
   if (response.status === 422) {
-    throw new CodApiError(422, "bad_request", "COD Solutions refused the request as invalid.");
+    const detail = await validationMessage(response);
+    throw new CodApiError(
+      422,
+      "bad_request",
+      detail ? `COD Solutions refused the order: ${detail}` : "COD Solutions refused the request as invalid.",
+      undefined,
+      detail ?? undefined,
+    );
   }
   if (response.status >= 500) {
     if (canRetry) return request<T>(path, init, false);
