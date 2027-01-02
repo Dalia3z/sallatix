@@ -335,7 +335,10 @@ export default async function ProductDetailPage({
     productJsonLd({
       name: displayName,
       slug: product.slug,
-      description: product.description,
+      // The page's own copy, in the page's own language: the Arabic page used
+      // to hand Google a French paragraph here while its title and meta were
+      // Arabic. Same fallback as the visible description above.
+      description,
       brand: product.brand,
       priceMinor: resolveUnitPriceMinor(product),
       currency: product.currency,
