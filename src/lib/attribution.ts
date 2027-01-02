@@ -96,7 +96,7 @@ export function externalReferrerHost(
   }
   if (!host) return null;
   const bare = host.replace(/^www\./, "");
-  const own = (ownHost ?? "").toLowerCase().split(":")[0].replace(/^www\./, "");
+  const own = ((ownHost ?? "").toLowerCase().split(":")[0] ?? "").replace(/^www\./, "");
   if (own && (bare === own || bare.endsWith(`.${own}`))) return null;
   return bare;
 }
