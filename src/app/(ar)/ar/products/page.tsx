@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import CatalogPage from "@/app/(fr)/products/(list)/page";
+import { CatalogView, NO_FILTERS } from "@/app/(fr)/products/(list)/page";
 import { siteSocial } from "@/lib/seo/social";
 
+/**
+ * Page one of the Arabic catalogue, the twin of the French one: no props, no
+ * request data, rendered at build time and served from the edge.
+ */
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -29,8 +33,6 @@ export const metadata: Metadata = {
   twitter: siteSocial().twitter,
 };
 
-export default function ArabicCatalog(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  return <CatalogPage locale="ar" searchParams={props.searchParams} />;
+export default function ArabicCatalog() {
+  return <CatalogView locale="ar" page={1} filters={NO_FILTERS} />;
 }

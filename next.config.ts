@@ -245,6 +245,10 @@ const nextConfig: NextConfig = {
        * photos below keep their own immutable cache.
        */
       ...[
+        "/products",
+        "/ar/products",
+        "/products/page/:path*",
+        "/ar/products/page/:path*",
         "/products/:slug([^.]*)",
         "/ar/products/:slug([^.]*)",
         "/categories/:slug([^.]*)",

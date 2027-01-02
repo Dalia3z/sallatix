@@ -38,6 +38,11 @@ const PRICE_SEGMENTS = [
   "/ar/categories/[slug]",
   "/categories/[slug]/page/[page]",
   "/ar/categories/[slug]/page/[page]",
+  // The listing's own pagination, now a path segment so the first page of the
+  // catalogue can be cached at the edge. The filtered listing is rendered per
+  // request and needs no purge; it reads the catalogue every time.
+  "/products/page/[page]",
+  "/ar/products/page/[page]",
 ] as const;
 
 /**
