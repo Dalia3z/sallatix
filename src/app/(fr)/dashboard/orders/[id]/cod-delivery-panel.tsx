@@ -38,7 +38,7 @@ export function CodDeliveryPanel({
   orderId: string;
   status: string;
   cod: {
-    state: "PENDING" | "PUSHED" | "FAILED";
+    state: "PENDING" | "PUSHED" | "FAILED" | "WAITING_ACCEPTANCE";
     codRef: string | null;
     lastStatus: string | null;
     lastError: string | null;
@@ -83,6 +83,14 @@ export function CodDeliveryPanel({
     body = cod.codRef
       ? `COD reference ${cod.codRef}. ${statusLine}`
       : `COD order created. ${statusLine}`;
+  } else if (cod.state === "WAITING_ACCEPTANCE") {
+    // Not a failure: COD simply does not take an order for a product that is not
+    // an accepted offer on the seller account yet. The order keeps its place.
+    tone = "border-amber-200 bg-amber-50 text-amber-900";
+    title = "Waiting for COD to accept this product";
+    body =
+      cod.lastError ??
+      "COD does not take this order until the product is an accepted offer on your COD account. It goes through once it is accepted.";
   } else if (cod.state === "FAILED") {
     tone = "border-red-200 bg-red-50 text-red-900";
     title = "COD did not take this order";
