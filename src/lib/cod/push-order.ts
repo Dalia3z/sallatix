@@ -15,11 +15,18 @@
 
 import { prisma } from "@/lib/db";
 import { canonicalCity } from "./cities";
-import { CodApiError, createOrder, listOrders, readOrderStatus, type CodOrder } from "./client";
+import {
+  CodApiError,
+  createOrder,
+  isProductsNotAccepted,
+  listOrders,
+  readOrderStatus,
+  type CodOrder,
+} from "./client";
 
 export type PushResult =
   | { ok: true; codOrderId: string; codRef: string | null }
-  | { ok: false; reason: string; state: "PENDING" | "FAILED" };
+  | { ok: false; reason: string; state: "PENDING" | "FAILED" | "WAITING_ACCEPTANCE" };
 
 /** "+212 6 22 66 27 96" and "0622662796" both become "0622662796". */
 export function localMoroccanPhone(raw: string): string {
@@ -59,6 +66,37 @@ async function markFailed(orderId: string, reason: string) {
     create: { orderId, state: "FAILED", lastError: reason },
     update: { state: "FAILED", lastError: reason },
   });
+}
+
+/**
+ * Queue the SKUs COD refused for not being accepted offers, so the request can
+ * be filed in their dashboard without hunting the catalogue by hand.
+ *
+ * One row per SKU: the request is a catalogue action, and ten orders that hit the
+ * same missing product are one thing to do, not ten.
+ */
+async function queueSkuRequests(
+  order: { id: string; reference: string },
+  items: Array<{ sku: string | null; name: string; productId: string | null }>,
+) {
+  for (const item of items) {
+    if (!item.sku) continue;
+    await prisma.codSkuRequest.upsert({
+      where: { sku: item.sku },
+      create: {
+        sku: item.sku,
+        productId: item.productId,
+        productName: item.name,
+        orderId: order.id,
+        orderReference: order.reference,
+      },
+      update: {
+        productName: item.name,
+        orderId: order.id,
+        orderReference: order.reference,
+      },
+    });
+  }
 }
 
 export async function pushOrderToCod(orderId: string): Promise<PushResult> {
@@ -166,6 +204,33 @@ export async function pushOrderToCod(orderId: string): Promise<PushResult> {
     });
     return { ok: true, codOrderId: String(created.id), codRef: created.ref ?? null };
   } catch (error) {
+    if (isProductsNotAccepted(error)) {
+      // The product is in COD's catalogue but not an accepted offer on this
+      // seller account, so their order endpoint refuses it. The order waits for
+      // the acceptance instead of failing: it is the product that has to move,
+      // not the order. The SKUs are queued so the request can be filed at once.
+      const missing = order.items.map((item) => ({
+        sku: item.product?.codSku ?? item.skuSnapshot,
+        name: item.nameSnapshot,
+        productId: item.product?.id ?? null,
+      }));
+      const listed = missing.map((item) => `${item.name} (${item.sku})`).join(", ");
+      const reason = `Waiting for COD to accept ${listed} on the seller account. COD refuses an order for a product that is not an accepted offer yet; the request is queued and this order goes through once it is accepted.`;
+      await prisma.codOrder.upsert({
+        where: { orderId },
+        create: { orderId, state: "WAITING_ACCEPTANCE", lastError: reason },
+        update: { state: "WAITING_ACCEPTANCE", lastError: reason },
+      });
+      try {
+        await queueSkuRequests({ id: order.id, reference: order.reference }, missing);
+      } catch (queueError) {
+        console.error(
+          `[cod] could not queue the SKU request for ${order.reference}:`,
+          queueError instanceof Error ? queueError.message : queueError,
+        );
+      }
+      return { ok: false, reason, state: "WAITING_ACCEPTANCE" };
+    }
     const reason =
       error instanceof CodApiError
         ? error.code === "missing_key"
