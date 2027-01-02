@@ -98,3 +98,49 @@ The revalidate window on those pages is 60s rather than 300s. That is the
 backstop, not the mechanism: a write that goes through the application is
 consistent at once, and a write that lands in the database some other way (a
 script, a direct edit) is visible within a minute instead of five.
+
+## The listing, cached: what shipped on 2 Jan 2027
+
+The split above was tried again, this time without a rewrite for the pages the
+buyer clicks, and it holds. `/products` and `/ar/products` render page one with
+nothing read from the request, so they are prerendered and served from the edge;
+`/products/page/<n>` is page n as a path segment; `/products/filtres` is the
+filtered, sorted, paginated view, rendered per request, and the middleware
+rewrites a filtered `/products?…` onto it so every URL that already existed
+keeps its address.
+
+Measured on production, first request after twelve idle minutes:
+
+| page | before | after |
+| --- | --- | --- |
+| `/products` | 5.12s, `private, no-store`, MISS | 1.15s, `public, max-age=60, swr=600`, STALE |
+| `/ar/products` | 0.23s on a warm instance, `no-store`, MISS | 0.23s, prerendered, STALE |
+| `/categories/maison` | 0.89s | 0.33s |
+| `/` | 0.23s | 0.10s |
+
+A second later, all four are `x-vercel-cache: HIT` at 0.21–0.24s. A URL with a
+campaign tag (`?utm_source=…`) is a HIT on the cached page, which is the point:
+paid traffic lands there.
+
+Two things that decided the shape, both measured:
+
+1. **A filtered listing is the same path with a different query string, and the
+   router will not fetch it.** Clicking a category filter moved the address to
+   `?category=maison` and left the 551-product page on screen: the segment was
+   already in the client cache, so nothing was requested. The RSC request a real
+   click makes is rewritten correctly; the click never made one. The filter and
+   sort controls are plain links now (`src/app/(fr)/products/_components/
+   filters.tsx`, `sort-control.tsx`), so the click asks the server for the
+   address it names. Prefetching a filtered URL was worse still: the prefetch of
+   a rewritten address returns the tree of the route before the rewrite.
+2. **`?page=` had to become a path segment**, or the first page would have been
+   dynamic again for anyone who asked for the second. Old links 308 to
+   `/products/page/<n>`, the same way the rayons already do it.
+
+Still true, and worth knowing before touching this again: `/products/page/<n>`
+is rendered per request, exactly like `/categories/<slug>/page/<n>`, which has
+been that way since it shipped. Only page one is cached. If pagination ever
+matters for paid traffic, that is the next thing to look at.
+
+`revalidateCatalogue()` purges the new `/page/<n>` routes as well, so a price
+change still rebuilds every surface that shows a price.
