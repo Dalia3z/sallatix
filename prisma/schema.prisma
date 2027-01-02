@@ -667,13 +667,17 @@ model Order {
 
 /// Where a store order stands with COD Solutions.
 ///
-/// PENDING: a row exists but nothing was sent yet (or the send is in flight).
-/// PUSHED:  COD accepted it and codOrderId holds their id.
-/// FAILED:  the send failed; lastError says why and the seller sees it.
+/// PENDING:   a row exists but nothing was sent yet (or the send is in flight).
+/// PUSHED:    COD accepted it and codOrderId holds their id.
+/// FAILED:    the send failed for good; lastError says why and the seller sees it.
+/// WAITING_ACCEPTANCE: COD refuses it because a product is not an accepted offer
+///            on the seller account yet. That is a wait, not a failure: the order
+///            keeps its place and goes through once COD accepts the product.
 enum CodPushState {
   PENDING
   PUSHED
   FAILED
+  WAITING_ACCEPTANCE
 }
 
 /// One row per store order that should exist at COD Solutions.
@@ -696,6 +700,36 @@ model CodOrder {
 
   @@index([state])
   @@map("cod_orders")
+}
+
+/// A store product whose COD catalogue SKU is not (yet) an accepted offer on the
+/// seller's COD account. COD refuses an order for such a product, so the order
+/// waits and this row is what has to be requested in their dashboard.
+///
+/// One row per SKU, whatever number of orders hit it: the request is a catalogue
+/// action, not an order action.
+model CodSkuRequest {
+  id             String             @id @default(cuid())
+  sku            String             @unique
+  productId      String?
+  productName    String
+  state          CodSkuRequestState @default(PENDING)
+  /// The most recent order that could not go through without it.
+  orderId        String?
+  orderReference String?
+  note           String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([state])
+  @@map("cod_sku_requests")
+}
+
+/// Where a request for a COD catalogue product stands.
+enum CodSkuRequestState {
+  PENDING
+  ACCEPTED
+  REFUSED
 }
 
 // ---------------------------------------------------------------------------
